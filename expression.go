@@ -453,7 +453,10 @@ func ParseActualArgList(s *State, funcName string, arg1code string) (valueList [
 // This is the only location where arguments are evaluated
 // Assumes id and ( is already consumed
 func ParseFuncCall(s *State, id string, returnSomething bool, arg1Value *ValueDef, arg1code string) ([]*ValueDef, error) {
-	HadAx := false // code.AxIsTos()
+	if code.AxIsTos() && len(arg1code) == 0 {
+		code.SetAx()
+		EmitFlushRax("Flush rax before function call")
+	}
 	name := s.Mangle(id)
 	s.currentFuncCall = id
 	if FuncCount(id) == 0 {
@@ -525,11 +528,7 @@ func ParseFuncCall(s *State, id string, returnSomething bool, arg1Value *ValueDe
 		code.ArgCode = code.ArgCode[0 : nac-1]
 	}
 	// Make space for return values. This code is added to the ArgCode stack.
-	if HadAx {
-		code.SetAx()
-	}
 	code.NewArgCode()
-	// EmitFlushRax("Flush rax before function call")
 	EmitAddToSp(len(f.returnTypes), "Make space for return values from "+f.name)
 
 	if len(values) == 0 {
@@ -540,7 +539,6 @@ func ParseFuncCall(s *State, id string, returnSomething bool, arg1Value *ValueDe
 
 	// Do actual call
 	EmitCall(f.label, len(values), f.Builtin)
-	code.OutputArgCode()
 	code.OutputCleanupCode(len(values))
 
 	EmitAddToSp(-len(values), "Drop "+strconv.Itoa(len(values))+" arguments after call. ")
@@ -718,6 +716,9 @@ func ParsePostfix(s *State, id string) (*ValueDef, error) {
 				EmitComment("Argument on left side of dot")
 			}
 			// The previous item must have been a struct
+			if value.Typ == nil {
+				return nil, fmt.Errorf("Missing type")
+			}
 			if value.Typ.Pt != code.TYP_STRUCT {
 				return nil, fmt.Errorf("expected struct, got %s", value.Typ.Pt.Name())
 			}
@@ -766,37 +767,52 @@ func ParsePostfix(s *State, id string) (*ValueDef, error) {
 			}
 		} else if s.found(TOK_LBRACK) {
 			// It should be an array
-			/*
-				if v.Typ.Pt != code.TYP_SLICE && v.Typ.Pt != code.TYP_STRING {
-					return nil, fmt.Errorf("expected slice/array, got %s", v.Typ.Pt.Name())
+			if value.Typ.Pt != code.TYP_SLICE && value.Typ.Pt != code.TYP_STRING {
+				return nil, fmt.Errorf("expected slice/array, got %s", value.Typ.Pt.Name())
+			}
+			index, err := ParseIndex(s, value.localVar)
+			if err != nil || index == nil {
+				return nil, err
+			}
+			if !s.found(TOK_RBRACK) {
+				return nil, fmt.Errorf("missing right bracket")
+			}
+			var size int
+			if value.Typ.Pt == code.TYP_STRING {
+				size = 1
+			} else if value.Typ.Pt == code.TYP_SLICE {
+				size = value.Typ.Element.Size()
+			}
+			f, err := StrToConst(index.StringValue)
+			if value.localVar.IsIndirect && value.localVar.Typ.Pt == code.TYP_STRING && index.IsConst {
+				EmitModifyConstIndexedCharIndirect(int(f))
+				value.IsIndirect = true
+			} else if value.localVar.Typ.Pt == code.TYP_STRING && index.IsConst {
+				if value.Offset == 0 {
+					return nil, fmt.Errorf("local var address is 0")
 				}
-				index, err := ParseIndex(s, v.localVar)
-				if err != nil || index == nil {
-					return nil, err
-				}
-				if !s.found(TOK_RBRACK) {
-					return nil, fmt.Errorf("missing right bracket")
-				}
-				var size int
-				if v.Typ.Pt == code.TYP_STRING {
-					size = 1
-				} else if v.Typ.Pt == code.TYP_SLICE {
-					size = v.Typ.Element.Size()
-				}
-				f, err = StrToConst(index.StringValue)
-				if index.IsConst && v.IsGlobal {
-					EmitGlobalIndexedByConstValue(id, size, int(f))
-				} else if vp.IsGlobal {
-					EmitGlobalIndexedTosValue(id, size)
-				} else {
-					LoadIndexedValue(isIndirect, index.IsConst, v.Offset, int64(f), size)
-				}
-				if size == 1 {
-					v.Typ = &U8Type
-				} else if size >= 2 {
-					v.Typ = v.Typ.Element
-				}
-			*/
+				EmitModifyConstIndexedChar(value.Offset, int(f)) // a[1]=0x59
+				value.IsIndirect = true
+			} else if value.IsIndirect && value.Typ.Pt == code.TYP_STRING {
+				EmitModifyIndexedCharIndirect()
+			} else if value.Typ.Pt == code.TYP_STRING {
+				EmitAssertTosInRax("")
+				EmitModifyIndexedChar(value.Offset) // a[nd]=0x59
+				value.IsIndirect = true
+			} else if index.IsConst && value.localVar.IsGlobal {
+				EmitGlobalIndexedByConstValue(id, size, int(f))
+			} else if value.localVar.IsGlobal {
+				EmitGlobalIndexedTosValue(id, size)
+				value.IsIndirect = true
+			} else {
+				LoadIndexedValue(value.IsIndirect, index.IsConst, value.Offset, int64(f), size)
+				value.IsIndirect = true
+			}
+			if size == 1 {
+				value.Typ = &U8Type
+			} else if size >= 2 {
+				value.Typ = value.Typ.Element
+			}
 		} else {
 			break
 		}
@@ -849,11 +865,11 @@ func ParseVarOrFunc(s *State) ([]*ValueDef, error) {
 	} else if s.token == TOK_LBRACK || s.token == TOK_DOT {
 		// It is an array or a struct field. Handle them in a loop in the ParseArrayOrStruct function
 		value, err := ParsePostfix(s, id)
-		if value.IsIndirect {
-			emit("mov", "rax", "[rax]", "Dereference pointer")
-		}
 		if err != nil {
 			return nil, err
+		}
+		if value.IsIndirect {
+			EmitDereferecePointer(value.Typ.Size())
 		}
 		if value == nil {
 			return nil, fmt.Errorf("Must have value")

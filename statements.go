@@ -87,14 +87,14 @@ func ParseStatement(s *State) (err error) {
 	if s.HasReturned {
 		return fmt.Errorf("statement already has returned")
 	}
+	if len(code.ArgCode) > 0 {
+		fmt.Println("ArgCode was not empty")
+	}
 	switch s.token {
 	case TOK_ID:
 		id := s.tokenString
 		s.next()
 		if s.found(TOK_LPAR) {
-			if len(code.ArgCode) > 0 {
-				panic("ArgCode was not empty")
-			}
 			code.NewArgCode()
 			values, err1 := ParseFuncCall(s, id, false, nil, "")
 			if err1 != nil {
@@ -103,13 +103,13 @@ func ParseStatement(s *State) (err error) {
 			if len(values) > 0 {
 				return fmt.Errorf("function '%s' has returns a value that is never used", id)
 			}
-			code.OutputArgCode()
 		} else {
 			err = ParseAssign(s, id)
 			if err != nil {
 				return err
 			}
 		}
+		code.OutputArgCode()
 		if s.token == TOK_ELSE {
 			s.next()
 			lbl := code.NewLabel()

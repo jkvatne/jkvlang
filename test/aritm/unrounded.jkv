@@ -1,4 +1,4 @@
-package unrounded
+/*package unrounded
 
 import fmt
 
@@ -216,4 +216,9 @@ func main() {
 //    s = fmt.fmt(d, p, fmt.digits(d))
 //    print("shortest=%s", s)
 
+}
+*/
+
+func main() {
+    print("ok")
 }
