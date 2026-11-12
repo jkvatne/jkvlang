@@ -928,20 +928,18 @@ func EmitModifyConstIndexedChar(addr int, offset int) {
 	code.SetAx()
 }
 
-// EmitModifyIndexedCharIndirect
+// EmitIndexedCharIndirect
 // TOS is value of index in rax,  NOS is pointer to string pointer
-func EmitModifyIndexedCharIndirect() {
-	EmitComment("EmitModifyIndexedCharIndirect")
-	EmitFlushRax("Flush rax")
-	emit("mov", "rax", "[rsp+8]", "Load pointer to string pointer")
-	emit("mov", "rax", "[rax]", "Get string itself")
-	EmitCopyStringToRam()
-	emit("mov", "rbx", "[rsp+8]", "")
-	emit("mov", "[rbx]", "rax", "")
-	emit("add", "rax", "[rsp]", "")
-	emit("add", "rax", "8", "Skip len/cap of string not const")
-	emit("add", "rsp", "8", "Done EmitModifyIndexedCharIndirect")
-	emit("mov", "[rsp]", "rax", "")
+// On exit, rax is pointer to char in string
+func EmitIndexedCharIndirect() {
+	EmitComment("Start EmitIndexedCharIndirect")
+	emit("mov", "rbx", "[rsp]", "Load pointer to string pointer")
+	emit("mov", "rbx", "[rbx]", "Get string itself")
+	emit("add", "rax", "rbx", "Add index")
+	emit("add", "rax", "8", "Skip len/cap of string")
+	emit("add", "rsp", "8", "Drop index")
+	code.SetAx()
+	EmitComment("End EmitIndexedCharIndirect")
 }
 
 // EmitModifyIndexedChar

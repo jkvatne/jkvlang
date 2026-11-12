@@ -67,11 +67,12 @@ func main() {
     assert(p.name.last[3]=='n', "Failed 16")
 
     // 7. Test assign to char in struct string
-    k=-1
+    k=1
+    print("x")
     j=3
     // This will not fail. p.name.last is a string literal (constant - not mutable).
     // It should panic or give compiler warning, but currently it does not.
-    p.name.last[j+k]='x'
+    p.name.last[j-k]='x'
     assert(p.name.last=="Vaxne", "Failed 17")
 
 }

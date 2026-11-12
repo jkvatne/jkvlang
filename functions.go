@@ -71,7 +71,7 @@ func FuncInit() {
 	_, _ = AddFunc("print", []*ParDef{{name: "arg", typ: &StringType}}, nil, true, true, true)
 	_, _ = AddFunc("fflush", []*ParDef{}, nil, true, false, true)
 	_, _ = AddFunc("flush", []*ParDef{}, nil, true, false, true)
-	_, _ = AddFunc("assert", []*ParDef{{name: "arg", typ: &BoolType}}, nil, true, true, true)
+	_, _ = AddFunc("assert", []*ParDef{{name: "arg1", typ: &BoolType}, {name: "arg2", typ: &StringType}}, nil, true, true, true)
 	_, _ = AddFunc("exit", []*ParDef{{name: "arg", typ: &StringType}}, nil, true, false, true)
 	_, _ = AddFunc("invert_err", []*ParDef{}, nil, true, false, true)
 	_, _ = AddFunc("create_file", []*ParDef{{name: "arg", typ: &PtrType}, {name: "arg", typ: &I32Type},

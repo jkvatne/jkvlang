@@ -283,10 +283,12 @@ func ParseFormalArgList(s *State) ([]*VarDef, error) {
 // ParseLvalue will scan up to next comma. The lvalue can consist of either a
 // simple variable, a struct variable followed by a dot and field, or an indexed variable
 // followed by a bracket expression. We can have a row of indexes/fields
+/*
 func ParseLvalue(s *State, id string) (*ValueDef, error) {
-	value, err := ParsePostfix(s, id)
+	value, err := xParsePostfix(s, id)
 	return value, err
 }
+*/
 
 func ShiftFromSize(size int) string {
 	if size == 1 {
@@ -694,12 +696,11 @@ func ParseIndex(s *State) (value *ValueDef, err error) {
 	return values[0], nil
 }
 
-// ParsePostfix handles a string of array or field references or postfix function call
-// F.ex. a[14].f.r[i]. It emits code to load the resulting value.
+// ParseLvalue handles a string of array or field references or postfix function call,  F.ex. a[14].f.r[i].
 // Current token is either TOK_DOT or TOK_LBRACK when this function is called
 // id is the first identifier in the postfix expression
-// Can return either a variable or a value.
-func ParsePostfix(s *State, id string) (*ValueDef, error) {
+// The ValueDef returned can be either a constant, a local variable, or indirect (a pointer on the stack)
+func ParseLvalue(s *State, id string) (*ValueDef, error) {
 	lValue := VarDefs[id]
 	if lValue == nil {
 		// New local variable,we don't yet know the type, so just use nil
@@ -792,7 +793,7 @@ func ParsePostfix(s *State, id string) (*ValueDef, error) {
 				EmitModifyConstIndexedChar(value.Offset, int(f)) // a[1]=0x59
 				value.IsIndirect = true
 			} else if value.IsIndirect && value.Typ.Pt == code.TYP_STRING {
-				EmitModifyIndexedCharIndirect()
+				EmitIndexedCharIndirect()
 			} else if value.Typ.Pt == code.TYP_STRING {
 				EmitAssertTosInRax("")
 				EmitModifyIndexedChar(value.Offset) // a[nd]=0x59
@@ -873,8 +874,8 @@ func ParseVarOrFunc(s *State) ([]*ValueDef, error) {
 		}
 		return ParseFuncCall(s, id, true, nil, "")
 	} else if s.token == TOK_LBRACK || s.token == TOK_DOT {
-		// It is an array or a struct field. Handle them in a loop in the ParseArrayOrStruct function
-		value, err := ParsePostfix(s, id)
+		// It is an array or a struct field. Handle them in a loop in ParsePostfix
+		value, err := ParseLvalue(s, id)
 		if err != nil {
 			return nil, err
 		}
@@ -883,9 +884,6 @@ func ParseVarOrFunc(s *State) ([]*ValueDef, error) {
 			if err != nil {
 				return nil, err
 			}
-		}
-		if value == nil {
-			return nil, fmt.Errorf("Must have value")
 		}
 		return []*ValueDef{value}, nil
 	}
@@ -1963,6 +1961,7 @@ func ParseAppend(s *State) error {
 	id := s.tokenString
 	s.next()
 	v, err := ParseLvalue(s, id)
+	// TODO Load value
 	code.OutputArgCode()
 	if err != nil {
 		return err
