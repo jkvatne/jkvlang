@@ -35,16 +35,16 @@ func main() {
     assert(y==2, "Expected y==2, got %d", y)
 
     x, y = foo(false, 5)
-    assert(x==10)
-    assert(y==15)
+    assert(x==10, "Failed x==10")
+    assert(y==15, "Failed y==15")
 
     x, y = foo(true, 5)
-    assert(x==6)
-    assert(y==7)
+    assert(x==6, "Failed x==6")
+    assert(y==7, "Failed y==7")
 
     buf, n, m = test(11, 12)
-    assert(n==13)
-    assert(m==14)
+    assert(n==13, "Failed n==13")
+    assert(m==14, "Failed m==14")
     assert(buf=="abcd", "Expected buf=='abcd', got '%s'", buf)
 
     assert(fi(true,5)==5, "Failed fi()=%d",fi(true, 5))

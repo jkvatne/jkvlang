@@ -8,100 +8,100 @@ func main() {
 
     // All the following compares are true
     if b==2 {
-        assert(true)
+        assert(true, "never fail")
     } else {
-        assert(false)
+        assert(false, "failed")
     }
     if 2==b {
-        assert(true)
+        assert(true, "never fail")
     } else {
-        assert(false)
+        assert(false, "failed")
     }
     if b>a {
-        assert(true)
+        assert(true, "never fail")
     } else {
-        assert(false)
+        assert(false, "failed")
     }
     if b>=c {
-        assert(true)
+        assert(true, "never fail")
     } else {
-        assert(false)
+        assert(false, "failed")
     }
     if b<=c {
-        assert(true)
+        assert(true, "never fail")
     } else {
-        assert(false)
+        assert(false, "failed")
     }
     if a<=b {
-        assert(true)
+        assert(true, "never fail")
     } else {
-        assert(false)
+        assert(false, "failed")
     }
     if a<=b {
-        assert(true)
+        assert(true, "never fail")
     } else {
-        assert(false)
+        assert(false, "failed")
     }
 
     // All the following compares are true
     if b==c {
-        assert(true)
+        assert(true, "never fail")
     } else {
-        assert(false)
+        assert(false, "failed")
     }
     if b>=a {
-        assert(true)
+        assert(true, "never fail")
     } else {
-        assert(false)
+        assert(false, "failed")
     }
     if b>a {
-        assert(true)
+        assert(true, "never fail")
     } else {
-        assert(false)
+        assert(false, "failed")
     }
     if b>=c {
-        assert(true)
+        assert(true, "never fail")
     } else {
-        assert(false)
+        assert(false, "failed")
     }
     if b<=c {
-        assert(true)
+        assert(true, "never fail")
     } else {
-        assert(false)
+        assert(false, "failed")
     }
     if a<=b {
-        assert(true)
+        assert(true, "never fail")
     } else {
-        assert(false)
+        assert(false, "failed")
     }
     if a<=b {
-        assert(true)
+        assert(true, "never fail")
     } else {
-        assert(false)
+        assert(false, "failed")
     }
 
     // ALl the following should compare false
 
 	if a == b {
-		assert(false)
+		assert(false, "failed")
 	}
 	if b != c {
-		assert(false)
+		assert(false, "failed")
 	}
 	if a > b {
-		assert(false)
+		assert(false, "failed")
 	}
 	if a >= b {
-		assert(false)
+		assert(false, "failed")
 	}
 	if b < a {
-		assert(false)
+		assert(false, "failed")
 	}
 	if b <= a {
-		assert(false)
+		assert(false, "failed")
 	}
 	if b != c {
-		assert(false)
+		assert(false, "failed")
 	}
 
 }

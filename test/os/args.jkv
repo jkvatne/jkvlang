@@ -32,8 +32,8 @@ func main() {
     assert(w==23, "Expected w==23, got %d", w)
 
     // Test functions without parameters
-    assert(f3()==25)
-    assert(f2()==25)
+    assert(f3()==25, "Failed f3=25")
+    assert(f2()==25, "Failed f2=25")
     assert(f2()==21,"Intentionally failed 4 : f2()==21, got %d", f2())
     invert_err()
 

@@ -21,7 +21,7 @@ func foo() Age {
 }
 
 func main() {
-   assert(foo()==123)
-   assert(123==foo())
+   assert(foo()==123, "Failed foo=123")
+   assert(123==foo(), "Failed 123=foo")
 }
 

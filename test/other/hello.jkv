@@ -6,7 +6,7 @@ func fi(a Bool, c I32) I32 {
 
 func test_fi()  {
     r = fi(true, 30)
-    assert(r==31)
+    assert(r==31, "Failed r=31")
 }
 
 func shortfunc() I32 {
@@ -87,7 +87,7 @@ func main() {
     } else {
         r=5
     }
-    assert(r==4)
+    assert(r==4, "Failed r=4")
  }
 
 

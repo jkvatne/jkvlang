@@ -34,10 +34,6 @@ const next_state ByteArr = {
 
 type Intarr=[]I32
 
-const codepoints Intarr = {
-    197, 26412, 65, 128309,
-}
-
 const (
     UTF8_ACCEPT U8 = 0
     UTF8_REJECT U8 = 1
@@ -103,9 +99,15 @@ func decode(s String, i I32) I32, I32 {
     return codep, i
 }
 
+const codepoints Intarr = {
+    197, 26412, 65, 128309,
+}
+
 func main() {
     // Test string "Å本A🔵" = [195  133 230 156 172  65  240 159 148 181]
     orgstr="Å本A🔵"
+    //print("[%d %d %d %d %d %d %d %d %d %d]",
+    //    orgstr[0],orgstr[1], orgstr[2], orgstr[3], orgstr[4], orgstr[5], orgstr[6], orgstr[7], orgstr[8], orgstr[9])
     // Test decoding
     i = 0
     j = 0
@@ -122,5 +124,5 @@ func main() {
     encode(newstr, codepoints[2])
     encode(newstr, codepoints[3])
     assert(newstr==orgstr, "New string was '%s', expected '%s'", newstr, orgstr)
-    assert(len(newstr)==len(orgstr))
+    assert(len(newstr)==len(orgstr), "Failed length test")
 }

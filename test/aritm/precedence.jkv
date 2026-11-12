@@ -30,12 +30,12 @@ func main() {
 
   w9 = true
   assert(!w8&&w9, "Expected true, got %d", !w8&&w9)
-  assert(w9||w8)
+  assert(w9||w8, "Failed w9||w8")
 
   w10 = true
-  assert(w9&&w10||w8)
+  assert(w9&&w10||w8, "Failed w9&&w10||w8")
 
-  assert(w2==7 && w3==6)
-  assert((w2==7)&&(w3==16||w6==12))
+  assert(w2==7 && w3==6, "Failed w2==7 && w3==6")
+  assert((w2==7)&&(w3==16||w6==12), "Failed (w2==7)&&(w3==16||w6==12)")
 
 }

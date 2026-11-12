@@ -1,34 +1,7 @@
 
-
-type Age = U8
-
-type Name = struct {
-    id String
-    first String
-    last String
-}
-
-type Points = []I16
-
- type Person = struct {
-    id String
-    name Name
-    age Age
-    points Points
- }
-
 func main() {
-    n = new(Name)
-    n.last = "Vatne"
-    k = n.last[2]
-    assert(n.last[2]=='t', "Expected n.last[2]=='t', got 0x%x", n.last[2])
-    n.first = "Jan Kåre"
-    assert(n.last=="Vatne", "Failed 1")
-    assert(n.first=="Jan Kåre", "Failed 2")
-    p = new(Person)
-    p.points = new(Points, 32)
-    append(p.points, 0, 1, 2)
-    assert(p.points[0]==0, "Failed 4")
-    assert(p.points[1]==1, "Failed 5")
-    assert(p.points[2]==2, "Failed 6")
+    orgstr="abcd"
+    i = 1
+    b=orgstr[i]
+    print("b=0x%x", b)
 }

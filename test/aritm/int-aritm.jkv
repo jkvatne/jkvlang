@@ -12,8 +12,8 @@ func main() {
     assert(z==-13, "Failed z==-13")
     assert(z-3==-16, "Failed z-3==-16")
     w=-z
-    assert(-z==w)
-    assert(w==-z)
+    assert(-z==w, "Failed -z==w")
+    assert(w==-z, "Failed w==-z")
     assert(w==13, "Failed w==13")
     assert(-z==13, "Failed z==13")
     assert(z-3==-16, "Failed z-3==-16")

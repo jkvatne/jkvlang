@@ -39,6 +39,9 @@ func TypeFromConstValue(value *ValueDef) (*TypeDef, error) {
 func UpdateType(value *ValueDef) error {
 	if value.Typ == nil {
 		var err error
+		if !value.IsConst {
+			return fmt.Errorf("not a constant")
+		}
 		value.Typ, err = TypeFromConstValue(value)
 		if err != nil {
 			return fmt.Errorf("type conversion with unknown type")
@@ -796,7 +799,7 @@ func ParseLvalue(s *State, id string) (*ValueDef, error) {
 				EmitIndexedCharIndirect()
 			} else if value.Typ.Pt == code.TYP_STRING {
 				EmitAssertTosInRax("")
-				EmitModifyIndexedChar(value.Offset) // a[nd]=0x59
+				EmitIndexedChar(value.Offset) // a[nd]=0x59
 				value.IsIndirect = true
 			} else if index.IsConst && value.localVar != nil && value.localVar.IsGlobal {
 				EmitGlobalIndexedByConstValue(id, size, int(f))
@@ -898,6 +901,8 @@ func ParseVarOrFunc(s *State) ([]*ValueDef, error) {
 	}
 	if localVar.Name == "err" {
 		EmitLoadErr()
+	} else if localVar.Typ == nil {
+		// New local variable without type
 	} else if localVar.Typ.Pt.IsFloat() {
 		EmitLoadFloat(localVar.Typ.Size(), localVar.Offset, localVar.Name)
 	} else if localVar.IsGlobal && localVar.constValue != "" {

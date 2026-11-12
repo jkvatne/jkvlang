@@ -47,14 +47,14 @@ func main() {
     assert(y<=10.0, "Failed y<=10")
     assert(y==11.0, "Intentionally failed y==11")
     invert_err()
-    assert(y==5.0)
+    assert(y==5.0, "Failed y==5.0")
     assert(y!=5.0, "Intentionally failed y!=5")
     invert_err()
 
     // 7. Test float addition/subtraction
-    assert(x+1.0==2.0)
-    assert(1.0+x==2.0)
-    assert(1.0+x==2.0)
+    assert(x+1.0==2.0, "Failed x+1.0==2.0")
+    assert(1.0+x==2.0, "Failed 1.0+x==2.0")
+    assert(1.0+x==2.0, "Failed 1.0+x==2.0")
     y = 2.2
     w = x+y
     // The expression is not exactly equal to 3.2. Use > and <
@@ -71,16 +71,16 @@ func main() {
     z = 3.3
 
     w = (0.5+(x+y)*z+0.5)
-    assert(w==11.56)
+    assert(w==11.56, "Failed w==11.56")
 
     w = 1.0/y+(x+y/z)*(z*z*(x+y))
-    assert (w>=58.534544 && w<=58.534546)
+    assert (w>=58.534544 && w<=58.534546, "Failed")
 
     w =z*(x+y)
-    assert(w==10.56)
+    assert(w==10.56, "Failed w==10.56")
 
     w = (z*z*(x+y))
-    assert(w==34.848)
+    assert(w==34.848, "Failed w==34.848")
 
     // 10. Compare two variables. All theese should succeed
     a = 1.234

@@ -83,6 +83,6 @@ func main() {
     // Test open invalid name
     fn2 = ":::"
     f3 = open_file(fn2)
-    assert(I64(f3)==-1)
+    assert(I64(f3)==-1, "Failed f3=-1")
 
 }

@@ -942,16 +942,12 @@ func EmitIndexedCharIndirect() {
 	EmitComment("End EmitIndexedCharIndirect")
 }
 
-// EmitModifyIndexedChar
+// EmitIndexedChar
 // String pointer in variable at <addr>
 // TOS is new value
-func EmitModifyIndexedChar(addr int) {
+func EmitIndexedChar(addr int) {
 	EmitComment("EmitModifyIndexedChar")
-	emit("push", "rax", "", ""+"EmitModifyIndexedChar")
-	emit("mov", "rax", BpRel(addr), "")
-	EmitCopyStringToRam()
-	emit("mov", BpRel(addr), "rax", "Update variable to point at new string in case it has changed")
-	emit("pop", "rbx", "", "")
+	emit("mov", "rbx", BpRel(addr), "")
 	emit("add", "rax", "rbx", "Add index")
 	emit("add", "rax", "8", "Skip len/cap of string not const")
 }

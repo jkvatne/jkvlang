@@ -37,7 +37,7 @@ func main() {
     } else {
        d=1
     }
-    assert(d==1)
+    assert(d==1, "Failed d==1")
 
     // "4. Test else if
     if b==6 {
@@ -49,15 +49,15 @@ func main() {
     } else {
         assert(false, "Error, else should not be selected")
     }
-    assert(d==3)
+    assert(d==3, "Failed d=3")
 
     // 5. Single line if
     if b==2 ? c=4
-    assert(c==4)
+    assert(c==4, "Failed c=4")
 
     s = new(State)
     if s.ch1 == 13 {
-        assert(s.ch1==0)
+        assert(s.ch1==0, "Failed ch1=0")
     }
 
     i=3

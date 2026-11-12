@@ -21,7 +21,7 @@ func main() {
     p.age = 70
     p.name = "Jan Kåre Vatne"
     assert(p.age==70, "p.age was %d", p.age)
-    assert(p.name=="Jan Kåre Vatne")
+    assert(p.name=="Jan Kåre Vatne", "Failed p.name, got %s", p.name)
 
     // 2. Test print utf
     print("Test utf: %s", "æøå")
@@ -29,9 +29,9 @@ func main() {
     // 3. Test type
     var age Age
     age = 101
-    assert(age==101)
+    assert(age==101, "Failed age=101")
 
     // 4. Test struct returned from func
     pers = get_person(123)
-    assert(pers.no==123)
+    assert(pers.no==123, "Failed pers.no=123")
 }
