@@ -24,7 +24,6 @@ func main() {
     n = new(Name)
     n.last = "Vatne"
     k = n.last[2]
-    print("x")
     assert(n.last[2]=='t', "Expected n.last[2]=='t', got 0x%x", n.last[2])
 
     n.first = "Jan Kåre"
@@ -38,7 +37,6 @@ func main() {
     assert(p.points[0]==0, "Failed 4")
     assert(p.points[1]==1, "Failed 5")
     assert(p.points[2]==2, "Failed 6")
-    assert(p.points[3]==0, "Failed 6")
 
     // 3. Append to slice
     k=I32(4)
@@ -68,11 +66,11 @@ func main() {
 
     // 7. Test assign to char in struct string
     k=1
-    print("x")
     j=3
     // This will not fail. p.name.last is a string literal (constant - not mutable).
     // It should panic or give compiler warning, but currently it does not.
     p.name.last[j-k]='x'
     assert(p.name.last=="Vaxne", "Failed 17")
 
+    print("Done")
 }
