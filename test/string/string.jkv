@@ -61,7 +61,7 @@ func main () {
     assert(p.name!="", "Name test failed on length")
 
     str = "Hello"+"World"
-    assert(str=="HelloWorld")
+    assert(str=="HelloWorld", "Failed HelloWorld")
     str +="!"
-    assert(str=="HelloWorld!")
+    assert(str=="HelloWorld!", "Failed HelloWorld!")
 }
