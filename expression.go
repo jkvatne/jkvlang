@@ -805,9 +805,16 @@ func ParsePostfix(s *State, id string) (*ValueDef, error) {
 			} else if value.localVar != nil {
 				EmitGlobalIndexedTosValue(value.localVar.Name, value.Typ.Size())
 				_ = EmitLoadIndirectAx("rax", size)
-				// } else if ??
-				// TODO		LoadIndexedValue(value.IsIndirect, index.IsConst, value.localVar.Offset, int64(f), size)
-				//	value.IsIndirect = true
+			} else if value.Typ.Pt == code.TYP_SLICE && index.IsConst {
+				if !value.IsIndirect {
+					EmitLea(value.Offset, "Load indirect var address")
+				}
+				EmitModifyConstIndexedSlice(int(f), value.Typ.Element.Size(), s.returnLbl)
+			} else if value.Typ.Pt == code.TYP_SLICE {
+				if !value.IsIndirect {
+					EmitLea(value.Offset, "Load indirect var address")
+				}
+				EmitModifyIndexedSlice(value.Typ.Element.Size())
 			} else {
 				return nil, fmt.Errorf("invalid indexing")
 			}
@@ -1956,6 +1963,7 @@ func ParseAppend(s *State) error {
 	id := s.tokenString
 	s.next()
 	v, err := ParseLvalue(s, id)
+	code.OutputArgCode()
 	if err != nil {
 		return err
 	}

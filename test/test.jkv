@@ -3,10 +3,13 @@ const pow10Tab U64arr = {
 	0x9c99e58405118196, 0xf18042bddfa3714b, // 1e-347 * 2**1280
 }
 
+type Points = []I16
+
 type Name = struct {
     id String
     first String
     last String
+    points Points
 }
 
 func main() {
@@ -19,4 +22,11 @@ func main() {
     m = 2
     hi = pow10Tab[m]
     print("hi=0x%llx", hi)
+
+    n.points = new(Points, 32)
+    print("x")
+    append(n.points, 1, 2, 3)
+    print("x")
+    assert(n.points[0]==1)
+    print("x")
 }
