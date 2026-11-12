@@ -797,14 +797,19 @@ func ParsePostfix(s *State, id string) (*ValueDef, error) {
 				EmitAssertTosInRax("")
 				EmitModifyIndexedChar(value.Offset) // a[nd]=0x59
 				value.IsIndirect = true
-				// } else if index.IsConst && value.IsGlobal {
-				// TODO: EmitGlobalIndexedByConstValue(id, size, int(f))
+			} else if index.IsConst && value.localVar != nil && value.localVar.IsGlobal {
+				EmitGlobalIndexedByConstValue(id, size, int(f))
 				// } else if value.localVar.IsGlobal {
 				// TODO EmitGlobalIndexedTosValue(id, size)
 				// value.IsIndirect = true
+			} else if value.localVar != nil {
+				EmitGlobalIndexedTosValue(value.localVar.Name, value.Typ.Size())
+				_ = EmitLoadIndirectAx("rax", size)
+				// } else if ??
+				// TODO		LoadIndexedValue(value.IsIndirect, index.IsConst, value.localVar.Offset, int64(f), size)
+				//	value.IsIndirect = true
 			} else {
-				LoadIndexedValue(value.IsIndirect, index.IsConst, value.Offset, int64(f), size)
-				value.IsIndirect = true
+				return nil, fmt.Errorf("invalid indexing")
 			}
 			if size == 1 {
 				value.Typ = &U8Type
