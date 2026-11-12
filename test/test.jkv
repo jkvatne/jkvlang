@@ -1,7 +1,9 @@
 
+const codepoints I32arr = {
+    197, 26412, 2365, 128309,
+}
+
 func main() {
-    orgstr="abcd"
-    i = 1
-    b=orgstr[i]
-    print("b=0x%x", b)
+    j = 1
+    print("codepoints[%d]=%d", j, codepoints[j])
 }

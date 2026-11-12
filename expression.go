@@ -769,8 +769,8 @@ func ParseLvalue(s *State, id string) (*ValueDef, error) {
 			}
 		} else if s.found(TOK_LBRACK) {
 			// It should be an array
-			if value.Typ.Pt != code.TYP_SLICE && value.Typ.Pt != code.TYP_STRING {
-				return nil, fmt.Errorf("expected slice/array, got %s", value.Typ.Pt.Name())
+			if value.Typ == nil || value.Typ.Pt != code.TYP_SLICE && value.Typ.Pt != code.TYP_STRING {
+				return nil, fmt.Errorf("expected slice/array")
 			}
 			index, err := ParseIndex(s)
 			if err != nil || index == nil {
@@ -807,7 +807,7 @@ func ParseLvalue(s *State, id string) (*ValueDef, error) {
 				// TODO EmitGlobalIndexedTosValue(id, size)
 				// value.IsIndirect = true
 			} else if value.localVar != nil {
-				EmitGlobalIndexedTosValue(value.localVar.Name, value.Typ.Size())
+				EmitGlobalIndexedTosValue(value.localVar.Name, value.Typ.Element.Size())
 				_ = EmitLoadIndirectAx("rax", size)
 			} else if value.Typ.Pt == code.TYP_SLICE && index.IsConst {
 				if !value.IsIndirect {
