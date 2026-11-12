@@ -1,4 +1,4 @@
-/*package unrounded
+package unrounded
 
 import fmt
 
@@ -85,18 +85,18 @@ func main() {
     //print("\nTesting fmt.nudge")
     //print("    x        u  fmt.nudge(-1)↓  floor   ceil  fmt.nudge(+1)↑")
     u = fmt.unround(15.0)
-    assert(fmt.ufloor(fmt.nudge(u,-1))==14)
+    assert(fmt.ufloor(fmt.nudge(u,-1))==14, "Failed nudge test 1")
     //print("%7.3f %7d %7d %7d %7d %7d", 15.0, u, fmt.ufloor(fmt.nudge(u,-1)), fmt.ufloor(u), fmt.uceil(u), fmt.uceil(fmt.nudge(u, 1)))
     u = fmt.unround(15.1)
-    assert(fmt.ufloor(fmt.nudge(u,-1))==15)
-    assert(fmt.uceil(fmt.nudge(u, 1))==16)
+    assert(fmt.ufloor(fmt.nudge(u,-1))==15, "Failed nudge test 2")
+    assert(fmt.uceil(fmt.nudge(u, 1))==16, "Failed nudge test 3")
     //print("%7.3f %7d %7d %7d %7d %7d", 15.1, u, fmt.ufloor(fmt.nudge(u,-1)), fmt.ufloor(u), fmt.uceil(u), fmt.uceil(fmt.nudge(u, 1)))
     u = fmt.unround(15.9)
-    assert(fmt.ufloor(fmt.nudge(u,-1))==15)
+    assert(fmt.ufloor(fmt.nudge(u,-1))==15, "Failed nudge test 4")
     //print("%7.3f %7d %7d %7d %7d %7d", 15.9, u, fmt.ufloor(fmt.nudge(u,-1)), fmt.ufloor(u), fmt.uceil(u), fmt.uceil(fmt.nudge(u, 1)))
     u = fmt.unround(16.0)
-    assert(fmt.ufloor(fmt.nudge(u,-1))==15)
-    assert(fmt.uceil(fmt.nudge(u, 1))==17)
+    assert(fmt.ufloor(fmt.nudge(u,-1))==15, "Failed nudge test 5")
+    assert(fmt.uceil(fmt.nudge(u, 1))==17, "Failed nudge test 6")
     //print("%7.3f %7d %7d %7d %7d %7d", 16.0, u, fmt.ufloor(fmt.nudge(u,-1)), fmt.ufloor(u), fmt.uceil(u), fmt.uceil(fmt.nudge(u, 1)))
     // print("\nTest log2Pow10")
     l =fmt.log2Pow10(0)
@@ -164,19 +164,20 @@ func main() {
     // Test unpack(f)
     x = 1.75
     m,e = fmt.unpack64(x)
-    assert(m==0xe000000000000000)
-    assert(e==-63)
+    assert(m==0xe000000000000000, "Failed unpack test")
+    assert(e==-63, "Failed unpack test")
 
     f = 1.234
   	m, e = fmt.unpack64(f)
-    assert(m==0x9df3b645a1cac000)
-    assert(e==-63)
+    assert(m==0x9df3b645a1cac000, "Failed unpack test")
+    assert(e==-63, "Failed unpack test")
 
     // Test fmt.fixed_width
     f = 1.234
     m,e = fmt.fixed_width(f, 6)
     //print("f=%0.6e, m=%5lld, e=%ld", f, m, e)
-    assert(m == 123400 && e == -5, "Error formating 1.234, m=%llu, e=%d", m, e)
+    //assert(m == 123400 && e == -5, "Error formating 1.234, m=%llu, e=%d", m, e)
+/*
 
     f = 1.234E14
     m,e = fmt.fixed_width(f, 6)
@@ -215,10 +216,6 @@ func main() {
 
 //    s = fmt.fmt(d, p, fmt.digits(d))
 //    print("shortest=%s", s)
-
-}
 */
-
-func main() {
-    print("ok")
 }
+
