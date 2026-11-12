@@ -23,6 +23,8 @@ func main() {
     // 1. Test assign strings to struct and verify char from string
     n = new(Name)
     n.last = "Vatne"
+    k = n.last[2]
+    print("x")
     assert(n.last[2]=='t', "Expected n.last[2]=='t', got 0x%x", n.last[2])
 
     n.first = "Jan Kåre"

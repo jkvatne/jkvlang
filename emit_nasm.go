@@ -2163,15 +2163,3 @@ func EmitReturnIfErr2(exitLbl int) {
 	emit("jmp", Label(exitLbl), "", "Return from function")
 	EmitLabel(lbl, "")
 }
-
-func EmitDereferecePointer(size int) {
-	if size == 8 {
-		emit("mov", "rax", "[rax]", "Dereference pointer")
-	} else if size == 4 {
-		emit("mov", "eax", "[rax]", "Dereference pointer")
-	} else if size == 2 {
-		emit("movsx", "ax", "[rax]", "Dereference pointer")
-	} else if size == 1 {
-		emit("movsx", "al", "[rax]", "Dereference pointer")
-	}
-}

@@ -59,10 +59,15 @@ func GenerateAssignment(op Token, lvalue *ValueDef, value *ValueDef) (err error)
 	if lvalue.Typ == nil {
 		lvalue.Typ = value.Typ
 		if lvalue.localVar != nil {
+			if lvalue.localVar.Typ != nil {
+				panic("Can not change existing localVar type")
+			}
 			lvalue.localVar.Typ = value.Typ
 		}
 	}
-	lvalue.localVar.IsNew = isNew
+	if lvalue.localVar != nil {
+		lvalue.localVar.IsNew = isNew
+	}
 	// Check types to see if the value can be assigned to the lvalue
 	if !CanAssign(lvalue.Typ.Pt, value) {
 		return fmt.Errorf(" could not assign type %s to type %s", value.Typ.Pt.Name(), lvalue.Typ.Pt.Name())
@@ -678,13 +683,7 @@ func ParsePointer(s *State, id string) (values []*ValueDef, err error) {
 
 // ParseIndex will parse the expression inside [] after a local variable
 // and leave the resulting address in TOS or as a constant in the returned value.
-func ParseIndex(s *State, v *VarDef) (value *ValueDef, err error) {
-	if v == nil {
-		return nil, fmt.Errorf("did not find variable")
-	}
-	if v.Typ.Pt != code.TYP_STRING && v.Typ.Pt != code.TYP_SLICE {
-		return nil, fmt.Errorf("expected string or array, got %s", v.Typ.Pt.Name())
-	}
+func ParseIndex(s *State) (value *ValueDef, err error) {
 	values, err := ParseExpression(s)
 	if err != nil {
 		return nil, err
@@ -708,7 +707,7 @@ func ParsePostfix(s *State, id string) (*ValueDef, error) {
 		// NB: Actual size is not known. Allocation must be delayed to the time we set the type
 		EmitAllocLocalVar("Assign stack space for " + id + " level=" + strconv.Itoa(s.BlockLevel))
 	}
-	value := ValueDef{Typ: lValue.Typ, IsIndirect: false, Offset: lValue.Offset, localVar: lValue}
+	value := &ValueDef{Typ: lValue.Typ, IsIndirect: false, Offset: lValue.Offset, localVar: lValue}
 	for {
 		if s.found(TOK_DOT) {
 			if len(code.ArgCode) == 0 {
@@ -741,8 +740,7 @@ func ParsePostfix(s *State, id string) (*ValueDef, error) {
 					name = value.localVar.Name
 				}
 				EmitLoadField(value.Offset, value.IsIndirect, fieldOffset, name, fName)
-				value.Typ = fieldType
-				value.IsIndirect = true
+				value = &ValueDef{Typ: fieldType, IsIndirect: true, Offset: value.Offset}
 			} else if fcnt > 0 {
 				if !s.found(TOK_LPAR) {
 					return nil, fmt.Errorf("expected '(' after function name '%s'", fName)
@@ -758,7 +756,7 @@ func ParsePostfix(s *State, id string) (*ValueDef, error) {
 				arg1code := code.ArgCode[len(code.ArgCode)-1]
 				// Remove last
 				code.ArgCode = code.ArgCode[0 : len(code.ArgCode)-1]
-				_, err := ParseFuncCall(s, fName, false, &value, arg1code)
+				_, err := ParseFuncCall(s, fName, false, value, arg1code)
 				if err != nil {
 					return nil, fmt.Errorf("'%s' is not a field or function for struct '%s'", fName, value.localVar.Name)
 				}
@@ -770,7 +768,7 @@ func ParsePostfix(s *State, id string) (*ValueDef, error) {
 			if value.Typ.Pt != code.TYP_SLICE && value.Typ.Pt != code.TYP_STRING {
 				return nil, fmt.Errorf("expected slice/array, got %s", value.Typ.Pt.Name())
 			}
-			index, err := ParseIndex(s, value.localVar)
+			index, err := ParseIndex(s)
 			if err != nil || index == nil {
 				return nil, err
 			}
@@ -784,10 +782,10 @@ func ParsePostfix(s *State, id string) (*ValueDef, error) {
 				size = value.Typ.Element.Size()
 			}
 			f, err := StrToConst(index.StringValue)
-			if value.localVar.IsIndirect && value.localVar.Typ.Pt == code.TYP_STRING && index.IsConst {
+			if value.IsIndirect && value.Typ.Pt == code.TYP_STRING && index.IsConst {
 				EmitModifyConstIndexedCharIndirect(int(f))
 				value.IsIndirect = true
-			} else if value.localVar.Typ.Pt == code.TYP_STRING && index.IsConst {
+			} else if value.Typ.Pt == code.TYP_STRING && index.IsConst {
 				if value.Offset == 0 {
 					return nil, fmt.Errorf("local var address is 0")
 				}
@@ -799,11 +797,11 @@ func ParsePostfix(s *State, id string) (*ValueDef, error) {
 				EmitAssertTosInRax("")
 				EmitModifyIndexedChar(value.Offset) // a[nd]=0x59
 				value.IsIndirect = true
-			} else if index.IsConst && value.localVar.IsGlobal {
-				EmitGlobalIndexedByConstValue(id, size, int(f))
-			} else if value.localVar.IsGlobal {
-				EmitGlobalIndexedTosValue(id, size)
-				value.IsIndirect = true
+				// } else if index.IsConst && value.IsGlobal {
+				// TODO: EmitGlobalIndexedByConstValue(id, size, int(f))
+				// } else if value.localVar.IsGlobal {
+				// TODO EmitGlobalIndexedTosValue(id, size)
+				// value.IsIndirect = true
 			} else {
 				LoadIndexedValue(value.IsIndirect, index.IsConst, value.Offset, int64(f), size)
 				value.IsIndirect = true
@@ -817,7 +815,7 @@ func ParsePostfix(s *State, id string) (*ValueDef, error) {
 			break
 		}
 	}
-	return &value, nil
+	return value, nil
 }
 
 // HandleImportedName will check if the id is a package short-name
@@ -869,7 +867,10 @@ func ParseVarOrFunc(s *State) ([]*ValueDef, error) {
 			return nil, err
 		}
 		if value.IsIndirect {
-			EmitDereferecePointer(value.Typ.Size())
+			err := EmitLoadIndirectAx("rax", value.Typ.Size())
+			if err != nil {
+				return nil, err
+			}
 		}
 		if value == nil {
 			return nil, fmt.Errorf("Must have value")
