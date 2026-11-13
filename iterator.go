@@ -11,7 +11,7 @@ import (
 
 func ParseBreak(s *State) error {
 	slog.Debug("Break", "level", s.BlockLevel)
-	EmitStoreErr(1)
+	EmitSetExitBit()
 	err := FreeBlockVarsNoDelete(s, s.BlockLevel)
 	if err != nil {
 		return err
@@ -35,7 +35,7 @@ func ParseFail(s *State) error {
 		s.next()
 		v := VarDefs[id]
 		if v != nil && v.Typ.Pt.IsInteger() {
-			EmitStoreErr(1) // TODO
+			EmitSetExitBit() // TODO
 			EmitJump(s.returnLbl, "Failed with const var="+strconv.Itoa(1))
 		} else {
 			return fmt.Errorf("fail() needs an integer argument")
@@ -97,6 +97,8 @@ func ParseFor(s *State) error {
 	if err != nil {
 		return err
 	}
+	EmitAllocLocalVar("Allocate 'done' variable ")
+
 	if len(lvalues) == 0 {
 		return fmt.Errorf("expected at least one variable in for loop, but got %s", s.tokenString)
 	}
@@ -154,8 +156,8 @@ func ParseFor(s *State) error {
 	if !s.found(TOK_LBRACE) {
 		return fmt.Errorf("expected '{' but got %s", s.tokenString)
 	}
-	EmitJumpTrue("r15", s.GetLoopExitLabel(), "Exit loop if err==1 after call to next")
-
+	emit("mov", "rax", "[rsp+8]", "Load 'done' variable from next()")
+	EmitJumpTrue("rax", s.GetLoopExitLabel(), "Exit if true")
 	s.BlockLevel++
 	slog.Debug("ParseFor: Increase BlockLevel", "BlockLevel", s.BlockLevel)
 
@@ -177,6 +179,7 @@ func ParseFor(s *State) error {
 
 	EmitComment("End of loop")
 	EmitLabel(s.GetLoopExitLabel(), "")
+	EmitPopAx("")
 	slog.Debug("-- End for-loop", "Func", s.currentFuncDef.name, "Line", code.LineNum, "BlockLevel", s.BlockLevel)
 	s.PopLoopBlock()
 	err = FreeBlockVars(s, s.BlockLevel)

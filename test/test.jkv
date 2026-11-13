@@ -1,13 +1,32 @@
+type RangeIterator = struct {
+    start I32
+    end I32
+}
 
-import fmt
+func range(start I32, end I32) RangeIterator {
+    r = new(RangeIterator)
+    r.start = start
+    r.end = end
+    return r
+}
+
+func next(r RangeIterator) Bool, I32 {
+    if r.start>r.end {
+        return true, 0
+    }
+    x = r.start
+    r.start = x+1
+    return false, x
+}
 
 func main() {
-    // Constants
-    print("pow10Min=%d", fmt.pow10Min)
-    print("pow10Max=%d", fmt.pow10Max)
-    assert(fmt.pow10Min==-348, "Expected fmt.pow10Min==-348, got %d", fmt.pow10Min)
-    assert(fmt.pow10Max==347, "Expected fmt.pow10Max==347, got %d", fmt.pow10Max)
-    assert(fmt.dummy1==1, "Expected fmt.dummy1==1, got %d", fmt.dummy1)
-    assert(fmt.dummy2==2, "Expected fmt.dummy2==2, got %d", fmt.dummy2)
+    print("Start")
+    sum = 0
+    for i = range(0,3) {
+        sum+=i
+        print("i=%d", i)
+        ok=call(Sleep,100)
+    }
+    print("sum=%d", sum)
 }
 

@@ -20,7 +20,7 @@ func range(count I32) RangeIterator {
 }
 
 func next(r RangeIterator) I32 {
-    if r.start>r.end ? fail(1)
+    if r.start>r.end ? breakout
     x = r.start
     r.start = x+1
     return x

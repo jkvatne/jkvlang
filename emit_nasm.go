@@ -700,7 +700,7 @@ func EmitEpilogue(name string) {
 		emit("mov", "rax", "[allocation_count]", "Check that allocation count is zero")
 		emit("or", "rax", "rax", "")
 		emit("jz", ".L9999", "", "")
-		emit("mov", "r15", "97", "If not zero, exit code=97")
+		emit("mov", "r15", "96", "If not zero, exit code=96")
 		EmitLabel(9999, "")
 		emit("mov", "rax", "r15", "Get error code")
 		emit("call", "_exit", "", "")
@@ -839,11 +839,17 @@ func EmitJumpOnError(label int) {
 	emit("jz", Label(label), "", "")
 }
 
+func EmitSetExitBit() {
+	emit("bts", "r15", "63", "Set bit 63")
+}
+
 func EmitClearBreakErr() {
-	emit("mov", "rax", "r15", "Clear r15 if it was 1")
-	emit("dec", "rax", "", "")
-	emit("or", "rax", "rax", "")
-	emit("cmovz", "r15", "rax", "")
+	emit("btr", "r15", "63", "Clear bit 63")
+}
+
+func JumpIfExitBitSet(lbl int) {
+	emit("test", "rax", "rax", "Sets SF = bit 63 of RAX")
+	emit("js", Label(lbl), "", "")
 }
 
 // EmitNegateF64 will negate the 64bit float value in rax
