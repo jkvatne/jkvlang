@@ -9,10 +9,12 @@ type Info = struct {
     name  Name
 }
 
+type Age=U8
+
 type Person = struct {
     dummy String
     info Info
-    age U8
+    age Age
 }
 
 func print_str(n Name,size I32) {
@@ -20,7 +22,16 @@ func print_str(n Name,size I32) {
 }
 
 func print_name(p Person, size I32) {
-    print("print_name Name: %s %s, size=%d", p.info.name.fname, p.info.name.ename, size)
+    print("print_name Name: %s %s, age=%d, size=%d", p.info.name.fname, p.info.name.ename, p.age, size)
+}
+
+func set_name(p Person, fname String, ename String) {
+    p.info.name.fname = fname
+    p.info.name.ename = ename
+}
+
+func set_age(p Person, age Age) {
+    p.age = age
 }
 
 func main () {
@@ -34,4 +45,8 @@ func main () {
     p.info.name.print_str(11)
     assert(p.info.name.fname=="Jan", "Failed fname")
     assert(p.info.name.ename=="Vatne", "Failed ename")
+
+    p.set_name("Geir", "Pedersen")
+    p.set_age(99)
+    p.print_name(10)
 }
