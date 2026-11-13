@@ -28,5 +28,28 @@ func main() {
         ok=call(Sleep,100)
     }
     print("sum=%d", sum)
+
+    sum=0
+    j=0
+    loop {
+        j+=1
+        if j>3 {
+            break
+        }
+        sum +=j
+    }
+    print("sum=%d", sum)
+
+    ra = range(10, 15)
+    sum = 0
+    loop {
+        done, i = next(ra)
+        if done {
+            break
+        }
+        sum+=i
+        fflush()
+    }
+    print("sum=%d", sum)
 }
 
