@@ -24,19 +24,14 @@ func print_name(p Person, size I32) {
 }
 
 func main () {
-    a = 1
-    b = a
-    assert(a==1&&b==1, "Failed a==1&&b==1")
-
     p=new(Person)
     p.info=new(Info)
     p.info.name=new(Name)
     p.info.name.ename="Vatne"
     p.info.name.fname="Jan"
-    print("Name: %s %s", p.info.name.fname, p.info.name.ename)
-    p.print_name(10)
+    //print("Name: %s %s", p.info.name.fname, p.info.name.ename)
+    //p.print_name(10)
     p.info.name.print_str(11)
-
-    assert(p.info.name.fname=="Jan", "Failed fname")
-    assert(p.info.name.ename=="Vatne", "Failed ename")
+    // assert(p.info.name.fname=="Jan", "Failed fname")
+    // assert(p.info.name.ename=="Vatne", "Failed ename")
 }

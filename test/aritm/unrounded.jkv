@@ -177,7 +177,6 @@ func main() {
     m,e = fmt.fixed_width(f, 6)
     //print("f=%0.6e, m=%5lld, e=%ld", f, m, e)
     //assert(m == 123400 && e == -5, "Error formating 1.234, m=%llu, e=%d", m, e)
-/*
 
     f = 1.234E14
     m,e = fmt.fixed_width(f, 6)
@@ -212,10 +211,9 @@ func main() {
 
     d, p = fmt.shortest(12.34)
     assert(d==1234 && p==2, "Expected d==1234 && p==2, got %lld, %d", d, p)
-    //print("\nd=%lld p=%d", d, p)
 
 //    s = fmt.fmt(d, p, fmt.digits(d))
 //    print("shortest=%s", s)
-*/
+
 }
 
