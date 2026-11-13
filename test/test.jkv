@@ -10,19 +10,19 @@ func range(start I32, end I32) RangeIterator {
     return r
 }
 
-func next(r RangeIterator) Bool, I32 {
+func next(r RangeIterator) I32, Bool {
     if r.start>r.end {
-        return true, 0
+        return 0, true
     }
     x = r.start
     r.start = x+1
-    return false, x
+    return x, false
 }
 
 func main() {
     print("Start")
     sum = 0
-    for i = range(0,3) {
+    for i = range(1,5) {
         sum+=i
         print("i=%d", i)
         ok=call(Sleep,100)
@@ -33,17 +33,17 @@ func main() {
     j=0
     loop {
         j+=1
-        if j>3 {
+        if j>5 {
             break
         }
         sum +=j
     }
     print("sum=%d", sum)
 
-    ra = range(10, 15)
+    ra = range(1, 5)
     sum = 0
     loop {
-        done, i = next(ra)
+        i, done = next(ra)
         if done {
             break
         }

@@ -92,12 +92,12 @@ func ParseFor(s *State) error {
 	rangeName := "___range" + strconv.Itoa(rangeCount)
 	rangeCount++
 	s.BlockLevel++
+	EmitAllocLocalVar("Allocate 'done' variable ")
 	slog.Debug("-- Setup for-loop, increasing block level", "Func", s.currentFuncDef.name, "Line", code.LineNum, "BlockLevel", s.BlockLevel)
 	lvalues, err = ParseLoopVars(s)
 	if err != nil {
 		return err
 	}
-	EmitAllocLocalVar("Allocate 'done' variable ")
 
 	if len(lvalues) == 0 {
 		return fmt.Errorf("expected at least one variable in for loop, but got %s", s.tokenString)
@@ -156,7 +156,7 @@ func ParseFor(s *State) error {
 	if !s.found(TOK_LBRACE) {
 		return fmt.Errorf("expected '{' but got %s", s.tokenString)
 	}
-	emit("mov", "rax", "[rsp+8]", "Load 'done' variable from next()")
+	emit("mov", "rax", "[rsp+16]", "Load 'done' variable from next()")
 	EmitJumpTrue("rax", s.GetLoopExitLabel(), "Exit if true")
 	s.BlockLevel++
 	slog.Debug("ParseFor: Increase BlockLevel", "BlockLevel", s.BlockLevel)
