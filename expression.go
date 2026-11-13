@@ -765,6 +765,7 @@ func ParseLvalue(s *State, id string) (*ValueDef, error) {
 				arg1code := code.ArgCode[len(code.ArgCode)-1]
 				// Remove last
 				code.ArgCode = code.ArgCode[0 : len(code.ArgCode)-1]
+				code.SetUndef()
 				_, err := ParseFuncCall(s, fName, false, value, arg1code)
 				if err != nil {
 					return nil, fmt.Errorf("'%s' is not a field or function for struct '%s'", fName, value.localVar.Name)
