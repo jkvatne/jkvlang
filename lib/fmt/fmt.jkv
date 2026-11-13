@@ -704,6 +704,11 @@ const pow10Tab U64arr = {
 const (
 	pow10Min I32 = -348
 	pow10Max I32 = 347
+    F64_SHIFT_EXP I32 = 11    // 64 - 53
+	F64_MIN_EXP I32 = -1085   // -(1074 + F64_SHIFT_EXP)
+	dummy1 I32 = 1
+	dummy2
+	dummy3
 )
 
 type PmHiLo = struct {
@@ -779,10 +784,6 @@ func log2Pow10(x I32) I32 {
 	return (x * 108853) >> 15
 }
 
-const (
-    F64_SHIFT_EXP I32 = 11    // 64 - 53
-	F64_MIN_EXP I32 = -1085   // -(1074 + F64_SHIFT_EXP)
-)
 
 
 func len64(x U64) I32 {

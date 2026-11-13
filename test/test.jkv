@@ -1,12 +1,13 @@
 
 import fmt
 
-
 func main() {
-    pmhi = 0x8000000000000000
-    pmlo = 0
-    c = fmt.prescale(0, 0, 0)
-    assert(pmhi==c.hi, "Failed, Expected pmhi==c.hi, got %llx %llx", pmhi, c.hi)
-    assert(pmlo==c.lo, "Failed, Expected pmlo==c.lo, got %llx %llx", pmlo, c.lo)
+    // Constants
+    print("pow10Min=%d", fmt.pow10Min)
+    print("pow10Max=%d", fmt.pow10Max)
+    assert(fmt.pow10Min==-348, "Expected fmt.pow10Min==-348, got %d", fmt.pow10Min)
+    assert(fmt.pow10Max==347, "Expected fmt.pow10Max==347, got %d", fmt.pow10Max)
+    assert(fmt.dummy1==1, "Expected fmt.dummy1==1, got %d", fmt.dummy1)
+    assert(fmt.dummy2==2, "Expected fmt.dummy2==2, got %d", fmt.dummy2)
 }
 

@@ -124,6 +124,12 @@ func main() {
     assert(lo==0x0000000000000000, "Expected lo=0x0000000000000000")
     //print("n=%d, hi=0x%016llx, lo=0x%016llx", n, hi, lo)
 */
+    // Constants
+    print("pow10Min=%d", fmt.pow10Min)
+    print("pow10Min=%d", fmt.pow10Min)
+    assert(fmt.pow10Min==-481, "Expected fmt.pow10Min==-348, got %d", fmt.pow10Min)
+    assert(fmt.dummy1==1, "Expected fmt.dummy1==1, got %d", fmt.dummy1)
+    assert(fmt.dummy2==2, "Expected fmt.dummy2==2, got %d", fmt.dummy2)
 
     // print("Testing fmt.prescale")
 	for i=range(0,3) {

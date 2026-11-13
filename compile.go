@@ -479,6 +479,11 @@ func OutputPkgFile(path string) error {
 			_, _ = OutputFile.WriteString(" {}\n")
 		}
 	}
+	for _, v := range VarDefs {
+		if v.IsGlobal && v.constValue != "" {
+			_, _ = OutputFile.WriteString("const " + v.MangledName + "=" + v.constValue + "\n")
+		}
+	}
 	return nil
 }
 

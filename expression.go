@@ -14,17 +14,22 @@ import (
 // If the value is an integer constant and value is a new variable, we default
 // to I32 instead of U8 for small constants.
 func TypeFromConstValue(value *ValueDef) (*TypeDef, error) {
-	if value.StringValue != "" {
-		if strings.Contains(value.StringValue, ".") {
+	s := value.StringValue
+	if s != "" {
+		if strings.Contains(s, ".") {
 			return &F64Type, nil
-		} else if value.StringValue[0] >= '0' && value.StringValue[0] <= '9' {
-			x, err := strconv.ParseUint(value.StringValue, 0, 64)
+		}
+		if s[0] == '-' {
+			s = s[1:]
+		}
+		if s[0] >= '0' && s[0] <= '9' {
+			x, err := strconv.ParseUint(s, 0, 64)
 			if err != nil {
 				return nil, err
 			}
 			if x > 0x7FFFFFFFFFFFFFFF {
 				return &U64Type, nil
-			} else if x > 0xFFFFFFFF {
+			} else if x > 0x7FFFFFFF {
 				return &I64Type, nil
 			}
 			return &I32Type, nil
@@ -1862,7 +1867,15 @@ func ParseVar(s *State) error {
 }
 
 func ParseConstValue(s *State) (*ValueDef, error) {
+	isNeg := false
+	if s.token == TOK_MINUS {
+		s.next()
+		isNeg = true
+	}
 	v, err := ParseExpression(s)
+	if isNeg {
+		v[0].StringValue = "-" + v[0].StringValue
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -1870,21 +1883,6 @@ func ParseConstValue(s *State) (*ValueDef, error) {
 		return nil, fmt.Errorf("exppression was not constant")
 	}
 	code.ArgCode = nil
-	/*
-		isNeg := false
-		if s.token == TOK_MINUS {
-			s.next()
-			isNeg = true
-		}
-		if s.token != TOK_NUM {
-			return nil, fmt.Errorf("expected numeric constant, got %s", s.tokenString)
-		}
-		val := s.tokenString
-		if isNeg {
-			val = "-" + s.tokenString
-		}
-		v := &ValueDef{StringValue: val, IsConst: true}
-	*/
 	return v[0], nil
 }
 
@@ -1909,7 +1907,7 @@ func ParseConst(s *State) error {
 			return err
 		}
 		val.Typ = t
-		v, err := AddGlobalConst(id, t)
+		v, err := AddGlobalConst(s, id, t)
 		if err != nil {
 			return err
 		}
@@ -1925,7 +1923,7 @@ func ParseConst(s *State) error {
 			}
 			s.next()
 			if s.token == TOK_LBRACE {
-				_, err := AddGlobalConst(id, typ)
+				_, err := AddGlobalConst(s, id, typ)
 				err = ParseSliceLiteral(s, id, typ)
 				if err != nil {
 					return err
@@ -1937,7 +1935,7 @@ func ParseConst(s *State) error {
 					return err
 				}
 				val.Typ = typ
-				v, err := AddGlobalConst(id, typ)
+				v, err := AddGlobalConst(s, id, typ)
 				if err != nil {
 					return err
 				}
@@ -1947,7 +1945,7 @@ func ParseConst(s *State) error {
 			}
 		} else if LastGlobalConstType != nil && LastGlobalConstType.Pt.IsInteger() {
 			// It was a const name without type. Treat it as an iota const if it was an integer
-			v, err := AddGlobalConst(id, LastGlobalConstType)
+			v, err := AddGlobalConst(s, id, LastGlobalConstType)
 			if err != nil {
 				return err
 			}

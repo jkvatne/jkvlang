@@ -13,6 +13,7 @@ import (
 type VarDef struct {
 	Typ         *TypeDef
 	Name        string
+	MangledName string
 	IsInputType bool // The variable is a formal parameter with the "in" specifier, meaning the function takes ownership.
 	BlockLevel  int
 	IsGlobal    bool
@@ -69,12 +70,13 @@ func AddLocalPar(s *State, name string, typ *TypeDef) *VarDef {
 	return v
 }
 
-func AddGlobalConst(id string, typ *TypeDef) (*VarDef, error) {
+func AddGlobalConst(s *State, id string, typ *TypeDef) (*VarDef, error) {
 	v := VarDefs[id]
 	if v != nil {
 		return nil, fmt.Errorf("constant '%s' is re-declared", id)
 	}
 	v = &VarDef{Name: id, Typ: typ, IsGlobal: true, BlockLevel: 0}
+	v.MangledName = s.Mangle(id)
 	VarDefs[id] = v
 	return v, nil
 }
