@@ -463,10 +463,11 @@ func ParseActualArgList(s *State, funcName string, arg1code string) (valueList [
 // This is the only location where arguments are evaluated
 // Assumes id and ( is already consumed
 func ParseFuncCall(s *State, id string, returnSomething bool, arg1Value *ValueDef, arg1code string) ([]*ValueDef, error) {
-	if code.AxIsTos() && len(arg1code) == 0 {
-		code.SetAx()
-		EmitFlushRax("Flush rax before function call")
-	}
+	doFlush := code.AxIsTos()
+	// if code.AxIsTos() && len(arg1code) == 0 {
+	// code.SetAx()
+	// EmitFlushRax("Flush rax before function call")
+	// }
 	name := s.Mangle(id)
 	s.currentFuncCall = id
 	if FuncCount(id) == 0 {
@@ -539,6 +540,10 @@ func ParseFuncCall(s *State, id string, returnSomething bool, arg1Value *ValueDe
 	}
 	// Make space for return values. This code is added to the ArgCode stack.
 	code.NewArgCode()
+	if doFlush {
+		code.SetAx()
+		EmitFlushRax("Flush rax before function call")
+	}
 	EmitAddToSp(len(f.returnTypes), "Make space for return values from "+f.name)
 
 	if len(values) == 0 {
