@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"log/slog"
+	"sort"
 	"strconv"
 	"strings"
 
@@ -181,28 +182,39 @@ func ParseStructType(s *State) (*TypeDef, error) {
 		}
 	}
 	// Sort fields with largest fields first, to avoid mis-alignment when fields are small.
+	// First extract the keys into a slice
+	keys := make([]string, 0, len(t.Fields))
+	for k := range t.Fields {
+		keys = append(keys, k)
+	}
+	// Sort the keys alphabetic.
+	sort.Strings(keys)
 	ofs := 0
-	for fn, f := range t.Fields {
+	for _, k := range keys {
+		f := t.Fields[k]
 		if f.Pt.Size() == 8 {
-			t.Offsets[fn] = ofs
+			t.Offsets[k] = ofs
 			ofs += 8
 		}
 	}
-	for fn, f := range t.Fields {
+	for _, k := range keys {
+		f := t.Fields[k]
 		if f.Pt.Size() == 4 {
-			t.Offsets[fn] = ofs
+			t.Offsets[k] = ofs
 			ofs += 4
 		}
 	}
-	for fn, f := range t.Fields {
+	for _, k := range keys {
+		f := t.Fields[k]
 		if f.Pt.Size() == 2 {
-			t.Offsets[fn] = ofs
+			t.Offsets[k] = ofs
 			ofs += 2
 		}
 	}
-	for fn, f := range t.Fields {
+	for _, k := range keys {
+		f := t.Fields[k]
 		if f.Pt.Size() == 1 {
-			t.Offsets[fn] = ofs
+			t.Offsets[k] = ofs
 			ofs += 1
 		}
 	}

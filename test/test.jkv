@@ -2,18 +2,11 @@
 import fmt
 
 
-const pow10TestsP  I32arr = {0, 25, 72, -44}
-const pow10TestsHi U64arr = {0x8000000000000000, 0x84595161401484a0, 0x90e40fbeea1d3a4b, 0xe45c10c42a2b3b06}
-const pow10TestsLo U64arr = {                 0,                  0, 0x4376AA16B901CE32, 0x734765824883af95}
-const pow10TestsPe I32arr = {                 1,                 84,                240,               -146}
-
-
 func main() {
-    l = fmt.log2Pow10(0)
-    pmhi = pow10TestsHi[0]
-    pmlo = pow10TestsLo[0]
-    c = fmt.prescale(0, 0, l)
-    assert(pmhi==c.hi, "Failed, Expected pmhi==c.hi, i=%d got %llx %llx", 0, pmhi, c.hi)
-    assert(pmlo==c.lo, "Failed, Expected pmlo==c.lo, i=%d got %llx %llx", 0, pmlo, c.lo)
+    pmhi = 0x8000000000000000
+    pmlo = 0
+    c = fmt.prescale(0, 0, 0)
+    assert(pmhi==c.hi, "Failed, Expected pmhi==c.hi, got %llx %llx", pmhi, c.hi)
+    assert(pmlo==c.lo, "Failed, Expected pmlo==c.lo, got %llx %llx", pmlo, c.lo)
 }
 

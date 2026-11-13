@@ -755,7 +755,6 @@ func prescale(e I32, p I32, lp I32) Scaler {
     sc.hi = pow10Tab[n*2]
     sc.lo = pow10Tab[n*2+1]
     return sc
-	//return scaler{pm: pow10Tab[p-pow10Min], s: -(e + lp + 3)}
 }
 
 // uscale returns unround(x * 2**e * 10**p).
