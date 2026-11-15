@@ -70,7 +70,7 @@ func ParseReturn(s *State) error {
 	s.HasReturned = true
 	s.ParsingReturnValue = false
 	if s.LoopLevel() >= 1 {
-		err := FreeBlockVars(s, s.BlockLevel)
+		err := FreeBlockVars(s, s.BlockLevel, " before return jump")
 		if err != nil {
 			return err
 		}

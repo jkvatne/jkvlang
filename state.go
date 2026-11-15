@@ -35,7 +35,7 @@ type State struct {
 	LoopStack          []LoopInfo
 	Cfg                *Config
 	GeneratePkg        bool
-	Level              int
+	ImportLevel        int
 	packages           map[string]string
 	ScanPkg            bool
 	buildLib           bool
@@ -56,9 +56,7 @@ func (s *State) PushLoopBlock() {
 }
 
 func (s *State) PushForBlock() {
-	startLabel := code.NewLabel()
-	endLabel := code.NewLabel()
-	s.LoopStack = append(s.LoopStack, LoopInfo{StartLabel: startLabel, ExitLabel: endLabel, BreakLabel: startLabel})
+	s.LoopStack = append(s.LoopStack, LoopInfo{StartLabel: code.NewLabel(), ExitLabel: code.NewLabel(), BreakLabel: code.NewLabel()})
 }
 
 func (s *State) PopLoopBlock() {
@@ -100,7 +98,7 @@ func NewState(cfg *Config, sourceFilePath string, mangledName string, level int)
 	s := new(State)
 	var err error
 	s.Cfg = cfg
-	s.Level = level
+	s.ImportLevel = level
 	s.MangledName = mangledName
 	s.IsPackage = mangledName != "main"
 	s.text, err = os.ReadFile(sourceFilePath)

@@ -92,13 +92,14 @@ func AddLocalVar(s *State, id string, typ *TypeDef) *VarDef {
 	return v
 }
 
-func DeleteLocalVar(id string) (err error) {
+func FreeLocalVar(id string, comment string) (err error) {
 	v, ok := VarDefs[id]
 	if !ok {
 		return fmt.Errorf("local variable '%s' is not defined", id)
 	}
 	if v != nil && v.Typ.Pt >= code.TYP_STRING && !v.Destroyed {
 		// Free variable
+		EmitComment("Free variable " + id + " (" + comment + ")")
 		if v.Typ.Pt == code.TYP_STRING {
 			slog.Debug("Free string", "id", v.Name)
 			EmitLoad(8, v.Offset, "DeleteLocalVar string '"+v.Name+"'")
@@ -115,33 +116,45 @@ func DeleteLocalVar(id string) (err error) {
 			EmitFreeSlice(v.Typ)
 		}
 	}
-	slog.Debug("DeleteLocalVar", "id", v.Name)
+	return nil
+}
+
+func DeleteLocalVar(id string, comment string) (err error) {
+	err = FreeLocalVar(id, comment)
+	if err != nil {
+		return err
+	}
+	slog.Debug("DeleteLocalVar", "id", id)
 	delete(VarDefs, id)
-	return err
+	return nil
 }
 
 // FreeBlockVarsNoDelete frees all local variables with level higher or equal to the given level
-func FreeBlockVarsNoDelete(s *State, level int) (err error) {
+func FreeBlockVarsNoDelete(s *State, level int, comment string) (err error) {
 	n := 0
 	for _, v := range VarDefs {
 		if v.BlockLevel >= level {
 			n++
+			FreeLocalVar(v.Name, comment+" level="+strconv.Itoa(level)+" blocklevel="+strconv.Itoa(v.BlockLevel))
 		}
 	}
 	if n > 0 {
 		slog.Debug("FreeBlockVarsNoDelete:", "Func", s.currentFuncDef.name, "Line", code.LineNum, "Level", level, "Count", n)
-		EmitAddToSp(-n, "Free block vars no delete for level "+strconv.Itoa(level))
+		EmitAddToSp(-n, "Free block vars no delete for level "+strconv.Itoa(level)+". "+comment)
 		code.LocalSp += n
 	}
 	return err
 }
 
 // FreeBlockVars frees all local variables with level higher or equal to the given level
-func FreeBlockVars(s *State, level int) (err error) {
+func FreeBlockVars(s *State, level int, comment string) (err error) {
 	n := 0
 	for _, v := range VarDefs {
 		if v.BlockLevel >= level {
-			err = DeleteLocalVar(v.Name)
+			if v.Name == "sum" {
+				fmt.Println("Freeing sum")
+			}
+			err = DeleteLocalVar(v.Name, comment+" level="+strconv.Itoa(level)+" blocklevel="+strconv.Itoa(v.BlockLevel))
 			n++
 			if err != nil {
 				return err

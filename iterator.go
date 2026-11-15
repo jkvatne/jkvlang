@@ -11,7 +11,7 @@ import (
 
 func ParseBreak(s *State) error {
 	slog.Debug("Break", "level", s.BlockLevel)
-	err := FreeBlockVarsNoDelete(s, s.BlockLevel)
+	err := FreeBlockVarsNoDelete(s, s.BlockLevel-1, "Break")
 	if err != nil {
 		return err
 	}
@@ -85,6 +85,7 @@ func ParseLoopVars(s *State) (lvalues []*VarDef, err error) {
 var rangeCount = 1
 
 func ParseFor(s *State) error {
+	startLevel := s.BlockLevel
 	s.PushForBlock()
 	var lvalues []*VarDef
 	var err error
@@ -146,8 +147,7 @@ func ParseFor(s *State) error {
 	VarDefs[lvalues[0].Name].Typ = f.returnTypes[0]
 
 	slog.Debug("-- Start of for-loop", "Func", s.currentFuncDef.name, "Line", code.LineNum, "BlockLevel", s.BlockLevel)
-	EmitLabel(s.GetLoopStartLabel(), "Start of loop")
-	EmitLabel(s.GetLoopBreakLabel(), "Start of loop")
+	EmitLabel(s.GetLoopStartLabel(), "Loop start label")
 
 	// Call the next function
 	EmitCall(f.label, 1, false)
@@ -164,7 +164,7 @@ func ParseFor(s *State) error {
 	if err != nil {
 		return err
 	}
-	err = FreeBlockVars(s, s.BlockLevel)
+	err = FreeBlockVars(s, s.BlockLevel, "at end of for loop")
 	if err != nil {
 		return err
 	}
@@ -175,18 +175,25 @@ func ParseFor(s *State) error {
 		return fmt.Errorf("expected } after loop block, but got %s", s.tokenString)
 	}
 	EmitJump(s.GetLoopStartLabel(), "Jump to start of loop")
-
+	// ----------------------------------------------------------------------------------------------
 	EmitComment("End of loop")
-	EmitLabel(s.GetLoopExitLabel(), "")
-	EmitPopAx("")
-	slog.Debug("-- End for-loop", "Func", s.currentFuncDef.name, "Line", code.LineNum, "BlockLevel", s.BlockLevel)
-	s.PopLoopBlock()
-	err = FreeBlockVars(s, s.BlockLevel)
+	EmitLabel(s.GetLoopBreakLabel(), "Break label")
+	err = FreeBlockVars(s, s.BlockLevel+1, "after break label")
+	EmitLabel(s.GetLoopExitLabel(), "Exit label")
+	err = FreeBlockVars(s, s.BlockLevel, "after exit label")
+	s.BlockLevel--
+
+	slog.Debug("ParseFor: Decrease BlockLevel at end", "BlockLevel", s.BlockLevel)
 	if err != nil {
 		return err
 	}
-	s.BlockLevel--
-	slog.Debug("ParseFor: Decrease BlockLevel at end", "BlockLevel", s.BlockLevel)
+
+	EmitPopAx("")
+	slog.Debug("-- End for-loop", "Func", s.currentFuncDef.name, "Line", code.LineNum, "BlockLevel", s.BlockLevel)
+	s.PopLoopBlock()
+	if startLevel != s.BlockLevel {
+		return fmt.Errorf("BlockLevel error at end of for loop")
+	}
 	return err
 }
 
@@ -206,7 +213,7 @@ func ParseLoop(s *State) error {
 	if !s.found(TOK_RBRACE) {
 		return fmt.Errorf("expected } after loop block, but got %s", s.tokenString)
 	}
-	err = FreeBlockVars(s, s.BlockLevel)
+	err = FreeBlockVars(s, s.BlockLevel, " in loop{}")
 	if err != nil {
 		return err
 	}

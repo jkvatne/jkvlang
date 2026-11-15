@@ -42,7 +42,7 @@ func SetCurrentlyUsedFalse() {
 // It updates the Packages map and checks if it is already present in imports and cache
 func AddPackage(s *State, mangledName string, alias string) error {
 	p, ok := Packages[mangledName]
-	if ok && p.level < s.Level {
+	if ok && p.level < s.ImportLevel {
 		return fmt.Errorf("circular package import: %s", DeMangle(mangledName))
 	}
 	if ok {
@@ -51,7 +51,7 @@ func AddPackage(s *State, mangledName string, alias string) error {
 	}
 	// Ok, create info.
 	p = &PackageInfo{
-		level:       s.Level,
+		level:       s.ImportLevel,
 		alias:       alias,
 		mangledName: mangledName,
 	}

@@ -1331,7 +1331,7 @@ func ParseBlock(s *State, isTrue bool) error {
 	if err != nil {
 		return err
 	}
-	err = FreeBlockVars(s, s.BlockLevel)
+	err = FreeBlockVars(s, s.BlockLevel, "ParseBlock")
 	if err != nil {
 		return err
 	}
@@ -1636,7 +1636,7 @@ func ParseFuncDef(s *State) error {
 		EmitPopAx("Restore rax after freeing local variables")
 	}
 	// Free local variables on the stack
-	err = FreeBlockVars(s, 1)
+	err = FreeBlockVars(s, 1, "at end of function")
 	if err != nil {
 		return err
 	}
