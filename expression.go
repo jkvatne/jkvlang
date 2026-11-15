@@ -1014,8 +1014,7 @@ func ParseUnary(s *State) ([]*ValueDef, error) {
 		if !s.found(TOK_LPAR) {
 			return nil, fmt.Errorf("expected left parenthesis")
 		}
-		id := s.tokenString
-		s.next()
+		id, err := HandleImportedName(s)
 		t, ok := TypeDefs[id]
 		if !ok {
 			return nil, fmt.Errorf("should have a predefined type, found %s", id)

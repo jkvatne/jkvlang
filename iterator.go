@@ -11,7 +11,7 @@ import (
 
 func ParseBreak(s *State) error {
 	slog.Debug("Break", "level", s.BlockLevel)
-	EmitSetExitBit()
+	// EmitSetExitBit()
 	err := FreeBlockVarsNoDelete(s, s.BlockLevel)
 	if err != nil {
 		return err
@@ -35,7 +35,7 @@ func ParseFail(s *State) error {
 		s.next()
 		v := VarDefs[id]
 		if v != nil && v.Typ.Pt.IsInteger() {
-			EmitSetExitBit() // TODO
+			// EmitSetExitBit() // TODO
 			EmitJump(s.returnLbl, "Failed with const var="+strconv.Itoa(1))
 		} else {
 			return fmt.Errorf("fail() needs an integer argument")
@@ -190,7 +190,7 @@ func ParseFor(s *State) error {
 	slog.Debug("ParseFor: Decrease BlockLevel 2", "BlockLevel", s.BlockLevel)
 	EmitReturnIfErr2(s.returnLbl)
 	// Clear err if it is 1 as this is used to signal break using pull iterators
-	EmitClearBreakErr()
+	// EmitClearBreakErr()
 	return err
 }
 
@@ -227,7 +227,7 @@ func ParseLoop(s *State) error {
 	EmitLabel(s.GetLoopExitLabel(), "")
 
 	// Clear err if it is 1 as this is used to signal break using pull iterators
-	EmitClearBreakErr()
+	// EmitClearBreakErr()
 	s.PopLoopBlock()
 	err = FreeBlockVars(s, s.BlockLevel)
 	if err != nil {

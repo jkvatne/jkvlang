@@ -19,10 +19,12 @@ func range(count I32) RangeIterator {
     return r
 }
 
-func next(r RangeIterator) I32 {
-    if r.start>r.end ? breakout
+func next(r RangeIterator) I32, Bool {
+    if r.start>r.end {
+        return 0, true
+    }
     x = r.start
     r.start = x+1
-    return x
+    return x, false
 }
 
