@@ -17,7 +17,6 @@ func main() {
     }
     assert(sum==14, "Expected sum==14, got %d", sum)
 
-/*
     sum = 0
     for i = iter.range(10,15) {
         sum+=i
@@ -88,22 +87,21 @@ func main() {
             break
         }
     }
-*/
 
-/*
     ok = true
 
-    // This code leaks 34 bytes
-    // because of id created inside loop
     ch = 'A'
     for i=iter.range(0, 1) {
         for k=iter.range(0, 3) {
-            id = ""
-            id += ch
-            break
+            // This code leaks 34 bytes
+            // because of id created inside loop
+            // id = ""
+            //id += ch
+            //break
+            print("i=%d, k=%d", i, k)
         }
     }
-*/
+
 
 }
 

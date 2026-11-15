@@ -143,9 +143,6 @@ func NewAsmFile(filePath string) (err error) {
 
 func NewLabel() int {
 	LabelNo++
-	if LabelNo == 7 {
-		print("LabelNo==7")
-	}
 	return LabelNo
 }
 func CloseAsmFile() error {

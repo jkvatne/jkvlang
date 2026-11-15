@@ -11,11 +11,10 @@ import (
 
 func ParseBreak(s *State) error {
 	slog.Debug("Break", "level", s.BlockLevel)
-	// EmitSetExitBit()
-	// err := FreeBlockVarsNoDelete(s, s.BlockLevel)
-	// if err != nil {
-	//	return err
-	// }
+	err := FreeBlockVarsNoDelete(s, s.BlockLevel)
+	if err != nil {
+		return err
+	}
 	EmitJump(s.GetLoopBreakLabel(), "Jump to break label")
 	return nil
 }
