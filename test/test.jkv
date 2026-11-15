@@ -20,14 +20,19 @@ func next(r RangeIterator) I32, Bool {
 }
 
 func main() {
-    ra = range(10, 15)
+    ra = range(10, 12)
     sum = 1
     loop {
         i, done = next(ra)
         if done ? break
         sum+=i
     }
-    print("sum=%d", sum)
-    print("sum=%d", sum)
+
+    sum = 0
+    for j = range(2,5) {
+        sum+=j
+    }
+
+
 }
 

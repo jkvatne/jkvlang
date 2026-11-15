@@ -130,7 +130,7 @@ func FreeBlockVarsNoDelete(s *State, level int) (err error) {
 	}
 	if n > 0 {
 		slog.Debug("FreeBlockVarsNoDelete:", "Func", s.currentFuncDef.name, "Line", code.LineNum, "Level", level, "Count", n)
-		EmitAddToSp(-n, "Free block vars for level "+strconv.Itoa(level))
+		EmitAddToSp(-n, "Free block vars no delete for level "+strconv.Itoa(level))
 		code.LocalSp += n
 	}
 	return err

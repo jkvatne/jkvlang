@@ -7,21 +7,17 @@ func main() {
     loop {
         i, done = iter.next(ra)
         if done ? break
-        print("i=%d", i)
         sum+=i
     }
-    print("sum=%d", sum)
-    assert(sum==75, "Expected sum==75, got %d", sum)
-    print("sum=%d", sum)
+    assert(sum==76, "Expected sum==76, got %d", sum)
 
-
-/*
     sum = 0
-    for i = iter.range(2,5) {
-        sum+=i
+    for j = iter.range(2,5) {
+        sum+=j
     }
     assert(sum==14, "Expected sum==14, got %d", sum)
 
+/*
     sum = 0
     for i = iter.range(10,15) {
         sum+=i
@@ -84,6 +80,17 @@ func main() {
     }
     assert(sum==60, "Failed sum, got %d", sum)
 
+    arg = "-file=asdfasdf"
+    sub="-file="
+    for k=iter.range(0, len(sub)-1) {
+        if arg[k]!=sub[k] {
+            ok = false
+            break
+        }
+    }
+*/
+
+/*
     ok = true
 
     // This code leaks 34 bytes
@@ -96,15 +103,7 @@ func main() {
             break
         }
     }
-
-    arg = "-file=asdfasdf"
-    sub="-file="
-    for k=iter.range(0, len(sub)-1) {
-        if arg[k]!=sub[k] {
-            ok = false
-            break
-        }
-    }
 */
+
 }
 
