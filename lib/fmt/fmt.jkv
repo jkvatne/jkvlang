@@ -706,7 +706,7 @@ const (
 	pow10Max I32 = 347
     F64_SHIFT_EXP I32 = 11    // 64 - 53
 	F64_MIN_EXP I32 = -1085   // -(1074 + F64_SHIFT_EXP)
-	dummy1 I32 = 1
+	dummy1 I32 = -1
 	dummy2
 	dummy3
 )

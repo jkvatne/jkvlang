@@ -6,12 +6,15 @@ type RangeIterator = struct {
     last I32
 }
 
-func next(r RangeIterator) I32 {
-    if r.first>r.last ? fail(DONE)
+func next(r RangeIterator) I32, Bool {
+    if r.first>r.last {
+        return 0, true
+    }
     x = r.first
     r.first = x+1
-    return x
+    return x, false
 }
+
 
 func range(start I32, end I32) RangeIterator {
     r = new(RangeIterator)

@@ -93,27 +93,65 @@ func main() {
     ch = 'A'
     for i=iter.range(0, 1) {
         for k=iter.range(0, 3) {
-            // This code leaks 34 bytes
-            // because of id created inside loop
-            // id = ""
-            //id += ch
-            //break
+            id = ""
+            id += ch
+            break
             print("i=%d, k=%d", i, k)
         }
     }
 
     ch = 'A'
     i = 0
-    for k=range(3, 15) {
-        // This code leaks 34 bytes because of id created inside loop
+    for k=iter.range(3, 15) {
+        // This code previously leaked 34 bytes because of id created inside loop
         id = ""
         id += "---------------------------------------"
         if k>1 {
             break
         }
         i+=1
-        //print("i=%d", i)
     }
+
+   sum = 0
+    ra = iter.range(3, 15)
+    loop {
+        i, done = iter.next(ra)
+        if done ? break
+        sum+=i
+    }
+    assert(sum==117, "Expected sum=117, got %d", sum)
+
+    sum = 0
+    i = 2
+    loop  {
+        i++
+        if i>15 ? break
+        sum+=i
+    }
+    assert(sum==117, "Expected sum=117, got %d", sum)
+
+    ch = 'A'
+    dd = 88
+    sum = 0
+    for k=iter.range(3, 25) {
+        if k>15 {
+            break
+        }
+        sum+=k
+    }
+    assert(sum==117, "Expected sum=117, got %d", sum)
+
+    for k=iter.range(3, 25) {
+        id = ""
+        id += "---------------------------------------"
+        if dd==88 {
+            if k>15 {
+                break
+            }
+        }
+        sum+=k
+    }
+    assert(sum==234, "Expected sum=234, got %d", sum)
 
 }
 

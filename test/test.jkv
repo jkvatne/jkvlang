@@ -1,65 +1,14 @@
-type RangeIterator = struct {
-    start I32
-    end I32
-}
-
-func range(start I32, end I32) RangeIterator {
-    r = new(RangeIterator)
-    r.start = start
-    r.end = end
-    return r
-}
-
-func next(r RangeIterator) I32, Bool {
-    if r.start>r.end {
-        return 0, true
-    }
-    x = r.start
-    r.start = x+1
-    return x, false
-}
+const (
+	pow10Min I32 = -348
+	dummy1 I32 = -1
+	dummy2
+	dummy3
+)
 
 func main() {
-    sum = 0
-    ra = range(3, 15)
-    loop {
-        i, done = next(ra)
-        if done ? break
-        sum+=i
-    }
-    assert(sum==117, "Expected sum=117, got %d", sum)
-
-    sum = 0
-    i = 2
-    loop  {
-        i++
-        if i>15 ? break
-        sum+=i
-    }
-    assert(sum==117, "Expected sum=117, got %d", sum)
-
-    ch = 'A'
-    dd = 88
-    sum = 0
-    for k=range(3, 25) {
-        if k>15 {
-            break
-        }
-        sum+=k
-    }
-    assert(sum==117, "Expected sum=117, got %d", sum)
-
-    for k=range(3, 25) {
-        id = ""
-        id += "---------------------------------------"
-        if dd==88 {
-            if k>15 {
-                break
-            }
-        }
-        sum+=k
-    }
-    assert(sum==234, "Expected sum=234, got %d", sum)
-
+    print("pow10Min=%d", pow10Min)
+    print("dummy1=%d", dummy1)
+    assert(pow10Min==-348, "Expected pow10Min==-348, got %d", pow10Min)
+    assert(dummy1==-1, "Expected dummy1==-1, got %d", dummy1)
 }
 
