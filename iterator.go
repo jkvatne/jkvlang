@@ -201,12 +201,13 @@ func ParseFor(s *State) error {
 // ParseLoop is a simple loop depending on break to exit.
 func ParseLoop(s *State) error {
 	s.BlockLevel++
-	s.PushLoopBlock()
+	s.PushForBlock()
 	slog.Debug("-- Start of loop, increasing block level", "Func", s.currentFuncDef.name, "Line", code.LineNum, "BlockLevel", s.BlockLevel)
 	EmitLabel(s.GetLoopStartLabel(), "Start of loop")
 	if !s.found(TOK_LBRACE) {
 		return fmt.Errorf("expected { but got %s", s.tokenString)
 	}
+	s.BlockLevel++
 	err := ParseStatements(s)
 	if err != nil {
 		return err
@@ -218,6 +219,7 @@ func ParseLoop(s *State) error {
 	if err != nil {
 		return err
 	}
+	s.BlockLevel--
 	EmitJump(s.GetLoopStartLabel(), "Jump to start of loop")
 
 	// Note that we come here only from a break.

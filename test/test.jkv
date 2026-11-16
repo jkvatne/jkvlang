@@ -20,6 +20,24 @@ func next(r RangeIterator) I32, Bool {
 }
 
 func main() {
+    sum = 0
+    ra = range(3, 15)
+    loop {
+        i, done = next(ra)
+        if done ? break
+        sum+=i
+    }
+    assert(sum==117, "Expected sum=117, got %d", sum)
+
+    sum = 0
+    i = 2
+    loop  {
+        i++
+        if i>15 ? break
+        sum+=i
+    }
+    assert(sum==117, "Expected sum=117, got %d", sum)
+
     ch = 'A'
     dd = 88
     sum = 0
@@ -41,7 +59,6 @@ func main() {
         }
         sum+=k
     }
-    print("sum=%d", sum)
     assert(sum==234, "Expected sum=234, got %d", sum)
 
 }

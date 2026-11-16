@@ -55,10 +55,6 @@ func (s *State) LoopLevel() int {
 	return s.LoopStack[len(s.LoopStack)-1].LoopLevel
 }
 
-func (s *State) PushLoopBlock() {
-	s.LoopStack = append(s.LoopStack, LoopInfo{StartLabel: code.NewLabel(), ExitLabel: code.NewLabel(), BreakLabel: code.NewLabel()})
-}
-
 func (s *State) PushForBlock() {
 	s.LoopStack = append(s.LoopStack, LoopInfo{LoopLevel: s.BlockLevel, StartLabel: code.NewLabel(), ExitLabel: code.NewLabel(), BreakLabel: code.NewLabel()})
 }
