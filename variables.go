@@ -151,9 +151,6 @@ func FreeBlockVars(s *State, level int, comment string) (err error) {
 	n := 0
 	for _, v := range VarDefs {
 		if v.BlockLevel >= level {
-			if v.Name == "sum" {
-				fmt.Println("Freeing sum")
-			}
 			err = DeleteLocalVar(v.Name, comment+" level="+strconv.Itoa(level)+" blocklevel="+strconv.Itoa(v.BlockLevel))
 			n++
 			if err != nil {

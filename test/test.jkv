@@ -30,18 +30,19 @@ func main() {
         sum+=k
     }
     assert(sum==117, "Expected sum=117, got %d", sum)
-/*
-    for k=range(3, 15) {
-        //id = ""
-        //id += "---------------------------------------"
-        //if k>5 {
-        //    break
-        //}
+
+    for k=range(3, 25) {
+        id = ""
+        id += "---------------------------------------"
+        if dd==88 {
+            if k>15 {
+                break
+            }
+        }
         sum+=k
     }
     print("sum=%d", sum)
-*/
-
+    assert(sum==234, "Expected sum=234, got %d", sum)
 
 }
 
