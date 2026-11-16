@@ -582,9 +582,9 @@ func ParseFuncCall(s *State, id string, returnSomething bool, arg1Value *ValueDe
 	return results, nil
 }
 
-// ParseAssign - this might be the start of a lvalue list or a function call
+// ParseAssignOrCall - this might be the start of a lvalue list or a function call
 // The first variable name is now in id. The current token may be '.' or '[' or an assignment token.
-func ParseAssign(s *State, id string) error {
+func ParseAssignOrCall(s *State, id string) error {
 	// Expect a list of lvalues
 	lvalues, err := ParseLvalueList(s, id)
 	if err != nil {
@@ -636,7 +636,7 @@ func ParseAssign(s *State, id string) error {
 		code.ConsArgCode(len(code.ArgCode), false)
 		code.OutputArgCode()
 	} else {
-		// return fmt.Errorf("expected assignment, got \"%s\"", s.tokenString)
+		return fmt.Errorf("expected assignment, got \"%s\"", s.tokenString)
 	}
 	return err
 }
@@ -771,9 +771,13 @@ func ParseLvalue(s *State, id string) (*ValueDef, error) {
 				// Remove last
 				code.ArgCode = code.ArgCode[0 : len(code.ArgCode)-1]
 				code.SetUndef()
-				_, err := ParseFuncCall(s, fName, false, value, arg1code)
+				v, err := ParseFuncCall(s, fName, false, value, arg1code)
 				if err != nil {
 					return nil, fmt.Errorf("'%s' is not a field or function for struct '%s'", fName, value.localVar.Name)
+				}
+				value = nil
+				if len(v) > 0 {
+					value = v[0]
 				}
 			} else {
 				return nil, fmt.Errorf("%s is neither field name nor function", fName)
@@ -1295,7 +1299,7 @@ func ParseExpression(s *State) ([]*ValueDef, error) {
 
 // ParseExpressions will parse either a comma separated list of values,
 // or a function call returning potentially many values.
-// It is called from the ParseAssign() function
+// It is called from the ParseAssignOrCall() function
 func ParseExpressions(s *State) ([]*ValueDef, error) {
 	var values []*ValueDef
 	code.NewArgCode()

@@ -1,14 +1,35 @@
-const (
-	pow10Min I32 = -348
-	dummy1 I32 = -1
-	dummy2
-	dummy3
-)
+
+type Name = struct {
+    dummy String
+    fname String
+    ename String
+}
+
+type Info = struct {
+    dummy String
+    name  Name
+}
+
+type Age=U8
+
+type Person = struct {
+    dummy String
+    info Info
+    age Age
+}
+
+func print_name(p Person, size I32) {
+    print("print_name: Name=%s %s, age=%d, size=%d", p.info.name.fname, p.info.name.ename, p.age, size)
+}
 
 func main() {
-    print("pow10Min=%d", pow10Min)
-    print("dummy1=%d", dummy1)
-    assert(pow10Min==-348, "Expected pow10Min==-348, got %d", pow10Min)
-    assert(dummy1==-1, "Expected dummy1==-1, got %d", dummy1)
+    p=new(Person)
+    p.info=new(Info)
+    p.info.name=new(Name)
+    p.info.name.ename="Vatne"
+    p.info.name.fname="Jan"
+    print("Name: %s %s", p.info.name.fname, p.info.name.ename)
+    p.print_name(10)
+    print("Name: %s %s", p.info.name.fname, p.info.name.ename)
 }
 

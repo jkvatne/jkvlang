@@ -104,12 +104,13 @@ func ParseStatement(s *State) (err error) {
 				return fmt.Errorf("function '%s' has returns a value that is never used", id)
 			}
 		} else {
-			err = ParseAssign(s, id)
+			err = ParseAssignOrCall(s, id)
 			if err != nil {
 				return err
 			}
 		}
 		code.OutputArgCode()
+		// Handle error returned from function.
 		if s.token == TOK_ELSE {
 			s.next()
 			lbl := code.NewLabel()
