@@ -42,13 +42,17 @@ type State struct {
 }
 
 type LoopInfo struct {
+	LoopLevel  int
 	StartLabel int
 	ExitLabel  int
 	BreakLabel int
 }
 
 func (s *State) LoopLevel() int {
-	return len(s.LoopStack)
+	if len(s.LoopStack) == 0 {
+		return 0
+	}
+	return s.LoopStack[len(s.LoopStack)-1].LoopLevel
 }
 
 func (s *State) PushLoopBlock() {
@@ -56,7 +60,7 @@ func (s *State) PushLoopBlock() {
 }
 
 func (s *State) PushForBlock() {
-	s.LoopStack = append(s.LoopStack, LoopInfo{StartLabel: code.NewLabel(), ExitLabel: code.NewLabel(), BreakLabel: code.NewLabel()})
+	s.LoopStack = append(s.LoopStack, LoopInfo{LoopLevel: s.BlockLevel, StartLabel: code.NewLabel(), ExitLabel: code.NewLabel(), BreakLabel: code.NewLabel()})
 }
 
 func (s *State) PopLoopBlock() {
