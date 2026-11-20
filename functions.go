@@ -46,8 +46,8 @@ func AddFunc(id string, parList []*ParDef, returnList []*TypeDef, builtin bool, 
 	if n > 0 {
 		f := FindFuncDefFromParList(id, parList, true)
 		if f != nil {
-			// return nil, fmt.Errorf("function %s already exists", id)
-			panic("function " + id + " already exists")
+			return nil, fmt.Errorf("function %s already exists", id)
+			// panic("function " + id + " already exists")
 		}
 	}
 	name := id
@@ -86,6 +86,7 @@ func FuncInit() {
 	_, _ = AddFunc("bitlen", []*ParDef{{name: "arg", typ: &U16Type}}, []*TypeDef{&I32Type}, true, false, true)
 	_, _ = AddFunc("bitlen", []*ParDef{{name: "arg", typ: &U8Type}}, []*TypeDef{&I32Type}, true, false, true)
 	_, _ = AddFunc("len", []*ParDef{{name: "arg", typ: &StringType}}, []*TypeDef{&I32Type}, true, false, true)
+	_, _ = AddFunc("set_len", []*ParDef{{name: "arg1", typ: &StringType}, {name: "arg2", typ: &I32Type}}, []*TypeDef{}, true, false, true)
 	_, _ = AddFunc("cstrlen", []*ParDef{{name: "arg", typ: &StringType}}, []*TypeDef{&I32Type}, true, false, true)
 	_, _ = AddFunc("get_ticks", nil, nil, true, false, true)
 	_, _ = AddFunc("get_tick_freq", nil, nil, true, false, true)

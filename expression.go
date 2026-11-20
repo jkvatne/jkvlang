@@ -16,7 +16,7 @@ import (
 func TypeFromConstValue(value *ValueDef) (*TypeDef, error) {
 	s := value.StringValue
 	if s != "" {
-		if strings.Contains(s, ".") {
+		if strings.Contains(s, ".") || strings.Contains(s, "e") && !strings.Contains(strings.ToLower(s), "x") {
 			return &F64Type, nil
 		}
 		if s[0] == '-' {
@@ -730,7 +730,7 @@ func ParseLvalue(s *State, id string) (*ValueDef, error) {
 			}
 			// The previous item must have been a struct
 			if value.Typ == nil {
-				return nil, fmt.Errorf("Missing type")
+				return nil, fmt.Errorf("Missing type or missing import")
 			}
 			if value.Typ.Pt != code.TYP_STRUCT {
 				return nil, fmt.Errorf("expected struct, got %s", value.Typ.Pt.Name())
@@ -771,7 +771,7 @@ func ParseLvalue(s *State, id string) (*ValueDef, error) {
 				// Remove last
 				code.ArgCode = code.ArgCode[0 : len(code.ArgCode)-1]
 				code.SetUndef()
-				v, err := ParseFuncCall(s, fName, false, value, arg1code)
+				v, err := ParseFuncCall(s, fName, true, value, arg1code)
 				if err != nil {
 					return nil, fmt.Errorf("'%s' is not a field or function for struct '%s'", fName, value.localVar.Name)
 				}
@@ -898,7 +898,7 @@ func ParseVarOrFunc(s *State) ([]*ValueDef, error) {
 			return nil, err
 		}
 		if value.IsIndirect {
-			err := EmitLoadIndirectAx("rax", value.Typ.Size())
+			err := EmitLoadIndirectAx("rax", value.Typ.Pt.Size())
 			if err != nil {
 				return nil, err
 			}
@@ -1510,6 +1510,7 @@ func ParseIf(s *State) error {
 }
 
 func FreeStruct(t *TypeDef) error {
+	EmitComment("FreeStruct: free struct " + t.Name())
 	for i, f := range t.Fields {
 		if f.Pt != code.TYP_STRUCT && f.Pt != code.TYP_SLICE && f.Pt != code.TYP_STRING {
 			continue
@@ -1640,7 +1641,7 @@ func ParseFuncDef(s *State) error {
 		EmitPopAx("Restore rax after freeing local variables")
 	}
 	// Free local variables on the stack
-	err = FreeBlockVars(s, 1, "at end of function")
+	err = FreeBlockVars(s, 1, "free local variables at end of function "+s.currentFuncDef.name)
 	if err != nil {
 		return err
 	}
