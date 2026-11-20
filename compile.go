@@ -602,7 +602,12 @@ func CompileFile(cfg *Config, filePath string) error {
 		return err
 	}
 	for _, f := range s.packages {
+		// err = ProcessPackage(cfg, f, cfg.CachePath+"/"+f, cfg.BuildPath)
 		err = ScanPkgFile(cfg, cfg.CachePath+"/"+f, 0)
+		if err != nil {
+			return err
+		}
+		err = CopyFile(cfg.CachePath+"/"+f+"/"+f+".obj", cfg.BuildPath+"/"+f+".obj")
 		if err != nil {
 			return err
 		}

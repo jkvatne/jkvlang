@@ -135,7 +135,10 @@ func FreeBlockVarsNoDelete(s *State, level int, comment string) (err error) {
 	for _, v := range VarDefs {
 		if v.BlockLevel >= level {
 			n++
-			FreeLocalVar(v.Name, comment+" level="+strconv.Itoa(level)+" blocklevel="+strconv.Itoa(v.BlockLevel))
+			err = FreeLocalVar(v.Name, comment+" level="+strconv.Itoa(level)+" blocklevel="+strconv.Itoa(v.BlockLevel))
+			if err != nil {
+				return err
+			}
 		}
 	}
 	if n > 0 {

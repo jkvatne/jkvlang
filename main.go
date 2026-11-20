@@ -174,7 +174,7 @@ func Link(cfg *Config, outputName string) error {
 
 	// Print link command line to console
 	if *printLinkCmd {
-		fmt.Printf("\nLinker command line:\n" + LinkerName + " ")
+		fmt.Printf("\nLinker command line:\n" + LinkerName + "\n")
 		for _, s := range args {
 			fmt.Printf("    %s\n", s)
 		}
