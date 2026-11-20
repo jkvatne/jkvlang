@@ -190,10 +190,8 @@ func EmitCall(id string, nPar int, builtin bool) {
 		emit("push", "rax", "", "Push TOS from rax to stack")
 	}
 	// The following is needed only for variadic functions
-	if nPar > 0 {
+	if builtin {
 		emit("mov", "rbx", strconv.Itoa(nPar*8), "")
-	} else {
-		emit("xor", "rbx", "rbx", "")
 	}
 
 	emit("call", id, "", "")
