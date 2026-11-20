@@ -47,6 +47,7 @@ global _cstrlen
 global _lptr
 global _cptr
 global _len
+global _set_len
 global _bitlen
 global _alloc
 global _free_struct
@@ -299,6 +300,15 @@ _len:
     mov rax, [rax]
     and rax, 0x7FFFFFFF
     mov [rsp+16], rax
+.L1:
+    ret
+
+_set_len:
+    mov rax, [rsp+8]
+    or rax, rax
+    jz .L1
+    mov rbx, [rsp+16]
+    mov dword [rax], ebx
 .L1:
     ret
 

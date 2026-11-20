@@ -504,12 +504,12 @@ func (s *State) next() {
 				s.token = TOK_CONST
 			case "return":
 				s.token = TOK_RETURN
-			case "min":
+			/*case "min":
 				s.token = TOK_MIN
 			case "max":
 				s.token = TOK_MAX
 			case "abs":
-				s.token = TOK_ABS
+				s.token = TOK_ABS */
 			case "type":
 				s.token = TOK_TYPE
 			case "struct":

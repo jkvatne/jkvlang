@@ -149,9 +149,10 @@ func FreeBlockVarsNoDelete(s *State, level int, comment string) (err error) {
 // FreeBlockVars frees all local variables with level higher or equal to the given level
 func FreeBlockVars(s *State, level int, comment string) (err error) {
 	n := 0
+	EmitComment("FreeBlockVars: " + comment)
 	for _, v := range VarDefs {
 		if v.BlockLevel >= level {
-			err = DeleteLocalVar(v.Name, comment+" level="+strconv.Itoa(level)+" blocklevel="+strconv.Itoa(v.BlockLevel))
+			err = DeleteLocalVar(v.Name, "DeleteLocalVar name="+v.Name+" level="+strconv.Itoa(level)+" blocklevel="+strconv.Itoa(v.BlockLevel))
 			n++
 			if err != nil {
 				return err

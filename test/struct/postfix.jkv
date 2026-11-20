@@ -5,7 +5,8 @@ type Name = struct {
 }
 
 type Info = struct {
-    dummy String
+    dummy1 String
+    dummy2 I64
     name  Name
 }
 
@@ -34,6 +35,12 @@ func set_age(p Person, age Age) {
     p.age = age
 }
 
+func get_name(p Person) Name {
+     //i = p.info
+    //n = i.name
+    return n
+}
+
 func main () {
     p=new(Person)
     p.info=new(Info)
@@ -49,4 +56,6 @@ func main () {
     p.set_name("Geir", "Pedersen")
     p.set_age(99)
     p.print_name(10)
+    n=p.get_name()
+    print_str(n, 10)
 }

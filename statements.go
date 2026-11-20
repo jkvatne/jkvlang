@@ -85,7 +85,7 @@ func ParseReturn(s *State) error {
 // returned is true if the statement emitted a return instruction
 func ParseStatement(s *State) (err error) {
 	if s.HasReturned {
-		return fmt.Errorf("statement already has returned")
+		return fmt.Errorf("statement already has returned or function has no returned values")
 	}
 	if len(code.ArgCode) > 0 {
 		fmt.Println("ArgCode was not empty")

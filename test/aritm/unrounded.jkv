@@ -44,13 +44,40 @@ const pow10TestsPe I32arr = {                 1,                 84,            
 
 const test_floats F64arr = {6.0, 6.25, 6.5, 6.75, 7.0, 7.5, 8.5}
 
-const values F64arr = {1.234e1, 1.9999e-44, 2e123, 1e99, 1e-99, 1e100, 1e-100, 1.99e-99}
-const results StringArr =  {"1.234000000000000e+001", "1.999900000000000e-044",
-  "2.000000000000000e+123", "9.999999999999999e+098", "1.000000000000000e-099",
-  "1.000000000000000e+100", "1.000000000000000e-100", "1.989999999999999e-099"}
+
+// Testing format(). The numbers from values[] should result in the strings in results[]
+const values F64arr = {      1.234e1,                  1.9999e-44,
+   2e123,                   1e99,                      1e-99,
+   1e100,                   1e-100,                    1.99e-99}
+const results StringArr =  {"1.23400000000000e+01",   "1.99990000000000e-44",
+  "2.00000000000000e+123",  "1.00000000000000e+99",   "1.00000000000000e-99",
+  "1.00000000000000e+100",  "1.00000000000000e-100",  "1.99000000000000e-99"}
 
 func main() {
 
+/* Imported array constants not yet implemented
+    // Test fmt.pow10Tab
+    n = 251
+    hi = fmt.pow10Tab[n*2]
+    lo = fmt.pow10Tab[n*2+1]
+    assert(hi==0xdab99e59958885c5, "Expected hi=0xdab99e59958885c5")
+    assert(lo==0x16a054c971ba1312, "Expected lo=0x16a054c971ba1312")
+    //print("n=%d, hi=0x%016llx, lo=0x%016llx", n, hi, lo)
+
+    n = 348
+    hi = fmt.pow10Tab[n*2]
+    lo = fmt.pow10Tab[n*2+1]
+    assert(hi==0x8000000000000000, "Expected hi=0x8000000000000000")
+    assert(lo==0x0000000000000000, "Expected lo=0x0000000000000000")
+    //print("n=%d, hi=0x%016llx, lo=0x%016llx", n, hi, lo)
+*/
+
+    // Constants
+    // print("pow10Min=%d", fmt.pow10Min)
+    // nt("dummy1=%d", fmt.dummy1)
+    assert(fmt.pow10Min==-348, "Expected fmt.pow10Min==-348, got %d", fmt.pow10Min)
+    assert(fmt.dummy1==-1, "Expected fmt.dummy1==-1, got %d", fmt.dummy1)
+    /*
     print("fmt.Unrounded floating point conversions")
     print("j    f     u  floor round½↓ round round½↑ ceil")
     j = 0
@@ -62,6 +89,7 @@ func main() {
         j+=1
         if j>=7 {break}
     }
+    */
 
     assert(fmt.unround(6.0)==24, "Expected 24, got %d")
     assert(fmt.unround(6.25)==25, "Expected 25, got %d")
@@ -127,7 +155,7 @@ func main() {
         assert(pmlo==c.lo, "Failed, Expected pmlo==c.lo")
         //assert(px==pe, "Failed, Expected px==pe")
 	}
-    print("--------------------")
+    // print("--------------------")
 
 	u = fmt.Unrounded(493599)
 	v = fmt.round(u)
@@ -160,69 +188,106 @@ func main() {
     assert(e==-63, "Failed unpack test")
 
     // Test fmt.fixed_width
+
     f = 1.234
     m,e = fmt.fixed_width(f, 6)
-    //print("f=%0.6e, m=%5lld, e=%ld", f, m, e)
-    //assert(m == 123400 && e == -5, "Error formating 1.234, m=%llu, e=%d", m, e)
+    // print("f=%0.6e, m=%5lld, e=%ld", f, m, e)
+    assert(m == 123400 && e == -5, "Error formating 1.234, m=%llu, e=%d", m, e)
 
     f = 1.234E14
     m,e = fmt.fixed_width(f, 6)
-    //print("f=%0.6e, m=%5lld, e=%ld", f, m, e)
+    // print("f=%0.6e, m=%5lld, e=%ld", f, m, e)
     assert(m == 123400 && e == 9, "Error formating 1.234E14, m=%llu, e=%d", m, e)
 
     f = 1.234E-14
     m,e = fmt.fixed_width(f, 6)
-    //print("f=%0.6e, m=%5lld, e=%ld", f, m, e)
+    // print("f=%0.6e, m=%5lld, e=%ld", f, m, e)
     assert(m == 123400 && e == -19, "Error formating 1.234E-14, m=%llu, e=%d", m, e)
 
-    f = 1.234E-99
+    f = 9.9E-99
     m,e = fmt.fixed_width(f, 6)
-    //print("f=%0.6e, m=%5lld, e=%ld", f, m, e)
-    assert(m == 123400 && e == -104, "Error formating 1.234E-99, m=%llu, e=%d", m, e)
+    // print("f=%0.6e, m=%5lld, e=%ld", f, m, e)
+    assert(m == 990000 && e == -104, "Error formating 1.234E-99, m=%llu, e=%d", m, e)
+
+    // Test format_base10
 
     s = fmt.format_base10(U64(12345), 5)
-    assert(s=="12345", "fmt.format_base10(U64(12345), 5)")
+    assert(s=="12345", "Expected fmt.format_base10(U64(12345))='12345', got %s", s)
 
+    s = fmt.format_base10(U64(9), 5)
+    assert(s=="00009", "Expected fmt.format_base10(U64(9),5)='00009', got %s", s)
+
+    // Test format()
     // In general, 17 fmt.digits are always enough to uniquely identify a float64
+    // print("\nTest fmt.e()")
     for i=range(0, 7) {
-        s = fmt.format(values[i], 16)  // 17 digts -> 16 decimals
+        s = fmt.e(values[i], 15)  // 17 digts -> 16 decimals
         // print("i=%d, fmt.format=%s", i, s)
         assert(s==results[i], "Expected %s, got %s", results[i], s)
     }
+
+    // Test digits()
     assert(fmt.digits(U64(1))==1, "Failed fmt.digits(U64(1))==1, got %d", (fmt.digits(U64(1))))
     assert(fmt.digits(U64(10))==2, "Failed fmt.digits(U64(10))==2")
     assert(fmt.digits(U64(99))==2, "Failed fmt.digits(U64(99))==2")
     assert(fmt.digits(U64(999999999999))==12, "Failed fmt.digits(999999999999)==12")
     assert(fmt.digits(U64(999999999999999))==15, "Failed fmt.digits(999999999999)==15")
 
-    d, p = fmt.shortest(12.34)
-    assert(d==1234 && p==2, "Expected d==1234 && p==2, got %lld, %d", d, p)
+    // Test shortest()
+    d, p = fmt.short(12.34)
+    assert(d==1234 && p==-2, "Expected d==1234 && p==-2, got %lld, %d", d, p)
 
-    s = fmt.fmt(d, p, fmt.digits(d))
-    print("shortest=%s", s)
+    d, p = fmt.short(1.99)
+    assert(d==199 && p==-2, "Expected d==1234 && p==-2, got %lld, %d", d, p)
 
+    d,p = fmt.short(1e-99)
+    assert(d==1 && p==-99, "Expected d==1234 && p==-2, got %lld, %d", d, p)
 
-/* Imported constants not yet implemented
-    // Test fmt.pow10Tab
-    n = 251
-    hi = fmt.pow10Tab[n*2]
-    lo = fmt.pow10Tab[n*2+1]
-    assert(hi==0xdab99e59958885c5, "Expected hi=0xdab99e59958885c5")
-    assert(lo==0x16a054c971ba1312, "Expected lo=0x16a054c971ba1312")
-    //print("n=%d, hi=0x%016llx, lo=0x%016llx", n, hi, lo)
+    // Test pack/unpack
+    m,e = fmt.unpack64(1.0)
+    assert(m==0x8000000000000000 && e==-63, "unpack64 failed")
+    f = fmt.pack64(m>>11,e+11)
+    assert(f==1.0, "Expected f=1.0, got %f", f)
 
-    n = 348
-    hi = fmt.pow10Tab[n*2]
-    lo = fmt.pow10Tab[n*2+1]
-    assert(hi==0x8000000000000000, "Expected hi=0x8000000000000000")
-    assert(lo==0x0000000000000000, "Expected lo=0x0000000000000000")
-    //print("n=%d, hi=0x%016llx, lo=0x%016llx", n, hi, lo)
-*/
+    // Test ints_to_float
+    assert(fmt.ints_to_float(U64(1),0)==1.0, "Failed 1.0")
+    assert(fmt.ints_to_float(U64(10),0)==10.0, "Failed 10.0")
+    assert(fmt.ints_to_float(U64(1), -1)==0.1, "Failed 0.1")
+    assert(fmt.ints_to_float(U64(1000),-3)==1.0, "Failed 1.0")
+    assert(fmt.ints_to_float(U64(1234),-3)==1.234, "Failed 1.234")
+    assert(fmt.ints_to_float(U64(1234),3)==1234000.0, "Failed 1234000")
 
-    // Constants
-    print("pow10Min=%d", fmt.pow10Min)
-    print("dummy1=%d", fmt.dummy1)
-    assert(fmt.pow10Min==-348, "Expected fmt.pow10Min==-348, got %d", fmt.pow10Min)
-    assert(fmt.dummy1==-1, "Expected fmt.dummy1==-1, got %d", fmt.dummy1)
+    s = fmt.f(12345.0)
+    assert(s=="12345", "Failed, got %s", s)
+    s = fmt.f(1234.5)
+    assert(s=="1234.5", "Failed, got %s", s)
+    s = fmt.f(123.45)
+    assert(s=="123.45", "Failed, got %s", s)
+    s = fmt.f(12.345)
+    assert(s=="12.345", "Failed, got %s", s)
+    s = fmt.f(1.2345)
+    assert(s=="1.2345", "Failed, got %s", s)
+    s = fmt.f(0.12345)
+    assert(s=="0.12345", "Failed, got %s", s)
+    s = fmt.f(0.012345)
+    assert(s=="0.012345", "Failed, got %s", s)
+    s = fmt.f(0.0012345)
+    assert(s=="0.0012345", "Failed, got %s", s)
+    s = fmt.f(0.0001)
+    assert(s=="0.0001", "Failed, got %s", s)
+    s = fmt.f(0.000001234)
+    assert(s=="0.000001234", "Failed 1, got %s", s)
+    s = fmt.f(0.00000001234)
+    assert(s=="0.00000001234", "Failed 2, got %s", s)
+    s = fmt.f(0.0000000001234)
+    assert(s=="0.0000000001234", "Failed 3, got %s", s)
+    s = fmt.f(0.00000123456789)
+    assert(s=="0.00000123456789", "Failed 4, got %s", s)
+    s = fmt.f(0.00000000123456789)
+    assert(s=="1.234567890e-09", "Failed 5, got %s", s)
+    s = fmt.f(12345678900000000.0)
+    assert(s=="12345678900000000", "Failed 6, got %s", s)
+    s = fmt.f(12345678900000000000.0)
+    assert(s=="12345678900000000000", "Failed 7, got %s", s)
 }
 
