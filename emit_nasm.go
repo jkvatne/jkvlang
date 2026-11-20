@@ -623,7 +623,7 @@ func EmitFreeString(comment string) {
 func EmitFreeStruct(size int, comment string) {
 	emit("mov", "rcx", strconv.Itoa(size), comment)
 	emit("call", "_free_struct", "", "_free_struct assumes pointer in rax and size in rcx")
-	code.SetUndef()
+	// code.SetUndef()
 }
 
 func EmitPushAx(txt string) {

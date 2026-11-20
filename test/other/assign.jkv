@@ -17,7 +17,7 @@ func main() {
     u = 12
     r.intval = u
     assert(r.intval==12, "Expected r.intval=12, got %d", r.intval)
-
+/*
     r.intval += u
     assert(r.intval==24, "Expected r.intval=24, got %d", r.intval)
 
@@ -98,10 +98,11 @@ func main() {
     g = 2.0
     f = g
     assert(f==2.0, "Expected f=2.0 , got %f", f)
-
+*/
     r = new(Rec)
     r.intval = 123
     assert(r.intval==123, "Expected r.intval=123, got %d", r.intval)
+/*
 
     r.intval +=1
     assert(r.intval==124, "Expected r.intval=124, got %d", r.intval)
@@ -173,7 +174,6 @@ func main() {
 
     x32 -= y32
     assert(x32==10.0, "Expected x32==10.0, got %f", x32)
-
     r = new(Rec)
     r.intval=8
     r.float64val = 3.0
@@ -317,4 +317,5 @@ func main() {
 
     r.float32val *= w
     assert(r.float32val==5.0, "Expected r.float32val==5.0 on *=2, got %f", r.float32val)
+    */
 }

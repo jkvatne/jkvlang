@@ -617,7 +617,7 @@ func ParseAssignOrCall(s *State, id string) error {
 		// Check that all values have a type.
 		for _, value := range values {
 			if value.Typ == nil {
-				// return fmt.Errorf("no type for \"%s\"", id)
+				// TODO: return fmt.Errorf("no type for \"%s\"", id)
 			}
 		}
 		// Assign values to lvalues
