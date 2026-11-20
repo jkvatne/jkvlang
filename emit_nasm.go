@@ -436,7 +436,7 @@ func EmitFlushRax(comment string) {
 func EmitAssertTosInRax(comment string) {
 	if code.SpIsTos() {
 		code.SetAx()
-		emit("pop", "rax", "", comment)
+		emit("pop", "rax", "", "AssertTosInRax: "+comment)
 	} else if !code.AxIsTos() {
 		// panic("Stack error")
 	}

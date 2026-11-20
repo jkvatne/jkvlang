@@ -174,6 +174,7 @@ func AssignStruct(lvalue *ValueDef, isNew bool) (err error) {
 			return err
 		}
 		EmitLabel(lbl, "")
+		code.SetSp()
 	}
 	return EmitAssignVariableExpressionStruct(lvalue.Offset, "Assign struct to "+lvalue.localVar.Name)
 }
@@ -1516,6 +1517,7 @@ func FreeStruct(t *TypeDef) error {
 			continue
 		}
 		ofs := t.Offsets[i]
+		code.SetUndef()
 		EmitLoadWithOffset(ofs, "Free struct field '"+i+"' of type "+f.Name())
 		lbl := code.NewLabel()
 		// Check that pointer is not null

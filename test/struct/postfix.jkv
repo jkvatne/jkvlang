@@ -36,8 +36,8 @@ func set_age(p Person, age Age) {
 }
 
 func get_name(p Person) Name {
-     //i = p.info
-    //n = i.name
+    i = p.info
+    n = i.name
     return n
 }
 
@@ -56,6 +56,6 @@ func main () {
     p.set_name("Geir", "Pedersen")
     p.set_age(99)
     p.print_name(10)
-    n=p.get_name()
-    print_str(n, 10)
+    //n=p.get_name()
+    //print_str(n, 10)
 }
