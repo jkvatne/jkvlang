@@ -60,7 +60,7 @@ func CopyFile(src string, dst string) error {
 	return err
 }
 
-func Build(cfg *Config) error {
+func AssembleCache(cfg *Config) error {
 	// Assemble cached packages (if needed)
 	entries, err := os.ReadDir(cfg.CachePath)
 	if err != nil {
@@ -75,13 +75,16 @@ func Build(cfg *Config) error {
 			}
 		}
 	}
+	return nil
+}
+
+func Assemble(cfg *Config) error {
 	// Assemble program
-	err = AssembleFiles(cfg, cfg.BuildPath, cfg.BuildPath)
-	return err
+	return AssembleFiles(cfg, cfg.BuildPath, cfg.BuildPath)
 }
 
 func BuildLinkRun(cfg *Config, outputName string) error {
-	err := Build(cfg)
+	err := Assemble(cfg)
 	if err == nil {
 		err = Link(cfg, outputName)
 	}
@@ -246,6 +249,7 @@ func main() {
 	// TestDecode()
 	// TestUnrounded()
 	// TestFormat()
+	// TestShort()
 
 	flag.Parse()
 	// Set logger to not prepend any time/date
@@ -273,6 +277,13 @@ func main() {
 		cfg.ImportPath = cfg.ExePath + "/imports"
 	}
 
+	if err == nil {
+		err = CreateBuildDir(cfg.BuildPath)
+	}
+	if err == nil {
+		err = CopyFile(cfg.CachePath+"/sys/sys.obj", cfg.BuildPath+"/sys.obj")
+	}
+
 	if *clean {
 		// Remove all cached obj files and re-build them from source
 		err = os.RemoveAll(cfg.CachePath)
@@ -296,12 +307,6 @@ func main() {
 		}
 	}
 
-	if err == nil {
-		err = CreateBuildDir(cfg.BuildPath)
-	}
-	if err == nil {
-		err = CopyFile(cfg.CachePath+"/sys/sys.obj", cfg.BuildPath+"/sys.obj")
-	}
 	if err != nil {
 		fmt.Printf("%s\n", err.Error())
 		os.Exit(1)
