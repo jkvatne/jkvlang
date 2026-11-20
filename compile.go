@@ -210,13 +210,13 @@ func ProcessPackage(cfg *Config, mangledPackageName string, packagePath string, 
 	}
 	// Now we have collected all packages used by all source files.
 	// Compile/build those not ok
-	packages := make([]*PackageInfo, 0, 12)
+	uncompiledPackages := make([]*PackageInfo, 0, 12)
 	for _, p := range Packages {
 		if !p.isCompiled && p.currentlyUsed {
-			packages = append(packages, p)
+			uncompiledPackages = append(uncompiledPackages, p)
 		}
 	}
-	for _, p := range packages {
+	for _, p := range uncompiledPackages {
 		err = ProcessPackage(cfg, p.mangledName, p.sourcePath, p.cachePath)
 		if err != nil {
 			return err
@@ -369,21 +369,22 @@ func DeMangle(path string) string {
 // It adds external functions and types to the FuncDefs and TypeDefs maps
 func ScanPkgFile(cfg *Config, sourceFilePath string, level int) error {
 	// Delete all external functions and types
-	n := 0
-	for _, f := range FuncDefs {
-		if f.Extern && !f.Builtin {
-			FuncDefs[n] = f
+	/*
+		n := 0
+		for _, f := range FuncDefs {
+			if f.Extern && !f.Builtin {
+				FuncDefs[n] = f
+			}
+			n++
 		}
-		n++
-	}
-	FuncDefs = FuncDefs[:n]
-	n = 0
-	for k, t := range TypeDefs {
-		if t.Extern && !t.Builtin {
-			delete(TypeDefs, k)
-		}
-	}
-
+		FuncDefs = FuncDefs[:n]
+		n = 0
+			for k, t := range TypeDefs {
+				if t.Extern && !t.Builtin {
+					delete(TypeDefs, k)
+				}
+			}
+	*/
 	ln := code.LineNum
 	nn := code.NextLineNum
 	s, err := NewState(cfg, sourceFilePath+"/import.pkg", "", level)

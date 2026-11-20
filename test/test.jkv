@@ -17,8 +17,8 @@ func main() {
     // Will sleep for the given number of milliseconds
     print("Please wate, this takes ca 2 seconds....")
     ok = call(Sleep, 100)
-    //d = date.Date(123)
-    //print("Date=%d", d)
+    d = date.Date(123)
+    print("Date=%d", d)
     sum = 0
     for i=iter.range(1,10) {
         sum=sum+i
