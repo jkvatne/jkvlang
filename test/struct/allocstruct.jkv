@@ -1,0 +1,16 @@
+
+type Age = U8
+
+type Person = struct {
+  no I32
+  name String
+  adr String
+  age Age
+  inc U8
+  w U16
+}
+
+func main() {
+    p = new(Person)
+    p = new(Person)
+}

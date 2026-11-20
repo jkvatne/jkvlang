@@ -1,17 +1,9 @@
 
-import iter
+type Person = struct {
+  name String
+}
 
 func main() {
-    sum=0
-    ra = iter.range(10, 15)
-
-    arg = "-file=asdfasdf"
-    sub="-file="
-    for k=iter.range(0, len(sub)-1) {
-        if arg[k]!=sub[k] {
-            ok = false
-            break
-        }
-    }
-
+    p = new(Person)
+    p = new(Person)
 }

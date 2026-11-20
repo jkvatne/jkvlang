@@ -279,6 +279,10 @@ func main() {
 
 	if err == nil {
 		err = CreateBuildDir(cfg.BuildPath)
+		if err != nil {
+			fmt.Printf("Could not create build directory: %s\n", err)
+			os.Exit(1)
+		}
 	}
 	if err == nil {
 		err = CopyFile(cfg.CachePath+"/sys/sys.obj", cfg.BuildPath+"/sys.obj")
