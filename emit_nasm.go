@@ -2164,3 +2164,8 @@ func EmitReturnIfErr2(exitLbl int) {
 	emit("jmp", Label(exitLbl), "", "Return from function")
 	EmitLabel(lbl, "")
 }
+
+func EmitPushAdr(id string) {
+	emit("push", id, "", "")
+	code.SetSp()
+}

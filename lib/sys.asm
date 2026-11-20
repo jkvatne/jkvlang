@@ -556,6 +556,18 @@ _syscall:
 
     mov rsi, [rbp+96]
     mov [rsp+72], rsi     ; Tenth argument onto stack
+    sub rbx, 8
+    jc .L3
+
+    mov rsi, [rbp+104]
+    mov [rsp+80], rsi     ; Eleventh argument onto stack
+    sub rbx, 8
+    jc .L3
+
+    mov rsi, [rbp+112]
+    mov [rsp+88], rsi     ; Twelvth argument onto stack
+    sub rbx, 8
+    jc .L3
 
 .L3:
     mov rbx, r14

@@ -138,7 +138,7 @@ func Link(cfg *Config, outputName string) error {
 	LinkerName := "c:/doc/compiler/tools/"
 	if *linker == "gcc" {
 		LinkerName += "MinGW64/bin/gcc.exe"
-		args = append(args, "-mconsole", "-m64", "-lkernel32", "-lmsvcrt", "-o", exePath)
+		args = append(args, "-mconsole", "-m64", "-luser32", "-lkernel32", "-lmsvcrt", "-o", exePath)
 	} else if *linker == "ucrt" {
 		LinkerName = "MinGW64/bin/gcc.exe"
 		args = append(args, "-lkernel32", "-llegacy_stdio_definitions", "-lmsvcrt")

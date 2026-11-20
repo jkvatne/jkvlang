@@ -250,6 +250,8 @@ func AssignIndirectExpression(op Token, lvalue *ValueDef, value *ValueDef) (err 
 		return EmitAssignIndirectExpressionSlice()
 	} else if op == TOK_ASSIGN && lvalue.Typ.Pt == code.TYP_STRUCT && value.Typ.Pt == code.TYP_STRUCT {
 		return EmitAssignIndirectExpressionStruct()
+	} else if op == TOK_ASSIGN && lvalue.Typ.Pt == code.TYP_PTR && value.Typ.Pt == code.TYP_PTR {
+		return EmitAssignIndirectExpressionInt(op, 8)
 	}
 	return fmt.Errorf("AssignIndirectExpression: %s not implemented for %s", op.Name(), value.Typ.Name())
 }
@@ -1096,6 +1098,15 @@ func ParseUnary(s *State) ([]*ValueDef, error) {
 		err = ParseSyscall(s)
 		// Syscall always retunes a single value
 		value.Typ = &I32Type
+	} else if s.token == TOK_AND {
+		value.Typ = &U64Type
+		value.IsConst = false
+		s.next()
+		if s.token != TOK_ID {
+			return nil, fmt.Errorf("expected ID after &, got %s", s.tokenString)
+		}
+		EmitPushAdr(s.tokenString)
+		s.next()
 	} else {
 		return nil, fmt.Errorf("unexpected unary token %s", s.tokenString)
 	}
