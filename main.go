@@ -60,24 +60,6 @@ func CopyFile(src string, dst string) error {
 	return err
 }
 
-func AssembleCache(cfg *Config) error {
-	// Assemble cached packages (if needed)
-	entries, err := os.ReadDir(cfg.CachePath)
-	if err != nil {
-		return err
-	}
-	for _, entry := range entries {
-		if entry.IsDir() {
-			dir := path.Join(cfg.CachePath, entry.Name())
-			err = AssembleFiles(cfg, dir, cfg.BuildPath)
-			if err != nil {
-				return err
-			}
-		}
-	}
-	return nil
-}
-
 func Assemble(cfg *Config) error {
 	// Assemble program
 	return AssembleFiles(cfg, cfg.BuildPath, cfg.BuildPath)
@@ -234,10 +216,9 @@ func Run(outputName string) error {
 				// Extract the numeric exit code
 				exitCode := exitErr.ExitCode()
 				return fmt.Errorf(outputName+" exited with non-zero status code: 0x%x\n", exitCode)
-			} else {
-				// The error was related to something else (e.g., I/O issues)
-				return fmt.Errorf("An error occurred while running %s: %v\n", outputName, err)
 			}
+			// The error was related to something else (e.g., I/O issues)
+			return fmt.Errorf("An error occurred while running %s: %v\n", outputName, err)
 		}
 		cmd = nil
 	}
@@ -250,6 +231,10 @@ func main() {
 	// TestUnrounded()
 	// TestFormat()
 	// TestShort()
+
+	if TokenNames[TOK_AS] != "AS" {
+		panic("Something wrong with TokenNames[]")
+	}
 
 	flag.Parse()
 	// Set logger to not prepend any time/date

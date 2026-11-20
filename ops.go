@@ -201,7 +201,7 @@ func generateTosOpConst(op Token, val1 *ValueDef, val2 *ValueDef) (*ValueDef, er
 	f1, _ = StrToConst(val1.StringValue)
 	f2, _ = StrToConst(val2.StringValue)
 	if val1.Typ == nil {
-		return &NoValue, fmt.Errorf("Missing type info")
+		return &NoValue, fmt.Errorf("missing type info")
 	}
 	if val2.Typ == nil {
 		val2.Typ, err = TypeFromConstValue(val2)

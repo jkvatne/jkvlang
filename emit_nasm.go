@@ -839,19 +839,6 @@ func EmitJumpOnError(label int) {
 	emit("jz", Label(label), "", "")
 }
 
-func EmitSetExitBit() {
-	emit("bts", "r15", "63", "Set bit 63")
-}
-
-func EmitClearBreakErr() {
-	emit("btr", "r15", "63", "Clear bit 63")
-}
-
-func JumpIfExitBitSet(lbl int) {
-	emit("test", "rax", "rax", "Sets SF = bit 63 of RAX")
-	emit("js", Label(lbl), "", "")
-}
-
 // EmitNegateF64 will negate the 64bit float value in rax
 func EmitNegateF64() {
 	emit("mov", "rcx", "[f64sign_mask]", "")
@@ -866,12 +853,6 @@ func EmitNegateF32() {
 func EmitNegate() {
 	EmitAssertTosInRax("Value to 'Negate'")
 	emit("neg", "rax", "", "")
-}
-
-func EmitLoadGlobalConst(name string) {
-	EmitFlushRax("Before EmitLoadGlobalConst")
-	emit("mov", "rax", name, "")
-	code.SetAx()
 }
 
 // EmitCopyStringToRam will copy a read-only string (with cap=0) to RAM
@@ -980,7 +961,7 @@ func EmitModifyIndexedSlice(size int) {
 	emit("add", "rax", "rbx", "Index into lvalue slice not const")
 }
 
-// EmitLoadField loads a field. If indirect is true, it is from a indirect object,
+// EmitLoadField loads a field. If indirect is true, it is from an indirect object,
 // else it is from a local variable.
 func EmitLoadField(lvalueOffset int, indirect bool, fieldOffset int, varName string, fieldName string) {
 	if !indirect {
@@ -1076,51 +1057,6 @@ func EmitGlobalIndexedTosValue(id string, size int) {
 	}
 	// _ = EmitLoadIndirectAx("rax", size)
 	code.SetAx()
-}
-
-// LoadIndexedValue assumes TOS is the index (after parsing index)
-// If isIndirect, NOS will be the pointer (address of string/slice)
-// if !isIndirect, we use the offset to find the local variable. TOS is still index.
-// isConst==true means the index is in the parameter "index", and not on stack.
-func LoadIndexedValue(isIndirect bool, isConst bool, offset int, index int64, size int) {
-	if !isIndirect && !isConst {
-		// Load index into rax
-		EmitAssertTosInRax("LoadIndexedValue: Assure index in rax")
-		emit("mov", "rbx", BpRel(offset), "LoadIndexedValue: Get local var string address into rbx")
-		if size > 1 {
-			emit("imul", "rax", strconv.Itoa(size), "")
-		}
-		emit("add", "rax", "8", "Skip len/cap")
-		emit("add", "rax", "rbx", "Calculate address by adding offset 1")
-	} else if !isIndirect {
-		// Local variable with constant index
-		emit("mov", "rax", BpRel(offset), "LoadIndexedValue: Get local var string address into rbx")
-		emit("add", "rax", strconv.Itoa(int(index)*size+8), "LoadIndexedValue: Index element "+strconv.Itoa(int(index))+" of string/slice")
-	} else if !isConst {
-		// TOS is index, NOS is pointer
-		EmitAssertTosInRax("LoadIndexedValue: Assure tos in rax")
-		emit("pop", "rbx", "", "LoadIndexedValue. Get pointer in NOS into rbx")
-		// Check for nil pointer
-		emit("or", "rbx", "rbx", "Check for nil pointer")
-		lbl := code.NewLabel()
-		emit("jnz", Label(lbl), "", "")
-		emit("mov", "r15", "105", "")
-		// emit("jmp", ".L9999", "", "Panic termination")
-		EmitLabel(lbl, "")
-		if size > 1 {
-			emit("imul", "rax", strconv.Itoa(size), "")
-		}
-		emit("add", "rax", "8", "Skip len/cap")
-		emit("add", "rax", "rbx", "Calculate address by adding offset 2")
-	} else {
-		// Tos is index. Pointer in local variable at offset, Const offset into string.
-		EmitAssertTosInRax("LoadIndexedValue: Assure index in rax")
-		emit("mov", "rbx", BpRel(offset), "LoadIndexedValue: Get local var string address into rbx")
-		emit("add", "rax", strconv.Itoa(int(index)*size+8), "LoadIndexedValue: Index element "+strconv.Itoa(int(index))+" of string/slice")
-		// emit("add", "rax", "rbx", "Calculate address by adding offset 3")
-	}
-	code.SetAx()
-	_ = EmitLoadIndirectAx("rax", size)
 }
 
 func EmitSkipLenCapForPrint() {
@@ -2152,17 +2088,6 @@ func EmitAppendVariableExpressionStrChar(adr int) error {
 	emit("mov", "byte [rdi]", "al", "Append character in EmitAppendVariableExpressionStrChar")
 	emit("mov", BpRel(adr), "rdx", "")
 	return nil
-}
-
-func EmitReturnIfErr2(exitLbl int) {
-	lbl := code.NewLabel()
-	emit("mov", "rax", "r15", "")
-	emit("sub", "rax", "2", "")
-	emit("jnz", Label(lbl), "", "Return from function if r15==2")
-	// It r15 was 2, that means to exit now with r15=0
-	emit("xor", "r15", "r15", "")
-	emit("jmp", Label(exitLbl), "", "Return from function")
-	EmitLabel(lbl, "")
 }
 
 func EmitPushAdr(id string) {

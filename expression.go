@@ -41,6 +41,7 @@ func TypeFromConstValue(value *ValueDef) (*TypeDef, error) {
 	return nil, fmt.Errorf("no type for variable")
 }
 
+// UpdateType updates the type of value if it is not already set.
 func UpdateType(value *ValueDef) error {
 	if value.Typ == nil {
 		var err error
@@ -291,16 +292,6 @@ func ParseFormalArgList(s *State) ([]*VarDef, error) {
 	return parList, nil
 }
 
-// ParseLvalue will scan up to next comma. The lvalue can consist of either a
-// simple variable, a struct variable followed by a dot and field, or an indexed variable
-// followed by a bracket expression. We can have a row of indexes/fields
-/*
-func ParseLvalue(s *State, id string) (*ValueDef, error) {
-	value, err := xParsePostfix(s, id)
-	return value, err
-}
-*/
-
 func ShiftFromSize(size int) string {
 	if size == 1 {
 		return "0"
@@ -472,10 +463,6 @@ func ParseActualArgList(s *State, funcName string, arg1code string) (valueList [
 // Assumes id and ( is already consumed
 func ParseFuncCall(s *State, id string, returnSomething bool, arg1Value *ValueDef, arg1code string) ([]*ValueDef, error) {
 	doFlush := code.AxIsTos()
-	// if code.AxIsTos() && len(arg1code) == 0 {
-	// code.SetAx()
-	// EmitFlushRax("Flush rax before function call")
-	// }
 	name := s.Mangle(id)
 	s.currentFuncCall = id
 	if FuncCount(id) == 0 {
@@ -620,7 +607,7 @@ func ParseAssignOrCall(s *State, id string) error {
 		// Check that all values have a type.
 		for _, value := range values {
 			if value.Typ == nil {
-				// TODO: return fmt.Errorf("no type for \"%s\"", id)
+				return fmt.Errorf("no type for \"%s\"", id)
 			}
 		}
 		// Assign values to lvalues
@@ -689,7 +676,6 @@ func ParsePointer(s *State, id string) (values []*ValueDef, err error) {
 	if !s.found(TOK_RPAR) {
 		return nil, fmt.Errorf("expected left parenthesis after 'ptr'")
 	}
-	// Lookup variable
 	v, ok := VarDefs[id]
 	if !ok {
 		return nil, fmt.Errorf("expected local variable, got %s", id)
@@ -714,7 +700,7 @@ func ParseIndex(s *State) (value *ValueDef, err error) {
 
 // ParseLvalue handles a string of array or field references or postfix function call,  F.ex. a[14].f.r[i].
 // Current token is either TOK_DOT or TOK_LBRACK when this function is called
-// id is the first identifier in the postfix expression
+// id is the first identifier in the postfix expression.
 // The ValueDef returned can be either a constant, a local variable, or indirect (a pointer on the stack)
 func ParseLvalue(s *State, id string) (*ValueDef, error) {
 	lValue := VarDefs[id]
@@ -733,7 +719,7 @@ func ParseLvalue(s *State, id string) (*ValueDef, error) {
 			}
 			// The previous item must have been a struct
 			if value.Typ == nil {
-				return nil, fmt.Errorf("Missing type or missing import")
+				return nil, fmt.Errorf("missing type or missing import")
 			}
 			if value.Typ.Pt != code.TYP_STRUCT {
 				return nil, fmt.Errorf("expected struct, got %s", value.Typ.Pt.Name())
@@ -745,7 +731,6 @@ func ParseLvalue(s *State, id string) (*ValueDef, error) {
 			fName := s.tokenString
 			s.next()
 			fieldType, isField := value.Typ.Fields[fName]
-			fcnt := FuncCount(fName)
 			if isField {
 				if value.IsIndirect {
 					EmitLoadTosIndirect(fieldType.Size(), fName) // rax=[rax]
@@ -758,7 +743,7 @@ func ParseLvalue(s *State, id string) (*ValueDef, error) {
 				}
 				EmitLoadField(value.Offset, value.IsIndirect, fieldOffset, name, fName)
 				value = &ValueDef{Typ: fieldType, IsIndirect: true, Offset: value.Offset}
-			} else if fcnt > 0 {
+			} else if FuncCount(fName) > 0 {
 				if !s.found(TOK_LPAR) {
 					return nil, fmt.Errorf("expected '(' after function name '%s'", fName)
 				}
@@ -1145,7 +1130,6 @@ func ParseProd(s *State) ([]*ValueDef, error) {
 }
 
 func ParseSumTerm(s *State) ([]*ValueDef, error) {
-	// ParseProd should push rax and leave new result in rax
 	values1, err := ParseProd(s)
 	if err != nil {
 		return nil, err
@@ -1622,9 +1606,6 @@ func ParseFuncDef(s *State) error {
 	if s.token != TOK_RBRACE {
 		return fmt.Errorf("function definition expected ending '}' but got %s", s.tokenString)
 	}
-	// if s.MangledName == "" && !s.HasReturned && len(f.returnTypes) > 0 {
-	//	return fmt.Errorf("function definition does not return a value")
-	// }
 
 	if f.name == "main" {
 		EmitComment("--------------------------------------------")
@@ -1693,7 +1674,7 @@ func ParseTypeDef(s *State) error {
 	}
 	id := s.tokenString
 	if strings.Contains(id, SepChar) {
-		t.Extern = true // Ok
+		t.Extern = true
 	} else if s.tokenString[0] > 'Z' {
 		return fmt.Errorf("all types must start with uppercase, got %s", s.tokenString)
 	}
@@ -1897,7 +1878,7 @@ func ParseConstValue(s *State) (*ValueDef, error) {
 		return nil, err
 	}
 	if !v[0].IsConst {
-		return nil, fmt.Errorf("exppression was not constant")
+		return nil, fmt.Errorf("expression was not constant")
 	}
 	code.ArgCode = nil
 	return v[0], nil
@@ -2054,7 +2035,6 @@ func ParseSyscall(s *State) error {
 	// Make space for return values. This code is added to the ArgCode stack.
 	code.NewArgCode()
 	EmitAddToSp(1, "Make space for return value from syscall")
-
 	code.ConsArgCode(argNo+1, true)
 	emit("mov", "rdi", id, "Syscall function address")
 	emit("mov", "rbx", strconv.Itoa(argNo*8), "")

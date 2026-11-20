@@ -178,6 +178,5 @@ func ParseStatements(s *State) error {
 		}
 		code.SetUndef()
 	}
-	//	code.EmitLineNo(s.currentLine)
 	return nil
 }

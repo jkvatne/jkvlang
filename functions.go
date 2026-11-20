@@ -47,7 +47,6 @@ func AddFunc(id string, parList []*ParDef, returnList []*TypeDef, builtin bool, 
 		f := FindFuncDefFromParList(id, parList, true)
 		if f != nil {
 			return nil, fmt.Errorf("function %s already exists", id)
-			// panic("function " + id + " already exists")
 		}
 	}
 	name := id
@@ -101,8 +100,6 @@ func FuncInit() {
 	_, _ = AddFunc("mul64", []*ParDef{{name: "arg1", typ: &U64Type}, {name: "arg21", typ: &U64Type}},
 		[]*TypeDef{&U64Type, &U64Type}, true, false, true)
 }
-
-// &VarDef{Name: "err", Typ: &I64Type
 
 func AddExternal(name string) {
 	Externals = append(Externals, name)

@@ -227,9 +227,6 @@ func ParseLoop(s *State) error {
 	slog.Debug("-- End of loop 1", "Func", s.currentFuncDef.name, "Line", code.LineNum, "BlockLevel", s.BlockLevel)
 	EmitLabel(s.GetLoopBreakLabel(), "Break label")
 	s.PopLoopBlock()
-	if err != nil {
-		return err
-	}
 	s.BlockLevel--
 	slog.Debug("-- End of loop 2: done, decrease BlockLevel", "BlockLevel", s.BlockLevel)
 	return err

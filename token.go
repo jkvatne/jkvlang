@@ -61,9 +61,6 @@ const (
 	TOK_QMARK
 	TOK_DOT
 	TOK_AT
-	TOK_MAX
-	TOK_MIN
-	TOK_ABS
 	TOK_TYPE
 	TOK_TRUE
 	TOK_FALSE
@@ -144,9 +141,6 @@ var TokenNames = [...]string{
 	TOK_QMARK:       "?",
 	TOK_DOT:         ".",
 	TOK_AT:          "@", // Not used
-	TOK_MIN:         "min",
-	TOK_MAX:         "max",
-	TOK_ABS:         "abs",
 	TOK_TYPE:        "type",
 	TOK_TRUE:        "true",
 	TOK_FALSE:       "false",
@@ -504,12 +498,6 @@ func (s *State) next() {
 				s.token = TOK_CONST
 			case "return":
 				s.token = TOK_RETURN
-			/*case "min":
-				s.token = TOK_MIN
-			case "max":
-				s.token = TOK_MAX
-			case "abs":
-				s.token = TOK_ABS */
 			case "type":
 				s.token = TOK_TYPE
 			case "struct":
@@ -554,13 +542,11 @@ func (s *State) next() {
 			s.token = TOK_RBRACE
 			s.tokenString = "}"
 		default:
-			// fmt.Printf("Unknown char 0x%02x", s.ch1)
 			s.token = TOK_EOF
 			s.tokenString = "EOF"
 		}
 		break
 	}
-	// fmt.Printf("Token=%s\n", s.token.Name())
 }
 
 func Expect(s *State, token Token) error {

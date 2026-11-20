@@ -1,0 +1,76 @@
+
+const DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 = 0xFFFFFFFFFFFFFFFC
+
+type WndClassEx = struct {
+	cbSize        U32
+	style         U32
+	lpfnWndProc   U64
+	cnClsExtra    I32
+	cbWndExtra    I32
+	hInstance     U64
+	hIcon         U64
+	hCursor       U64
+	hbrBackground U64
+	lpszMenuName  U64
+	lpszClassName Ptr
+	hIconSm       U64
+}
+
+const window_name = "main"
+const (
+    DefaultWindowExStyle = 0x40000
+    DefaultWindowStyle = 114229248
+   	cWM_DESTROY = 0x0002
+   	cWM_CLOSE   = 0x0010
+)
+
+func destroyWindow(hwnd U64) {
+    ok = call(DestroyWindow, hwnd)
+}
+
+func postQuitMessage(exitCode I32) {
+	ok = call(PostQuitMessage, exitCode)
+}
+
+
+func windowProc(hwnd U64, msg U32, wParam U64, lParam U64) I32 {
+	if msg==cWM_CLOSE {
+		destroyWindow(hwnd)
+	} else if msg == cWM_DESTROY {
+		postQuitMessage(0)
+	} else {
+	    ret = call(DefWindowProcW, msg, wParam, lParam)
+		return ret
+	}
+	return 0
+}
+
+func main() {
+
+    c = new(WndClassEx)
+    c.cbSize = 80
+    c.style =  0x23                   // _CS_HREDRAW | _CS_VREDRAW | _CS_OWNDC,
+    c.lpfnWndProc = &windowProc_1
+    c.hInstance = 0
+    c.hIcon = 0
+    c.lpszClassName = cptr(window_name)
+    mainWindowClass = call(RegisterClassExA, c)
+
+    frameWidth = 800
+    frameHeight = 600
+    frameX = 50
+    frameY = 50
+    handle = call(CreateWindowExA,
+    		0,
+    		cptr(window_name),
+    		cptr(window_name),
+    		DefaultWindowStyle,
+    		frameX, frameY,
+    		frameWidth, frameHeight,
+    		0, // No parent
+    		0, // No menu
+    		0, // instance,
+    		0)
+    // ok = call(Sleep, 2000)
+    print("done")
+}
