@@ -1,5 +1,29 @@
+package main
 
+// Test file
+import (
+    github.com/jkvatne/date
+    iter
+)
+
+func print_freq() {
+    print("Tick frequency=%d",tick_frequency)
+}
 
 func main() {
-    print("Test")
+    printf("Hello\n")
+    print_freq()
+    fflush()
+    // Will sleep for the given number of milliseconds
+    print("Please wate, this takes ca 2 seconds....")
+    ok = call(Sleep, 100)
+    //d = date.Date(123)
+    //print("Date=%d", d)
+    sum = 0
+    for i=iter.range(1,10) {
+        sum=sum+i
+        ok = call(Sleep, 100)
+        print("i=%d", i)
+    }
+    print("Sum=%d", sum)
 }

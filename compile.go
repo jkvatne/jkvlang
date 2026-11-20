@@ -280,9 +280,11 @@ func ProcessPackage(cfg *Config, mangledPackageName string, packagePath string, 
 	}
 	names := strings.Split(mangledPackageName, "$")
 	name := names[len(names)-1]
-	err = CopyFile(outputPath+"/"+name+".obj", cfg.BuildPath+"/"+name+".obj")
-	if err != nil {
-		return err
+	if name != "main" {
+		err = CopyFile(cfg.CachePath+"/"+mangledPackageName+"/"+name+".obj", cfg.BuildPath+"/"+name+".obj")
+		if err != nil {
+			return err
+		}
 	}
 	return err
 }
@@ -329,6 +331,13 @@ func CompileDir(cfg *Config, inputPath string) (err error) {
 		return fmt.Errorf("CollectPackageImports failed, %v", err)
 	}
 	err = ProcessPackage(cfg, "main", inputPath, cfg.BuildPath)
+	for k, p := range Packages {
+		// Check if obj file is in build dir
+		err = CopyFile(cfg.CachePath+"/"+p.mangledName+"/"+ShortName(k)+".obj", cfg.BuildPath+"/"+ShortName(k)+".obj")
+		if err != nil {
+			return err
+		}
+	}
 	return err
 }
 
@@ -602,12 +611,13 @@ func CompileFile(cfg *Config, filePath string) error {
 		return err
 	}
 	for _, f := range s.packages {
-		// err = ProcessPackage(cfg, f, cfg.CachePath+"/"+f, cfg.BuildPath)
 		err = ScanPkgFile(cfg, cfg.CachePath+"/"+f, 0)
 		if err != nil {
 			return err
 		}
-		err = CopyFile(cfg.CachePath+"/"+f+"/"+f+".obj", cfg.BuildPath+"/"+f+".obj")
+		names := strings.Split(f, "$")
+		name := names[len(names)-1]
+		err = CopyFile(cfg.CachePath+"/"+f+"/"+name+".obj", cfg.BuildPath+"/"+name+".obj")
 		if err != nil {
 			return err
 		}

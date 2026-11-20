@@ -34,7 +34,6 @@ func ParseFail(s *State) error {
 		s.next()
 		v := VarDefs[id]
 		if v != nil && v.Typ.Pt.IsInteger() {
-			// EmitSetExitBit() // TODO
 			EmitJump(s.returnLbl, "Failed with const var="+strconv.Itoa(1))
 		} else {
 			return fmt.Errorf("fail() needs an integer argument")
