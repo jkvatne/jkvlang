@@ -278,8 +278,7 @@ func ProcessPackage(cfg *Config, mangledPackageName string, packagePath string, 
 	if err != nil {
 		return err
 	}
-	names := strings.Split(mangledPackageName, "$")
-	name := names[len(names)-1]
+	name := ShortName(mangledPackageName)
 	if name != "main" {
 		err = CopyFile(cfg.CachePath+"/"+mangledPackageName+"/"+name+".obj", cfg.BuildPath+"/"+name+".obj")
 		if err != nil {
