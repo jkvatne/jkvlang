@@ -275,6 +275,15 @@ func ProcessPackage(cfg *Config, mangledPackageName string, packagePath string, 
 	err = OutputPkgFile(outputPath)
 	// Make obj files
 	err = AssembleFiles(cfg, outputPath, outputPath)
+	if err != nil {
+		return err
+	}
+	names := strings.Split(mangledPackageName, "$")
+	name := names[len(names)-1]
+	err = CopyFile(outputPath+"/"+name+".obj", cfg.BuildPath+"/"+name+".obj")
+	if err != nil {
+		return err
+	}
 	return err
 }
 
@@ -288,6 +297,13 @@ func BuildLib(cfg *Config) (err error) {
 		libPath := cfg.LibPath + "/" + entry.Name()
 		if entry.IsDir() {
 			err = ProcessPackage(cfg, entry.Name(), libPath, cfg.CachePath+"/"+entry.Name())
+			if err != nil {
+				return err
+			}
+			err = AssembleFiles(cfg, cfg.CachePath+"/"+entry.Name(), cfg.CachePath+"/"+entry.Name())
+			if err != nil {
+				return err
+			}
 		}
 	}
 	if err != nil {
