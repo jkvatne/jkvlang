@@ -43,7 +43,7 @@ func main() {
     assert(substring(s, 0, 5)=="-file-", "Failed substring -file-")
 
     u=substring(s, 0, 5)
-    assert(u=="test", "Intentionaly failed, got %s", u)
+    assert(u=="test", "Intentionally failed, got %s", u)
     invert_err()
 }
 

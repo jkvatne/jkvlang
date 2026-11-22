@@ -65,7 +65,7 @@ func main() {
     w2 = x/zero
     print("x/0.0=%f", w2)
 
-   // 9. Test nested parantesises
+   // 9. Test nested parenthesis
     x = 1.0
     y = 2.2
     z = 3.3
@@ -82,7 +82,7 @@ func main() {
     w = (z*z*(x+y))
     assert(w==34.848, "Failed w==34.848")
 
-    // 10. Compare two variables. All theese should succeed
+    // 10. Compare two variables. All these should succeed
     a = 1.234
     b = 2.345
     assert(a<b, "58. Failed compare float %f<%f", a, b)

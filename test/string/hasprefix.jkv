@@ -36,7 +36,7 @@ func has_prefix(s String, sub String) Bool {
 
 func main() {
     s = "-file=test"
-    assert(has_prefix(s, "-sile"), "Intentionaly failed: Expected has_prefix(s, '-sile') to be false")
+    assert(has_prefix(s, "-sile"), "Intentionally failed: Expected has_prefix(s, '-sile') to be false")
     invert_err()
     assert(!has_prefix(s, "xxxxx"), "Expected !has_prefix(s, 'xxxxx') to be true")
     assert(!has_prefix(s, "-aaaaaaaaaaaaaaaa"), "Failed -aaaaaaaaaaaaaa")

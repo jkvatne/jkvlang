@@ -47,7 +47,7 @@ func main() {
     assert(p.points[4]==4, "Failed 9")
     assert(p.points[5]==5, "Failed 10")
 
-    // 4. Assing to struct variable
+    // 4. Assign to struct variable
     p.age = 70
     assert(p.age==70, "Failed 11")
 

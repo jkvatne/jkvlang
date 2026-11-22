@@ -2,8 +2,8 @@
 const (
     // dwCreationDisposition.
     CREATE_NEW     I32 = 1    // Fails if file already exists
-    CREATE_ALLWAYS I32 = 2    // Truncates file if it exists.
-    OPEN_ALLWAYS   I32 = 4    // Create file if it does not exist, else open old file but do not truncate.
+    CREATE_ALWAYS I32 = 2    // Truncates file if it exists.
+    OPEN_ALWAYS   I32 = 4    // Create file if it does not exist, else open old file but do not truncate.
     OPEN_EXISTING  I32 = 3    // Fails if it does not exist.
 
     FILE_ATTRIBUTE_NORMAL    I32 = 0x0080
@@ -16,7 +16,7 @@ const (
 //  dwDesiredAccess         For normal read/write, use GENERIC_READ|GENERIC_WRITE=0xC0000000
 //  dwShareMode             Should be 0 to open exclusively.
 //  lpSecurityAttributes    Typically null.
-//  dwCreationDisposition   OpenAllways=4. Will create file if it does not exist. Use OPEN_EXISTING=3 if needed.
+//  dwCreationDisposition   OpenAlways=4. Will create file if it does not exist. Use OPEN_EXISTING=3 if needed.
 //  dwFlagsAndAttributes    Usually FILE_ATTRIBUTE_NORMAL=0x80. Can be Hidden,System..
 //  hTemplateFile           should be 0. Never used
 
@@ -26,7 +26,7 @@ func open_file(name String) I32 {
 }
 
 func create_file(name String) I32 {
-    f = call(CreateFileA, cptr(name), 0xc0000000, 0,0, CREATE_ALLWAYS, FILE_ATTRIBUTE_NORMAL, 0)
+    f = call(CreateFileA, cptr(name), 0xc0000000, 0,0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0)
     return f
 }
 

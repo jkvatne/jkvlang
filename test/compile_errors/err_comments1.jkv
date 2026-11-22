@@ -1,4 +1,4 @@
-// Sould fail because of mismatched comment
+// Should fail because of mismatched comment
 
 func main() {
   printf("Ok\n")

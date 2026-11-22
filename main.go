@@ -44,14 +44,14 @@ type Config struct {
 func CopyFile(src string, dst string) error {
 	source, err := os.Open(src)
 	if err != nil {
-		return fmt.Errorf("Could not find file %s", src)
+		return fmt.Errorf("could not find file %s", src)
 	}
 	defer func(source *os.File) {
 		_ = source.Close()
 	}(source)
 	destination, err := os.Create(dst)
 	if err != nil {
-		return fmt.Errorf("Could not write file %s", dst)
+		return fmt.Errorf("could not write file %s", dst)
 	}
 	defer func(destination *os.File) {
 		_ = destination.Close()

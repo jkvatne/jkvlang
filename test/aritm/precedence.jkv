@@ -23,7 +23,7 @@ func main() {
   assert(w6==12, "Expected w6=12, got %d", w6)
 
   w7 = (x*(z+1))>=4 && x+z*4<=13
-  assert(w7, "Expected w7=treu, got %d", w7)
+  assert(w7, "Expected w7=true, got %d", w7)
 
   w8=false
   assert(!w8, "Expected true, got %d", !w8)

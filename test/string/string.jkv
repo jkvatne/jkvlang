@@ -8,18 +8,18 @@ type Person = struct{
 func main () {
     p = new(Person)
     p.name="Jan Kåre Vatne"
-    t = "Goodby"
+    t = "Goodbye"
 
     i = 1
     t[i] = 'G'
-    assert(t=="GGodby", "Expected GGodby, got %s", t)
+    assert(t=="GGodbye", "Expected GGodbye, got %s", t)
 
     i = 3
     t[i] = 'y'
-    assert(t=="GGoyby", "Expected GGoyby, got %s", t)
+    assert(t=="GGoybye", "Expected GGoybye, got %s", t)
 
     t[i+1] = 'z'
-    assert(t=="GGoyzy", "Expected GGoyzy, got %s", t)
+    assert(t=="GGoyzye", "Expected GGoyzye, got %s", t)
 
     s = "Hello "
     s[2] = 'x'
@@ -49,13 +49,13 @@ func main () {
     assert(ll==12, "Failed len test 1, got %d", ll)
     assert(len(w)==12, "Failed len test 2, got %d", len(w))
 
-    // Test compare strings to litteral
+    // Test compare strings to literal
     assert(p.name=="JaxyKåre Vatne", "Expected p.name='JaxyKåre Vatne', got '%s'", p.name)
-    assert(p.name!="Jan Kåre Vatne", "Intentionaly failed != test")
+    assert(p.name!="Jan Kåre Vatne", "Intentionally failed != test")
     invert_err()
-    assert(p.name=="Jxn Kåre Vatne", "Intentionaly name failed")
+    assert(p.name=="Jxn Kåre Vatne", "Intentionally name failed")
     invert_err()
-    assert(p.name=="Jan Kåre Vatne..", "Intentionaly name failed on length")
+    assert(p.name=="Jan Kåre Vatne..", "Intentionally name failed on length")
     invert_err()
     assert(p.name!="Jan Kåre Vatne..", "Name test failed on length")
     assert(p.name!="", "Name test failed on length")

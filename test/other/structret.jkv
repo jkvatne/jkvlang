@@ -1,4 +1,4 @@
-// This is giveing leaked memory=-2
+// This is giving leaked memory=-2
 
 type Stru = struct {
     x I32

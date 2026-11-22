@@ -38,7 +38,7 @@ func main() {
     assert(p.name=="JanVatne", "Expected p.name=='JanVatne', got '%s'", p.name)
 
     p.name += "Vatne"
-    assert(p.name=="JanVatneVatne", "Expeccted p.name=='JanVatneVatne', got '%s'", p.name)
+    assert(p.name=="JanVatneVatne", "Expected p.name=='JanVatneVatne', got '%s'", p.name)
     //=============================================
     // Test EmitAssignVariableExpressionStrStr
     //=============================================
@@ -55,7 +55,7 @@ func main() {
     // Test EmitAssignIndirectConstStrStr
     //=============================================
     p.name += " Vatne"
-    assert(p.name=="Vatne Vatne", "Epected p.name=='Vatne Vatne', got '%s'", p.name)
+    assert(p.name=="Vatne Vatne", "Expected p.name=='Vatne Vatne', got '%s'", p.name)
 
     //=============================================
     // EmitAppendVariableExpressionStrChar

@@ -799,25 +799,10 @@ var floatResults = []string{
 	"1.9899999999999999e-99",
 }
 
-/*
-i=0, fmt.format=1.23400000000000e+001
-i=1, fmt.format=1.99990000000000e-044
-i=2, fmt.format=2.00000000000000e+123
-i=3, fmt.format=1.00000000000000e+099
-i=4, fmt.format=1.00000000000000e-099
-i=5, fmt.format=1.00000000000000e+100
-i=6, fmt.format=1.00000000000000e-100
-i=7, fmt.format=1.99000000000000e-099
-*/
 func TestFormat() {
 	for i := 0; i < len(floatValues); i++ {
 		fmt.Printf("%0.15e\n", floatValues[i])
 	}
-}
-
-// unmin returns the minimum unrounded that rounds to x.
-func unmin(x uint64) unrounded {
-	return unrounded(x<<2 - 2)
 }
 
 // log10Pow2(x) returns ⌊log₁₀ 2**x⌋ = ⌊x * log₁₀ 2⌋.
