@@ -179,7 +179,7 @@ func isHex(ch rune) bool {
 }
 
 func isAlfa(ch rune) bool {
-	return ch >= 'A' && ch <= 'Z' || ch >= 'a' && ch <= 'z' || ch == '@' || ch == '$' || ch == '~' || ch == '#' || ch == '_'
+	return ch >= 'A' && ch <= 'Z' || ch >= 'a' && ch <= 'z' || ch == '@' || ch == '$' || ch == '~' || ch == '_'
 }
 
 func (t Token) Name() string {
@@ -535,9 +535,9 @@ func (s *State) next() {
 		case s.ch1 == '^':
 			s.token = TOK_XOR
 			s.tokenString = "^"
-		// TODO case s.ch1 == '#':
-		// s.token = TOK_HASH
-		// s.tokenString = "#"
+		case s.ch1 == '#':
+			s.token = TOK_HASH
+			s.tokenString = "#"
 		case s.ch1 == '}':
 			s.token = TOK_RBRACE
 			s.tokenString = "}"

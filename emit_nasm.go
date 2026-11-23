@@ -181,7 +181,7 @@ func EmitPushTos(argNo int, funcName string) {
 	}
 }
 
-func EmitCall(id string, nPar int, builtin bool) {
+func EmitCall(id string, nPar int, builtin bool, variadic bool) {
 	EmitComment("Call function " + id)
 	if builtin {
 		id = "_" + id
@@ -190,7 +190,7 @@ func EmitCall(id string, nPar int, builtin bool) {
 		emit("push", "rax", "", "Push TOS from rax to stack")
 	}
 	// The following is needed only for variadic functions
-	if builtin {
+	if variadic {
 		emit("mov", "rbx", strconv.Itoa(nPar*8), "")
 	}
 
@@ -411,6 +411,10 @@ func EmitPushStringLit(lit int, comment string) {
 	EmitFlushRax("Before PushStringLit")
 	code.SetAx()
 	emit("mov", "rax", "str"+strconv.Itoa(lit), comment)
+}
+
+func EmitStringErr(lit int) {
+	emit("mov", "r15", "str"+strconv.Itoa(lit), "")
 }
 
 func EmitPushConst(value int64, comment string) {
@@ -730,8 +734,8 @@ func EmitStoreBpOfs(ofs int, comment string) {
 	emit("mov", BpRel(ofs*8), "rax", comment)
 }
 
-func EmitStoreErr(err int) {
-	emit("mov", "r15", strconv.Itoa(err), "Set tos to r15 = error value")
+func EmitStoreErr(value string) {
+	emit("mov", "r15", value, "Set tos to r15 = error value")
 }
 
 func EmitPopBx(comment string) {
@@ -832,8 +836,13 @@ func EmitNot() {
 }
 
 func EmitJumpOnError(label int) {
-	emit("or", "r15", "r15", "Check err")
-	emit("jz", Label(label), "", "")
+	emit("or", "r15", "r15", "Check error in r15")
+	emit("jnz", Label(label), "", "Jump on error")
+}
+
+func EmitJumpOnNoError(label int) {
+	emit("or", "r15", "r15", "Check error in r15")
+	emit("jz", Label(label), "", "Jump on error")
 }
 
 // EmitNegateF64 will negate the 64bit float value in rax

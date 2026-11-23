@@ -8,6 +8,56 @@ import (
 	"github.com/jkvatne/jkv/code"
 )
 
+// ParseHash will return immediately with the error from the previous call
+func ParseHash(s *State) error {
+	s.next()
+	if len(s.currentFuncDef.returnTypes) == 0 {
+		// Jump to exit
+		EmitJumpOnError(s.returnLbl)
+	} else {
+		EmitComment("Check err and handle it")
+		// Evaluate statemend after #
+		lbl := code.NewLabel()
+		EmitJumpOnNoError(lbl)
+		err := ParseStatement(s)
+		s.HasReturned = false
+		if err != nil {
+			return err
+		}
+		EmitLabel(lbl, "")
+	}
+	return nil
+}
+
+func ParseFail(s *State) error {
+	if !s.found(TOK_LPAR) {
+		return fmt.Errorf("expected '(' after 'fail'")
+	}
+	if s.token == TOK_ID {
+		id := s.tokenString
+		s.next()
+		v := VarDefs[id]
+		if v != nil && v.Typ.Pt.IsInteger() {
+			EmitJump(s.returnLbl, "Failed with const var="+strconv.Itoa(1))
+		} else {
+			return fmt.Errorf("fail() needs an integer argument")
+		}
+	} else if s.token == TOK_NUM {
+		EmitStoreErr(s.tokenString)
+		EmitJump(s.returnLbl, "Failed with const")
+		s.next()
+	} else if s.token == TOK_STRING {
+		lit := AddLiteral(s.tokenString)
+		EmitStringErr(lit)
+		EmitJump(s.returnLbl, "Failed with const")
+		s.next()
+	}
+	if !s.found(TOK_RPAR) {
+		return fmt.Errorf("expected ')' after 'fail'")
+	}
+	return nil
+}
+
 func ParseReturn(s *State) error {
 	f := s.currentFuncDef
 	if len(code.ArgCode) > 0 {

@@ -1,0 +1,33 @@
+
+func div(x I32, y I32) I32 {
+    if y==0 ? fail("Divide by zero")
+    return x/y
+}
+
+func foo(x I32, y I32) I32 {
+    r=0
+    r = div(x,y)  # return 9999
+    return r
+}
+
+func main() {
+    // Calling foo and div without error
+    a=10
+    b=2
+    r=foo(a,b)
+    if err != 0 ? print("Error: %s", cptr(err))
+    assert(r==5, "Expected r=5, got %d", r)
+
+    // Calling foo and generating a divide by zero error.
+    a=10
+    b=0
+    r=foo(a,b)
+    if err != 0 ? print("Error: %s", cptr(err))
+    assert(r==9999, "Expected r==9999, got %d", r)
+
+    // Clear error
+    fail(0)
+    // Alternative clear
+    err = 0
+
+}

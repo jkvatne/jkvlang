@@ -25,38 +25,6 @@ func ParseContinue(s *State) error {
 	return fmt.Errorf("continue not implemented")
 }
 
-func ParseFail(s *State) error {
-	if !s.found(TOK_LPAR) {
-		return fmt.Errorf("expected '(' after 'fail'")
-	}
-	if s.token == TOK_ID {
-		id := s.tokenString
-		s.next()
-		v := VarDefs[id]
-		if v != nil && v.Typ.Pt.IsInteger() {
-			EmitJump(s.returnLbl, "Failed with const var="+strconv.Itoa(1))
-		} else {
-			return fmt.Errorf("fail() needs an integer argument")
-		}
-	} else if s.token == TOK_NUM {
-		e, _ := strconv.Atoi(s.tokenString)
-		EmitStoreErr(e)
-		EmitJump(s.returnLbl, "Failed with const")
-		s.next()
-	}
-	if !s.found(TOK_RPAR) {
-		return fmt.Errorf("expected ')' after 'fail'")
-	}
-	return nil
-}
-
-// ParseHash will catch errors
-func ParseHash(s *State) error {
-	s.next()
-	err := ParseStatement(s)
-	return err
-}
-
 // ParseLoopVars will parse the variables receiving values from next(r).
 // These variables are f.ex. "i" in " i=range(1,2)"
 // They are returned in the lvalues[] array.
@@ -150,7 +118,7 @@ func ParseFor(s *State) error {
 	EmitLabel(s.GetLoopStartLabel(), "Loop start label")
 
 	// Call the next function
-	EmitCall(f.label, 1, false)
+	EmitCall(f.label, 1, false, false)
 	// Assign result to loop variable
 	if !s.found(TOK_LBRACE) {
 		return fmt.Errorf("expected '{' but got %s", s.tokenString)

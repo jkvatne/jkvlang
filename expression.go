@@ -116,6 +116,15 @@ func StrToConst(s string) (float64, error) {
 }
 
 func AssignVariableConst(op Token, lvalue *ValueDef, value *ValueDef) error {
+	if lvalue.localVar != nil && lvalue.localVar.Name == "err" {
+		if value.IsConst {
+			EmitStoreErr(value.StringValue)
+		} else {
+			EmitAssertTosInRax("")
+			EmitStoreErr("rax")
+		}
+		return nil
+	}
 	if lvalue.Offset == 0 {
 		return fmt.Errorf("local variable adr is zero")
 	}
@@ -548,7 +557,7 @@ func ParseFuncCall(s *State, id string, returnSomething bool, arg1Value *ValueDe
 	}
 
 	// Do actual call
-	EmitCall(f.label, len(values), f.Builtin)
+	EmitCall(f.label, len(values), f.Builtin, f.VarArg)
 	code.OutputCleanupCode(len(values))
 
 	EmitAddToSp(-len(values), "Drop "+strconv.Itoa(len(values))+" arguments after call. ")
