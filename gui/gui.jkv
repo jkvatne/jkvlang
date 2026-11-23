@@ -39,16 +39,17 @@ func postQuitMessage(exitCode I32) {
 //    ; Allocate 32 bytes of shadow space + 8 bytes to align stack to 16 bytes
 //    sub rsp, 40
 
-callback windowProc(hwnd U64, msg U32, wParam U64, lParam U64) I32 {
+callback windowProc(hwnd U64, msg U64, wParam U64, lParam U64) I32 {
+	ret = 0
 	if msg==cWM_CLOSE {
 		destroyWindow(hwnd)
 	} else if msg == cWM_DESTROY {
 		postQuitMessage(0)
 	} else {
+	    print("msg=%d", msg)
 	    ret = call(DefWindowProcA, hwnd, msg, wParam, lParam)
-		return ret
 	}
-	return 0
+	return ret
 }
 
 
@@ -66,7 +67,7 @@ func main() {
     c.hInstance = instance
     c.hIcon = 0
     c.hCursor = 0
-    c.hbrBackground = 0
+    c.hbrBackground = 6
     c.lpszMenuName = 0
     c.lpszClassName = cptr(class_name)
     c.hIconSm = 0
@@ -74,19 +75,19 @@ func main() {
     error = call(GetLastError, 0)
     print("RegisterClassExA error = 0x%x", error)
 
-    frameWidth = 800
-    frameHeight = 600
-    frameX = 50
-    frameY = 50
+    frameWidth = -1
+    frameHeight = -1
+    frameX = -1
+    frameY = -1
     handle = call(CreateWindowExA,
     		0,
     		cptr(class_name),
     		cptr(window_name),
-    		DefaultWindowStyle,
-    		frameX,
-    		frameY,
-    		frameWidth,
-    		frameHeight,
+    		0x10CF0000,
+    		0x80000000,
+    		0x80000000,
+    		0x80000000,
+    		0x80000000,
     		0, // No parent
     		0, // No menu
     		instance,
