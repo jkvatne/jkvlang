@@ -16,7 +16,9 @@ type WndClassEx = struct packed {
 	hIconSm       U64
 }
 
-const window_name = "main"
+const window_name String = "Test Window"
+const class_name  String = "testclass"
+
 const (
     DefaultWindowExStyle = 0x40000
     DefaultWindowStyle = 114229248
@@ -49,6 +51,7 @@ callback windowProc(hwnd U64, msg U32, wParam U64, lParam U64) I32 {
 	return 0
 }
 
+
 func main() {
     instance = call(GetModuleHandleA, 0)
     print("GetModuleHandleA returned 0x%x", instance)
@@ -58,9 +61,15 @@ func main() {
     c.cbSize = 80
     c.style =  0x23                   // _CS_HREDRAW | _CS_VREDRAW | _CS_OWNDC,
     c.lpfnWndProc = &windowProc
+    c.cnClsExtra = 0
+    c.cbWndExtra = 0
     c.hInstance = instance
     c.hIcon = 0
-    c.lpszClassName = cptr(window_name)
+    c.hCursor = 0
+    c.hbrBackground = 0
+    c.lpszMenuName = 0
+    c.lpszClassName = cptr(class_name)
+    c.hIconSm = 0
     mainWindowClass = call(RegisterClassExA, c)
     error = call(GetLastError, 0)
     print("RegisterClassExA error = 0x%x", error)
@@ -71,7 +80,7 @@ func main() {
     frameY = 50
     handle = call(CreateWindowExA,
     		0,
-    		cptr(window_name),
+    		cptr(class_name),
     		cptr(window_name),
     		DefaultWindowStyle,
     		frameX,
