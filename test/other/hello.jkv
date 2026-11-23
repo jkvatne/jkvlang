@@ -41,17 +41,9 @@ type (
 )
 
 func foo() Age {
-    var (
-      XI32 I32
-      XI64 I64
-      XI16 I16
-      XU8 U8
-      XU16 U16
-      XU32  U32
-      mat[32] I32
-    )
     YI32 = 123
-    return XU8
+    a = Age(12)
+    return a
 }
 
 

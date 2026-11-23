@@ -6,7 +6,7 @@ func div(x I32, y I32) I32 {
 
 func foo(x I32, y I32) I32 {
     r=0
-    r = div(x,y)  # return 9999
+    r = div(x,y)  onfail return 9999
     return r
 }
 

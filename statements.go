@@ -8,15 +8,15 @@ import (
 	"github.com/jkvatne/jkv/code"
 )
 
-// ParseHash will return immediately with the error from the previous call
-func ParseHash(s *State) error {
+// ParseOnFail will return immediately with the error from the previous call
+func ParseOnFail(s *State) error {
 	s.next()
 	if len(s.currentFuncDef.returnTypes) == 0 {
 		// Jump to exit
 		EmitJumpOnError(s.returnLbl)
 	} else {
 		EmitComment("Check err and handle it")
-		// Evaluate statemend after #
+		// Evaluate statemend after onfail
 		lbl := code.NewLabel()
 		EmitJumpOnNoError(lbl)
 		err := ParseStatement(s)
@@ -180,9 +180,6 @@ func ParseStatement(s *State) (err error) {
 	case TOK_SEMICOLON:
 		// Ignore
 		s.next()
-	case TOK_VAR:
-		s.next()
-		err = ParseVars(s)
 	case TOK_TYPE:
 		s.next()
 		err = ParseTypeDefs(s)
@@ -207,8 +204,8 @@ func ParseStatement(s *State) (err error) {
 	default:
 		err = fmt.Errorf("unknown statement starting with %s", s.tokenString)
 	}
-	if s.token == TOK_HASH {
-		err = ParseHash(s)
+	if s.token == TOK_ONFAIL {
+		err = ParseOnFail(s)
 	}
 
 	return err

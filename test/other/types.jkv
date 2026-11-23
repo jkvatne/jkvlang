@@ -27,8 +27,7 @@ func main() {
     print("Test utf: %s", "æøå")
 
     // 3. Test type
-    var age Age
-    age = 101
+    age = Age(101)
     assert(age==101, "Failed age=101")
 
     // 4. Test struct returned from func

@@ -46,7 +46,6 @@ const (
 	TOK_AND
 	TOK_AND_ASGN
 	TOK_LOG_AND
-	TOK_VAR
 	TOK_FUNC
 	TOK_CONST
 	TOK_IF
@@ -83,7 +82,7 @@ const (
 	TOK_INV_SHL
 	TOK_INV_SHR
 	TOK_SYSCALL
-	TOK_HASH
+	TOK_ONFAIL
 	TOK_IMPORT
 	TOK_PACKAGE
 	TOK_AS
@@ -126,7 +125,6 @@ var TokenNames = [...]string{
 	TOK_AND:         "&",
 	TOK_AND_ASGN:    "&=",
 	TOK_LOG_AND:     "&&",
-	TOK_VAR:         "VAR",
 	TOK_FUNC:        "FUNC",
 	TOK_CONST:       "CONST",
 	TOK_IF:          "if",
@@ -163,7 +161,7 @@ var TokenNames = [...]string{
 	TOK_INV_SHL:     "INV_SHL",
 	TOK_INV_SHR:     "INV_SHR",
 	TOK_SYSCALL:     "SYSCALL",
-	TOK_HASH:        "HASH",
+	TOK_ONFAIL:      "HASH",
 	TOK_IMPORT:      "IMPORT",
 	TOK_PACKAGE:     "PACKAGE",
 	TOK_AS:          "AS",
@@ -179,7 +177,7 @@ func isHex(ch rune) bool {
 }
 
 func isAlfa(ch rune) bool {
-	return ch >= 'A' && ch <= 'Z' || ch >= 'a' && ch <= 'z' || ch == '@' || ch == '$' || ch == '~' || ch == '_'
+	return ch >= 'A' && ch <= 'Z' || ch >= 'a' && ch <= 'z' || ch == '@' || ch == '$' || ch == '~' || ch == '#' || ch == '_'
 }
 
 func (t Token) Name() string {
@@ -486,8 +484,6 @@ func (s *State) next() {
 				s.token = TOK_FOR
 			case "else":
 				s.token = TOK_ELSE
-			case "var":
-				s.token = TOK_VAR
 			case "import":
 				s.token = TOK_IMPORT
 			case "package":
@@ -516,6 +512,8 @@ func (s *State) next() {
 				s.token = TOK_APPEND
 			case "call":
 				s.token = TOK_SYSCALL
+			case "onfail":
+				s.token = TOK_ONFAIL
 			}
 		case s.ch1 == '[':
 			s.token = TOK_LBRACK
@@ -535,9 +533,6 @@ func (s *State) next() {
 		case s.ch1 == '^':
 			s.token = TOK_XOR
 			s.tokenString = "^"
-		case s.ch1 == '#':
-			s.token = TOK_HASH
-			s.tokenString = "#"
 		case s.ch1 == '}':
 			s.token = TOK_RBRACE
 			s.tokenString = "}"

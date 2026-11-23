@@ -368,23 +368,6 @@ func DeMangle(path string) string {
 // ScanPkgFile scans a package file (*.pkg)
 // It adds external functions and types to the FuncDefs and TypeDefs maps
 func ScanPkgFile(cfg *Config, sourceFilePath string, level int) error {
-	// Delete all external functions and types
-	/*
-		n := 0
-		for _, f := range FuncDefs {
-			if f.Extern && !f.Builtin {
-				FuncDefs[n] = f
-			}
-			n++
-		}
-		FuncDefs = FuncDefs[:n]
-		n = 0
-			for k, t := range TypeDefs {
-				if t.Extern && !t.Builtin {
-					delete(TypeDefs, k)
-				}
-			}
-	*/
 	ln := code.LineNum
 	nn := code.NextLineNum
 	s, err := NewState(cfg, sourceFilePath+"/import.pkg", "", level)

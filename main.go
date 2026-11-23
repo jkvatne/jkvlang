@@ -189,8 +189,8 @@ func monitor(reader *bufio.Reader) {
 // It must be placed in the build directory
 func Run(outputName string) error {
 	if *run {
-		cwd, _ := os.Getwd()
-		fmt.Printf("Running in %s\n", cwd)
+		// cwd, _ := os.Getwd()
+		// fmt.Printf("Running in %s\n", cwd)
 		var err error
 		cmd = exec.Command(outputName, *arg)
 		stdout, err = cmd.StdoutPipe()
@@ -315,13 +315,11 @@ func main() {
 		// Convert source directory to absolute path
 		dir, _ := filepath.Abs(*sourceDir)
 		err = BuildLib(cfg)
-		if err == nil {
-			n, err = CompileTests(cfg, dir)
-		}
-		if err == nil {
-			fmt.Printf("------------------------------------------\n")
-			fmt.Printf("All %d tests passed\n", n)
-		}
+		ExitOnErr(err, "Could not build library")
+		n, err = CompileTests(cfg, dir)
+		ExitOnErr(err, "Tests failed")
+		fmt.Printf("------------------------------------------\n")
+		fmt.Printf("All %d tests passed\n", n)
 
 	} else if *sourceDir != "" {
 		srcPath, err2 := filepath.Abs(*sourceDir)
