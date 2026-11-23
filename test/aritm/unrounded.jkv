@@ -1,41 +1,7 @@
 package unrounded
-/*
+
 import fmt
-
-type RangeIterator = struct {
-    start I32
-    end I32
-}
-
-func range(start I32, end I32) RangeIterator {
-    r = new(RangeIterator)
-    r.start = start
-    r.end = end
-    return r
-}
-
-func range(count I32) RangeIterator {
-    r = new(RangeIterator)
-    r.start = 0
-    r.end = count-1
-    return r
-}
-
-func next(r RangeIterator) I32, Bool {
-    if r.start>r.end {
-        return 0, true
-    }
-    x = r.start
-    r.start = x+1
-    return x, false
-}
-
-type I32arr = []I32
-type U64arr = []U64
-type F64arr = []F64
-type StringArr = []String
-
-//========================  TESTS ====================================================================
+import iter
 
 const pow10TestsP  I32arr = {0, 25, 72, -44}
 const pow10TestsHi U64arr = {0x8000000000000000, 0x84595161401484a0, 0x90e40fbeea1d3a4b, 0xe45c10c42a2b3b06}
@@ -52,43 +18,13 @@ const values F64arr = {      1.234e1,                  1.9999e-44,
 const results StringArr =  {"1.23400000000000e+01",   "1.99990000000000e-44",
   "2.00000000000000e+123",  "1.00000000000000e+99",   "1.00000000000000e-99",
   "1.00000000000000e+100",  "1.00000000000000e-100",  "1.99000000000000e-99"}
-*/
+
 func main() {
 
-/* Imported array constants not yet implemented
-    // Test fmt.pow10Tab
-    n = 251
-    hi = fmt.pow10Tab[n*2]
-    lo = fmt.pow10Tab[n*2+1]
-    assert(hi==0xdab99e59958885c5, "Expected hi=0xdab99e59958885c5")
-    assert(lo==0x16a054c971ba1312, "Expected lo=0x16a054c971ba1312")
-
-    n = 348
-    hi = fmt.pow10Tab[n*2]
-    lo = fmt.pow10Tab[n*2+1]
-    assert(hi==0x8000000000000000, "Expected hi=0x8000000000000000")
-    assert(lo==0x0000000000000000, "Expected lo=0x0000000000000000")
-    //print("n=%d, hi=0x%016llx, lo=0x%016llx", n, hi, lo)
-*/
-/*
     // Constants
     assert(fmt.pow10Min==-348, "Expected fmt.pow10Min==-348, got %d", fmt.pow10Min)
     assert(fmt.dummy1==-1, "Expected fmt.dummy1==-1, got %d", fmt.dummy1)
-  */
-    /*
-    print("fmt.Unrounded floating point conversions")
-    print("j    f     u  floor round½↓ round round½↑ ceil")
-    j = 0
-    loop {
-        f = test_floats[j]
-        uu = fmt.unround(test_floats[j])
-        print("%2d %6.3f %3d %4d %6d %5d %5d %7d",
-            j, f, uu, fmt.ufloor(uu), fmt.roundHalfDown(uu), fmt.round(uu), fmt.roundHalfUp(uu), fmt.uceil(uu))
-        j+=1
-        if j>=7 {break}
-    }
-    */
-/*
+
     assert(fmt.unround(6.0)==24, "Expected 24, got %d")
     assert(fmt.unround(6.25)==25, "Expected 25, got %d")
     assert(fmt.unround(6.50)==26, "Expected 26, got %d")
@@ -138,7 +74,7 @@ func main() {
 
 
     // print("Testing fmt.prescale")
-	for i=range(0,3) {
+	for i=iter.range(0,3) {
 	    p = pow10TestsP[i]
 	    pmhi = pow10TestsHi[i]
 	    pmlo = pow10TestsLo[i]
@@ -218,7 +154,7 @@ func main() {
     // Test format()
     // In general, 17 fmt.digits are always enough to uniquely identify a float64
     // print("\nTest fmt.e()")
-    for i=range(0, 7) {
+    for i=iter.range(0, 7) {
         s = fmt.e(values[i], 15)  // 17 digts -> 16 decimals
         // print("i=%d, fmt.format=%s", i, s)
         assert(s==results[i], "Expected %s, got %s", results[i], s)
@@ -287,6 +223,6 @@ func main() {
     assert(s=="12345678900000000", "Failed 6, got %s", s)
     s = fmt.f(12345678900000000000.0)
     assert(s=="12345678900000000000", "Failed 7, got %s", s)
-    */
+    print("Done unrounded tests")
 }
 

@@ -33,6 +33,10 @@ func postQuitMessage(exitCode I32) {
 }
 
 
+// RCX = hWnd, RDX = uMsg, R8 = wParam, R9 = lParam
+//    ; Allocate 32 bytes of shadow space + 8 bytes to align stack to 16 bytes
+//    sub rsp, 40
+
 func windowProc(hwnd U64, msg U32, wParam U64, lParam U64) I32 {
 	if msg==cWM_CLOSE {
 		destroyWindow(hwnd)

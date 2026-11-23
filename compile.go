@@ -487,6 +487,9 @@ func OutputPkgFile(path string) error {
 	for _, f := range FuncDefs {
 		if !f.Builtin {
 			fn := f.name // MangleFun(packageName, f.name)
+			if fn[0] == '_' {
+				continue
+			}
 			_, _ = OutputFile.WriteString("func " + fn + "(")
 			for i, a := range f.parameters {
 				_, _ = OutputFile.WriteString(a.name + " " + a.typ.Name())

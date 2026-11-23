@@ -946,10 +946,10 @@ func e(f F64, dp I32) String {
     return s
 }
 
-// trimZeros removes trailing zeros from x * 10**p.
-// If x ends in k zeros, trimZeros returns x/10**k, p+k.
+// _trimZeros removes trailing zeros from x * 10**p.
+// If x ends in k zeros, _trimZeros returns x/10**k, p+k.
 // It assumes that x ends in at most 16 zeros.
-func trimZeros(x U64, p I32) U64, I32 {
+func _trimZeros(x U64, p I32) U64, I32 {
 	if x%10 != 0 {
 		return x, p
 	}
@@ -974,9 +974,9 @@ func trimZeros(x U64, p I32) U64, I32 {
 	return x, p
 }
 
-// skewed computes the skewed footprint of m * 2**e,
+// _skewed computes the skewed footprint of m * 2**e,
 // which is ⌊log₁₀ 3/4 * 2**e⌋ = ⌊e*(log₁₀ 2)-(log₁₀ 4/3)⌋.
-func skewed(e I32) I32 {
+func _skewed(e I32) I32 {
 	return (e*631305 - 261663) >> 21
 }
 
@@ -991,7 +991,7 @@ func short(f F64) U64, I32 {
 	mn = U64(0)
 	z = 11 // extra zero bits at bottom of m; 11 for 53-bit m
 	if m == 1<<63 && e > -1085 {
-		p = -skewed(e + z)
+		p = -_skewed(e + z)
 		mn = m - 1<<(z-2) // min = m - 1/4 * 2**(e+z)
 	} else {
 		if e < -1085 {
@@ -1013,7 +1013,7 @@ func short(f F64) U64, I32 {
     d = U64(0)
     d = dmax / 10;
 	if  d*10 >= dmin {
-		d, p = trimZeros(d, -(p - 1))
+		d, p = _trimZeros(d, -(p - 1))
 		p = -p
 	} else if dmin < dmax {
         p = -p
@@ -1029,20 +1029,13 @@ func digits(d U64) I32 {
 	return nd + (d >= uint64pow10[nd])
 }
 
-
-func min(x I32, y I32) I32 {
-    if x<y {
-        return x
-    }
-    return y
-}
-
 // ints_to_float rounds d * 10**p to the nearest float64 f.
 // d can have at most 19 digits.
 func ints_to_float(d U64, p I32) F64 {
 	b = len64(d)
 	lp = log2Pow10(p)
-	e = min(1074, 53-b-lp)
+	e = 53-b-lp
+	if e>1074 ? e=1074
 	u = uscale(d<<(64-b), prescale(e-(64-b), p, lp))
 	s = u >= unmin
 	u = (u >> s) | u&1
@@ -1069,7 +1062,8 @@ func f(v F64) String {
         i --
         if i<0 ? break
     }
-    n = min(nd, p+2)
+    n = p+2
+    if n>nd ? n= nd
     // print("v=%16.15f, n=%d, nd=%d, p=%d", v, n, nd, p)
 
     if n < 15 && n > -15 {

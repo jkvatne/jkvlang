@@ -2,6 +2,7 @@ package main
 
 // Test file
 import (
+    fmt
     github.com/jkvatne/date
     iter
 )
@@ -26,4 +27,8 @@ func main() {
         print("i=%d", i)
     }
     print("Sum=%d", sum)
+
+    s = fmt.f(123456789.0)
+    print("s=%s", s)
+
 }

@@ -179,7 +179,7 @@ func isHex(ch rune) bool {
 }
 
 func isAlfa(ch rune) bool {
-	return ch >= 'A' && ch <= 'Z' || ch >= 'a' && ch <= 'z' || ch == '@' || ch == '$' || ch == '~' || ch == '#'
+	return ch >= 'A' && ch <= 'Z' || ch >= 'a' && ch <= 'z' || ch == '@' || ch == '$' || ch == '~' || ch == '#' || ch == '_'
 }
 
 func (t Token) Name() string {
@@ -468,7 +468,7 @@ func (s *State) next() {
 			s.token = TOK_QMARK
 		case isAlfa(s.ch1):
 			s.tokenString = string(s.ch1)
-			for isAlfaNum(s.ch2) || s.ch2 == '_' {
+			for isAlfaNum(s.ch2) {
 				s.nextChar()
 				s.tokenString += string(s.ch1)
 			}

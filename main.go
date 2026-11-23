@@ -60,13 +60,8 @@ func CopyFile(src string, dst string) error {
 	return err
 }
 
-func Assemble(cfg *Config) error {
-	// Assemble program
-	return AssembleFiles(cfg, cfg.BuildPath, cfg.BuildPath)
-}
-
 func BuildLinkRun(cfg *Config, outputName string) error {
-	err := Assemble(cfg)
+	err := AssembleFiles(cfg, cfg.BuildPath, cfg.BuildPath)
 	if err == nil {
 		err = Link(cfg, outputName)
 	}
@@ -225,6 +220,13 @@ func Run(outputName string) error {
 	return nil
 }
 
+func ExitOnErr(err error, s string) {
+	if err != nil {
+		fmt.Printf("%s : %s\n", s, err.Error())
+		os.Exit(1)
+	}
+}
+
 func main() {
 	// slog.SetLogLoggerLevel(slog.LevelDebug)
 	// TestDecode()
@@ -269,41 +271,30 @@ func main() {
 			os.Exit(1)
 		}
 	}
-	if err == nil {
-		err = CopyFile(cfg.CachePath+"/sys/sys.obj", cfg.BuildPath+"/sys.obj")
-		if err != nil {
-			fmt.Printf("Could not find sys.obj")
-			os.Exit(1)
-		}
-	}
 
 	if *clean {
 		// Remove all cached obj files and re-build them from source
 		err = os.RemoveAll(cfg.CachePath)
-		if err != nil {
-			panic("Unable to remove cache directory")
-		}
+		ExitOnErr(err, "Unable to remove cache directory")
 		err = os.Mkdir(cfg.CachePath, os.ModePerm)
-		if err != nil {
-			panic("Unable to create cache directory")
-		}
+		ExitOnErr(err, "Unable to create cache directory")
 		err = os.Mkdir(cfg.CachePath+"/sys", os.ModePerm)
+		ExitOnErr(err, "Unable to create cache/sys directory")
 		err = BuildLib(cfg)
+		ExitOnErr(err, "")
 	}
 
 	// TODO Check file date and compare with sys.asm
 	_, err = os.Stat(cfg.CachePath + "/sys/sys.obj")
 	if err != nil {
 		err = os.MkdirAll(cfg.CachePath+"/sys", os.ModePerm)
-		if err == nil {
-			err = AssembleFiles(cfg, cfg.LibPath, cfg.CachePath+"/sys")
-		}
+		ExitOnErr(err, "Unable to create sys directory")
+		err = AssembleFiles(cfg, cfg.LibPath, cfg.CachePath+"/sys")
+		ExitOnErr(err, "")
 	}
 
-	if err != nil {
-		fmt.Printf("%s\n", err.Error())
-		os.Exit(1)
-	}
+	err = CopyFile(cfg.CachePath+"/sys/sys.obj", cfg.BuildPath+"/sys.obj")
+	ExitOnErr(err, "Could not find sys.obj")
 
 	if *oneFile != "" {
 		var filePath string
@@ -312,12 +303,11 @@ func main() {
 			*oneFile += ".jkv"
 		}
 		filePath, err = filepath.Abs(*oneFile)
-		if err == nil {
-			err = CompileFile(cfg, filePath)
-		}
-		if err == nil {
-			err = BuildLinkRun(cfg, "main")
-		}
+		ExitOnErr(err, "")
+		err = CompileFile(cfg, filePath)
+		ExitOnErr(err, "")
+		err = BuildLinkRun(cfg, "main")
+		ExitOnErr(err, "")
 
 	} else if *test {
 		// Compile and run all files int the test directory
@@ -335,22 +325,16 @@ func main() {
 
 	} else if *sourceDir != "" {
 		srcPath, err2 := filepath.Abs(*sourceDir)
-		if err2 != nil {
-			fmt.Printf("Could not resolve path '%s'\n", *sourceDir)
-			os.Exit(1)
-		}
+		ExitOnErr(err2, "")
+
 		// Compile and run all files in the source directory
 		err = CompileDir(cfg, srcPath)
-		if err == nil {
-			err = BuildLinkRun(cfg, "main")
-		}
+		ExitOnErr(err, "")
+		err = BuildLinkRun(cfg, "main")
+		ExitOnErr(err, "")
 	} else {
 		// Must have file, test or directory
 		err = fmt.Errorf("must have file, test or directory")
-	}
-	if err != nil {
-		fmt.Printf("%s\n", err.Error())
-		os.Exit(1)
 	}
 
 }
