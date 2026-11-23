@@ -511,7 +511,7 @@ _syscall:
     push rbp              ; Save old frame pointer
     mov rbp, rsp          ; Setup new frame pointer
     and rsp, -16          ; Align stack by clearing the 4 lsb
-    sub rsp, 96           ; Reserve space for arguments to the called function
+    sub rsp, 112          ; Reserve space for arguments to the called function
     mov r14, rbx
     mov rcx, [rbp+24]     ; rcx = First argument
     sub rbx, 9

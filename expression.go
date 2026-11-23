@@ -1091,7 +1091,7 @@ func ParseUnary(s *State) ([]*ValueDef, error) {
 		s.next()
 		err = ParseSyscall(s)
 		// Syscall always retunes a single value
-		value.Typ = &I32Type
+		value.Typ = &U64Type
 	} else if s.token == TOK_AND {
 		value.Typ = &U64Type
 		value.IsConst = false
@@ -1547,9 +1547,11 @@ func FreeStruct(t *TypeDef) error {
 }
 
 func ParseFuncDef(s *State) error {
+	var f *FuncDef
 	slog.Debug("ParseFuncDef: Increase BlockLevel", "BlockLevel", s.BlockLevel)
 	s.BlockLevel++
 	startLevel := s.BlockLevel
+	isCallback := s.tokenString == "callback"
 	s.next()
 	code.LocalSp = 0
 	if s.token != TOK_ID {
@@ -1558,11 +1560,6 @@ func ParseFuncDef(s *State) error {
 	VarReset()
 	fun := s.Mangle(s.tokenString)
 	n := FuncCount(fun)
-	if fun == "main" {
-		EmitFunction("main")
-	} else {
-		EmitFunction(fun + "_" + strconv.Itoa(n+1))
-	}
 	s.next()
 	if s.token != TOK_LPAR {
 		return fmt.Errorf("expected left parenthesis but got %s", s.tokenString)
@@ -1594,8 +1591,15 @@ func ParseFuncDef(s *State) error {
 			return fmt.Errorf("expected { but got %s", s.tokenString)
 		}
 	}
-	var f *FuncDef
 	f, err = AddFunc(fun, TypeListVar(parList), returnList, false, false, code.NoCode == 0)
+	s.currentFuncDef = f
+	if fun == "main" {
+		EmitFunctionPrologue("main")
+	} else if isCallback {
+		EmitCallbackPrologue(fun, len(s.currentFuncDef.parameters))
+	} else {
+		EmitFunctionPrologue(fun + "_" + strconv.Itoa(n+1))
+	}
 
 	if err != nil {
 		return err
@@ -1648,7 +1652,7 @@ func ParseFuncDef(s *State) error {
 	if err != nil {
 		return err
 	}
-	EmitEpilogue(f.name)
+	EmitEpilogue(f.name, isCallback, len(s.currentFuncDef.parameters))
 	if code.LocalSp != 0 {
 		fmt.Printf("Stack error - localstack=%d\n", code.LocalSp)
 		code.ConsArgCode(len(code.ArgCode), true)

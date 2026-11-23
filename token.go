@@ -86,6 +86,7 @@ const (
 	TOK_IMPORT
 	TOK_PACKAGE
 	TOK_AS
+	TOK_PACKED
 	TOK_SIZE
 )
 
@@ -165,6 +166,7 @@ var TokenNames = [...]string{
 	TOK_IMPORT:      "IMPORT",
 	TOK_PACKAGE:     "PACKAGE",
 	TOK_AS:          "AS",
+	TOK_PACKED:      "PACKED",
 	TOK_SIZE:        "SIZE",
 }
 
@@ -474,6 +476,8 @@ func (s *State) next() {
 			switch s.tokenString {
 			case "func":
 				s.token = TOK_FUNC
+			case "callback":
+				s.token = TOK_FUNC
 			case "true":
 				s.token = TOK_TRUE
 			case "false":
@@ -514,6 +518,8 @@ func (s *State) next() {
 				s.token = TOK_SYSCALL
 			case "onfail":
 				s.token = TOK_ONFAIL
+			case "packed":
+				s.token = TOK_PACKED
 			}
 		case s.ch1 == '[':
 			s.token = TOK_LBRACK

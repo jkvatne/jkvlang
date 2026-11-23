@@ -197,7 +197,7 @@ func EmitCall(id string, nPar int, builtin bool, variadic bool) {
 	emit("call", id, "", "")
 }
 
-func EmitFunction(id string) {
+func EmitFunctionPrologue(id string) {
 	EmitTextLabel(id)
 	if code.LocalSp != 0 {
 		panic("LocalSp is not 0")
@@ -215,6 +215,38 @@ func EmitFunction(id string) {
 	if id == "main" {
 		emit("call", "_sysinit", "", "")
 	}
+	code.SetUndef()
+}
+
+// LRESULT CALLBACK WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
+// RCX = hWnd, RDX = uMsg, R8 = wParam, R9 = lParam
+func EmitCallbackPrologue(id string, argctn int) {
+	if code.LocalSp != 0 {
+		panic("LocalSp is not 0")
+	}
+	EmitTextLabel(id)
+	retcnt := 1
+	if retcnt > 0 {
+		emit("push", "rax", "", "Dummy for return value")
+	}
+	code.LocalSp = 0
+	// Callback prologue.
+	if argctn > 0 {
+		emit("push", "r9", "", "lParam")
+	}
+	if argctn > 1 {
+		emit("push", "r8", "", "wParam")
+	}
+	if argctn > 2 {
+		emit("push", "rdx", "", "uMsg")
+	}
+	if argctn > 3 {
+		emit("push", "rcx", "", "hWnd")
+	}
+	emit("push", "rcx", "", "hWnd") // Here the return address would have been.
+	// Normal prologue
+	emit("push", "rbp", "", "Function prologue")
+	emit("mov", "rbp", "rsp", "Function prologue")
 	code.SetUndef()
 }
 
@@ -655,7 +687,7 @@ func EmitPushConstString(litNo int) {
 }
 
 // EmitEpilogue - restores frame pointer and exit
-func EmitEpilogue(name string) {
+func EmitEpilogue(name string, isCallback bool, argno int) {
 	if name == "main" {
 		okLabel := code.NewLabel()
 		errorLabel := code.NewLabel()
@@ -705,6 +737,10 @@ func EmitEpilogue(name string) {
 		EmitLabel(9999, "")
 		emit("mov", "rax", "r15", "Get error code")
 		emit("call", "_exit", "", "")
+	} else if isCallback {
+		emit("leave", "", "", "")
+		emit("add", "rsp", strconv.Itoa(argno*8+16), "Drop arguments pushed in prologue")
+		emit("ret", "", "", "return from "+name)
 	} else {
 		emit("leave", "", "", "")
 		emit("ret", "", "", "return from "+name)

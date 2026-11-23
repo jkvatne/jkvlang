@@ -172,16 +172,22 @@ func FreeBlockVars(s *State, level int, comment string) (err error) {
 }
 
 func ParseStructType(s *State) (*TypeDef, error) {
+	packed := false
+	if s.found(TOK_PACKED) {
+		packed = true
+	}
 	if !s.found(TOK_LBRACE) {
 		return nil, fmt.Errorf("expected {, found " + s.tokenString)
 	}
 	t := &TypeDef{Pt: code.TYP_STRUCT}
 	t.Fields = make(map[string]*TypeDef)
 	t.Offsets = make(map[string]int)
+	keys := make([]string, 0, len(t.Fields))
 	count := 0
 	for {
 		fieldName := s.tokenString
 		_, ok := t.Fields[fieldName]
+		keys = append(keys, fieldName)
 		if ok {
 			t.Fields = nil
 			return nil, fmt.Errorf("field \"%s\" already defined", fieldName)
@@ -201,39 +207,51 @@ func ParseStructType(s *State) (*TypeDef, error) {
 	}
 	// Sort fields with largest fields first, to avoid mis-alignment when fields are small.
 	// First extract the keys into a slice
-	keys := make([]string, 0, len(t.Fields))
-	for k := range t.Fields {
-		keys = append(keys, k)
-	}
-	// Sort the keys alphabetic.
-	sort.Strings(keys)
 	ofs := 0
-	for _, k := range keys {
-		f := t.Fields[k]
-		if f.Pt.Size() == 8 {
+	if packed {
+		// Use given sequence
+		for _, k := range keys {
+			f := t.Fields[k]
+			n := f.Pt.Size()
+			// The offset must be a multiple of the field size
+			if n > 0 && ofs%n != 0 {
+				ofs += n - (ofs % n)
+				fmt.Printf("!!!!! Warning - had to pad the fields for field %s in %s\n", k, t.Name)
+			}
 			t.Offsets[k] = ofs
-			ofs += 8
+			fmt.Printf("Field %15s length %d offset %d\n", k, n, ofs)
+			ofs += f.Pt.Size()
 		}
-	}
-	for _, k := range keys {
-		f := t.Fields[k]
-		if f.Pt.Size() == 4 {
-			t.Offsets[k] = ofs
-			ofs += 4
+	} else {
+		// Sort the keys alphabetic.
+		sort.Strings(keys)
+		for _, k := range keys {
+			f := t.Fields[k]
+			if f.Pt.Size() == 8 {
+				t.Offsets[k] = ofs
+				ofs += 8
+			}
 		}
-	}
-	for _, k := range keys {
-		f := t.Fields[k]
-		if f.Pt.Size() == 2 {
-			t.Offsets[k] = ofs
-			ofs += 2
+		for _, k := range keys {
+			f := t.Fields[k]
+			if f.Pt.Size() == 4 {
+				t.Offsets[k] = ofs
+				ofs += 4
+			}
 		}
-	}
-	for _, k := range keys {
-		f := t.Fields[k]
-		if f.Pt.Size() == 1 {
-			t.Offsets[k] = ofs
-			ofs += 1
+		for _, k := range keys {
+			f := t.Fields[k]
+			if f.Pt.Size() == 2 {
+				t.Offsets[k] = ofs
+				ofs += 2
+			}
+		}
+		for _, k := range keys {
+			f := t.Fields[k]
+			if f.Pt.Size() == 1 {
+				t.Offsets[k] = ofs
+				ofs += 1
+			}
 		}
 	}
 	t.StructSize = (ofs + 7) & 0xFFFFFFF8
