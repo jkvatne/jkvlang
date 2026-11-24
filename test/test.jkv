@@ -7,22 +7,26 @@ type Person = struct {
 }
 
 func main() {
-    // p  = new(Person)
-    // p.points = new(Points, 32)
-    // append(p.points,  0, 1, 2, 3)
-    // y = p.points[1]
-    // print("p.points[1]=%d", y)
+
+    p  = new(Person)
+    p.points = new(Points, 32)
+    append(p.points,  I16(0), I16(1), I16(2), I16(3))
+    y = p.points[3]
+    assert(p.points[3]==3, "Expected p.points[3]==3, got %d", y)
 
     numbers = new(Points, 32)
-    append(numbers, 0, 1,2,3)
+    append(numbers,  I16(0), I16(1), I16(2), I16(3))
     x = numbers[2]
-    //assert(x==2, "Expected x==2, got %d", x)
+    assert(x==2, "Expected x==2, got %d", x)
 
-    //numbers[1]=123
-    //assert(numbers[1]==123, "Expected numbers[1]==123, got %d", numbers[1])
-    //a = numbers[2]
-    //assert(a==2, "Expected a==2, got %d", a)
+    numbers[1]=123
+    assert(numbers[1]==123, "Expected numbers[1]==123, got %d", numbers[1])
+    a = numbers[2]
+    assert(a==2, "Expected a==2, got %d", a)
 
-    //colors = new(Colors, 4)
-    //colors[0]=F32(1.0)
+    colors = new(Colors, 4)
+    append(colors, F32(1.0), F32(2.0), F32(3.0), F32(4.0))
+    assert(colors[1]==2.0, "Expected colors[1]==1.0, got %f", colors[1])
+    colors[1]=F32(1.23)
+    assert(colors[1]==1.23, "Expected colors[1]==1.23, got %f", colors[1])
 }

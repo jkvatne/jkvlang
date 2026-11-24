@@ -236,7 +236,7 @@ func generateTosOpConst(op Token, val1 *ValueDef, val2 *ValueDef) (*ValueDef, er
 			x := int64(f2) + int64(f1)
 			if x > 0x7FFFFFFF || x < -0x7FFFFFFF {
 				// err = fmt.Errorf("invalid integer combination for arithmetic")
-				EmitPushConst(x, "")
+				EmitPushIntConst(x, "")
 				_, err2 := generateTosOpNos(op, val2, val2)
 				return &ValueDef{Typ: val2.Typ}, err2
 			}

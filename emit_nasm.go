@@ -276,15 +276,15 @@ func xmm(sp int) string {
 func EmitPushF64Lit(x float64) {
 	litNo := AddF64Lit(x)
 	emit("mov", "rax", "[f64_"+strconv.Itoa(litNo)+"]", "EmitPushF64Lit()")
-	emit("push", "rax", "", "Push old tos in rax")
-	code.SetSp()
+	// emit("push", "rax", "", "Push old tos in rax")
+	code.SetAx()
 }
 
 func EmitPushF32Lit(x float32) {
 	litNo := AddF32Lit(x)
 	emit("mov", "eax", "dword [f32_"+strconv.Itoa(litNo)+"]", "EmitPushF32Lit()")
-	emit("push", "rax", "", "Push old tos in rax")
-	code.SetSp()
+	// emit("push", "rax", "", "Push old tos in rax")
+	code.SetAx()
 }
 
 func EmitJumpCond(op Token, unsignedOrFloat bool) error {
@@ -447,7 +447,7 @@ func EmitStringErr(lit int) {
 	emit("mov", "r15", "str"+strconv.Itoa(lit), "")
 }
 
-func EmitPushConst(value int64, comment string) {
+func EmitPushIntConst(value int64, comment string) {
 	EmitFlushRax("Before PushConst")
 	code.SetAx()
 	if value == 0 {

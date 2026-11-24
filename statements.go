@@ -82,13 +82,13 @@ func ParseReturn(s *State) error {
 						if err2 != nil {
 							return err2
 						}
-						EmitPushConst(int64(fv), "Returned const value number "+strconv.Itoa(i))
+						EmitPushIntConst(int64(fv), "Returned const value number "+strconv.Itoa(i))
 					} else if v.Typ.Pt.IsInteger() {
 						fv, err2 := StrToConst(v.StringValue)
 						if err2 != nil {
 							return err2
 						}
-						EmitPushConst(int64(fv), "Returned const value number "+strconv.Itoa(i))
+						EmitPushIntConst(int64(fv), "Returned const value number "+strconv.Itoa(i))
 					} else if v.Typ.Pt == code.TYP_STRING {
 						EmitPushStringLit(v.StringLitNo, "Returned string lit number "+strconv.Itoa(i))
 					} else if v.Typ.Pt == code.TYP_BOOL {
@@ -96,7 +96,7 @@ func ParseReturn(s *State) error {
 						if v.StringValue == "true" || v.StringValue != "false" && v.StringValue != "0" {
 							b = 1
 						}
-						EmitPushConst(int64(b), "Bool const")
+						EmitPushIntConst(int64(b), "Bool const")
 					} else {
 						panic("Not implemented")
 					}

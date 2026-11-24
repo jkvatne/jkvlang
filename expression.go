@@ -388,13 +388,13 @@ func ParseActualArgList(s *State, funcName string, arg1code string) (valueList [
 					EmitSkipLenCapForPrint()
 				}
 			} else if value.Typ.Pt.IsInteger() {
-				EmitPushConst(int64(f), "")
+				EmitPushIntConst(int64(f), "")
 				EmitPushTos(parNo, funcName)
 			} else if value.Typ.Pt == code.TYP_BOOL {
 				if value.StringValue == "0" {
-					EmitPushConst(0, "")
+					EmitPushIntConst(0, "")
 				} else {
-					EmitPushConst(1, "")
+					EmitPushIntConst(1, "")
 				}
 				EmitPushTos(parNo, funcName)
 			} else if value.Typ.Pt == code.TYP_F64 {
@@ -1042,7 +1042,7 @@ func ParseUnary(s *State) ([]*ValueDef, error) {
 			if err2 != nil {
 				return nil, fmt.Errorf("invalid integer value: %s", value.StringValue)
 			}
-			EmitPushConst(int64(f), "")
+			EmitPushIntConst(int64(f), "")
 		}
 		if t.Pt == code.TYP_STRING {
 			EmitNewString() // Leaves pointer in rax
@@ -1056,7 +1056,7 @@ func ParseUnary(s *State) ([]*ValueDef, error) {
 					if err2 != nil {
 						return nil, fmt.Errorf("invalid integer value: %s", value.StringValue)
 					}
-					EmitPushConst(int64(f), "Push size of string")
+					EmitPushIntConst(int64(f), "Push size of string")
 				}
 				EmitSetStringLen()
 				EmitPopAx("")
@@ -2006,12 +2006,27 @@ func ParseAppend(s *State) error {
 		if err != nil {
 			return err
 		}
-		if value[0].IsConst {
+		if !CanAssign(v.Typ.Element.Pt, value[0]) {
+			return fmt.Errorf("invalid type for append argument %d", n)
+		}
+		if value[0].IsConst && value[0].Typ.Pt.IsInteger() {
 			intValue, err2 := StrToConst(value[0].StringValue)
 			if err2 != nil {
 				return fmt.Errorf("invalid integer value: %s", value[0].StringValue)
 			}
-			EmitPushConst(int64(intValue), "")
+			EmitPushIntConst(int64(intValue), "")
+		} else if value[0].IsConst && value[0].Typ.Pt == code.TYP_F64 {
+			f, err2 := StrToConst(value[0].StringValue)
+			if err2 != nil {
+				return fmt.Errorf("invalid float value: %s", value[0].StringValue)
+			}
+			EmitPushF64Lit(float64(f))
+		} else if value[0].IsConst && value[0].Typ.Pt == code.TYP_F32 {
+			f, err2 := StrToConst(value[0].StringValue)
+			if err2 != nil {
+				return fmt.Errorf("invalid float value: %s", value[0].StringValue)
+			}
+			EmitPushF32Lit(float32(f))
 		} else {
 			EmitAssertTosInRax("")
 		}
