@@ -1113,9 +1113,9 @@ func LoadIndexedValue(isIndirect bool, isConst bool, offset int, index int64, si
 
 func EmitIndexedVar(offset, size int, index int) {
 	// Local variable with constant index
-	emit("mov", "rax", BpRel(offset), "LoadIndexedValue: Get slice address into rax")
+	emit("mov", "rax", BpRel(offset), "EmitIndexedVar: Get slice address into rax")
 	emit("add", "rax", strconv.Itoa(int(index)*size+8), "EmitIndexedVar: Index element "+strconv.Itoa(int(index))+" of string/slice")
-	EmitLoadIndirectAx("rax", size)
+	code.SetAx()
 }
 
 func EmitGlobalIndexedByConstValue(id string, size int, index int) {
@@ -1567,13 +1567,13 @@ func EmitAssignIndirectExpressionInt(op Token, size int) error {
 func EmitLoadIndirectAx(reg string, size int) error {
 	reg = DataType(size) + "[" + reg + "]"
 	if size == 1 {
-		emit("movzx", "rax", reg, "EmitLoadIndirectAx")
+		emit("movzx", "rax", reg, "EmitLoadIndirectAx size=1")
 	} else if size == 2 {
-		emit("movzx", "rax", reg, "EmitLoadIndirectAx")
+		emit("movzx", "rax", reg, "EmitLoadIndirectAx size=2")
 	} else if size == 4 {
-		emit("mov", "eax", reg, "EmitLoadIndirectAx")
+		emit("mov", "eax", reg, "EmitLoadIndirectAx size=4")
 	} else if size == 8 {
-		emit("mov", "rax", reg, "EmitLoadIndirectAx")
+		emit("mov", "rax", reg, "EmitLoadIndirectAx size=8")
 	} else {
 		return fmt.Errorf("load not implemented for size %d", size)
 	}

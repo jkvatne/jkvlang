@@ -320,6 +320,7 @@ func ParseLvalueList(s *State, id string) (lvalues []*ValueDef, err error) {
 	// For each lvalue, separated by comma. The identifier is already in the id variable
 	for {
 		lvalue, err2 := ParseLvalue(s, id)
+		EmitFlushRax("")
 		if err2 != nil {
 			return nil, err2
 		}
@@ -628,7 +629,7 @@ func ParseAssignOrCall(s *State, id string) error {
 		}
 		// Destroy local variables that are pointers (destructive read).
 		for _, value := range values {
-			if value.localVar != nil && op == TOK_ASSIGN {
+			if value.localVar != nil && op == TOK_ASSIGN && !value.IsIndirect {
 				value.localVar.Destroyed = true
 			}
 		}
@@ -820,7 +821,7 @@ func ParseLvalue(s *State, id string) (*ValueDef, error) {
 				_ = EmitLoadIndirectAx("rax", size)
 			} else if value.localVar != nil && index.IsConst {
 				EmitIndexedVar(value.localVar.Offset, value.Typ.Element.Size(), int(f))
-				// _ = EmitLoadIndirectAx("rax", size)
+				value.IsIndirect = true
 			} else if value.Typ.Pt == code.TYP_SLICE && index.IsConst {
 				if !value.IsIndirect {
 					EmitLea(value.Offset, "Load indirect var address")
@@ -889,7 +890,7 @@ func ParseVarOrFunc(s *State) ([]*ValueDef, error) {
 		}
 		return ParseFuncCall(s, id, true, nil, "")
 	} else if s.token == TOK_LBRACK || s.token == TOK_DOT {
-		// It is an array or a struct field. Handle them in a loop in ParsePostfix
+		// It is an array or a struct field. Handle them in a loop in ParseLvalue
 		value, err := ParseLvalue(s, id)
 		if err != nil {
 			return nil, err
