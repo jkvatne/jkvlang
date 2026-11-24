@@ -219,7 +219,7 @@ func ParseStructType(s *State) (*TypeDef, error) {
 				fmt.Printf("!!!!! Warning - had to pad the fields for field %s in %s\n", k, t.Name)
 			}
 			t.Offsets[k] = ofs
-			fmt.Printf("Field %15s length %d offset %d\n", k, n, ofs)
+			// fmt.Printf("Field %15s length %d offset %d\n", k, n, ofs)
 			ofs += f.Pt.Size()
 		}
 	} else {

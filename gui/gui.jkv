@@ -21,7 +21,7 @@ const class_name  String = "testclass"
 
 const (
     DefaultWindowExStyle = 0x40000
-    DefaultWindowStyle = 114229248
+    DefaultWindowStyle = 0x10CF0000   // cWS_VISIBLE|cWS_OVERLAPPEDWINDOW,
    	cWM_DESTROY = 0x0002
    	cWM_CLOSE   = 0x0010
 )
@@ -46,7 +46,7 @@ callback windowProc(hwnd U64, msg U64, wParam U64, lParam U64) I32 {
 	} else if msg == cWM_DESTROY {
 		postQuitMessage(0)
 	} else {
-	    print("msg=%d", msg)
+	    //print("msg=%d", msg)
 	    ret = call(DefWindowProcA, hwnd, msg, wParam, lParam)
 	}
 	return ret
@@ -75,25 +75,41 @@ func main() {
     error = call(GetLastError, 0)
     print("RegisterClassExA error = 0x%x", error)
 
-    frameWidth = -1
-    frameHeight = -1
-    frameX = -1
-    frameY = -1
     handle = call(CreateWindowExA,
     		0,
     		cptr(class_name),
     		cptr(window_name),
-    		0x10CF0000,
-    		0x80000000,
-    		0x80000000,
-    		0x80000000,
-    		0x80000000,
-    		0, // No parent
-    		0, // No menu
+    		DefaultWindowStyle,  // Style
+    		0x80000000,  // x
+    		0x80000000,  // y
+    		800,         // w
+    		500,         // h
+    		0,           // No parent
+    		0,           // No menu
     		instance,
     		0)
     error = call(GetLastError, 0)
     print("CreateWindowExA error = 0x%x", error)
-    ok = call(Sleep, 1000)
+
+    dc = call(GetDC, handle)
+   	print("Got DC=0x%x", dc)
+
+
+   	ret = call(SetPixelFormat, dc, 1)
+   	print("SetPixelFormat returned %d", ret)
+
+	context = call(wglCreateContext, dc)
+    print("Context=%d", context)
+
+    ret = call(wglMakeCurrent, dc, context)
+
+    ret = call(glClearColor, F32(0.5), F32(0.5), 0, F32(0.5))
+    ret = call(glClear, 0x00004100)
+
+    ret = call(wglSwapBuffers, dc)
+    print("wglSwapBuffers returned 0x%x", ret)
+
+    ok = call(Sleep, 1500)
+
     print("done")
 }
