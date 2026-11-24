@@ -805,7 +805,7 @@ func ParseLvalue(s *State, id string) (*ValueDef, error) {
 				if value.Offset == 0 {
 					return nil, fmt.Errorf("local var address is 0")
 				}
-				EmitModifyConstIndexedChar(value.Offset, int(f)) // a[1]=0x59
+				EmitModifyConstIndexedChar(value.Offset, int(f))
 				value.IsIndirect = true
 			} else if value.IsIndirect && value.Typ.Pt == code.TYP_STRING {
 				EmitIndexedCharIndirect()
@@ -815,12 +815,12 @@ func ParseLvalue(s *State, id string) (*ValueDef, error) {
 				value.IsIndirect = true
 			} else if index.IsConst && value.localVar != nil && value.localVar.IsGlobal {
 				EmitGlobalIndexedByConstValue(id, size, int(f))
-				// } else if value.localVar.IsGlobal {
-				// TODO EmitGlobalIndexedTosValue(id, size)
-				// value.IsIndirect = true
-			} else if value.localVar != nil {
+			} else if value.localVar != nil && value.localVar.IsGlobal {
 				EmitGlobalIndexedTosValue(value.localVar.Name, value.Typ.Element.Size())
 				_ = EmitLoadIndirectAx("rax", size)
+			} else if value.localVar != nil && index.IsConst {
+				EmitIndexedVar(value.localVar.Offset, value.Typ.Element.Size(), int(f))
+				// _ = EmitLoadIndirectAx("rax", size)
 			} else if value.Typ.Pt == code.TYP_SLICE && index.IsConst {
 				if !value.IsIndirect {
 					EmitLea(value.Offset, "Load indirect var address")

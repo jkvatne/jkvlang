@@ -1,0 +1,25 @@
+
+type Colors = []F32
+type Points = []I16
+
+type Person = struct {
+    points Points
+}
+
+func main() {
+    // p  = new(Person)
+    // p.points = new(Points, 32)
+    // append(p.points,  0, 1, 2, 3)
+    // y = p.points[1]
+    // print("p.points[1]=%d", y)
+
+    numbers = new(Points, 32)
+    append(numbers, 0, 1,2,3)
+    x = numbers[2]
+    print("%d", x)
+
+    //print("%d %d %d", numbers[0], numbers[1], numbers[2])
+    //numbers[1]=123
+    //colors = new(Colors, 4)
+    //colors[0]=F32(1.0)
+}

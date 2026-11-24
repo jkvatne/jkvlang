@@ -218,6 +218,7 @@ func EmitFunctionPrologue(id string) {
 	code.SetUndef()
 }
 
+// EmitCallbackPrologue
 // LRESULT CALLBACK WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 // RCX = hWnd, RDX = uMsg, R8 = wParam, R9 = lParam
 func EmitCallbackPrologue(id string, argctn int) {
@@ -225,10 +226,7 @@ func EmitCallbackPrologue(id string, argctn int) {
 		panic("LocalSp is not 0")
 	}
 	EmitTextLabel(id)
-	retcnt := 1
-	if retcnt > 0 {
-		emit("push", "rax", "", "Dummy for return value")
-	}
+	emit("push", "rax", "", "Dummy for return value")
 	code.LocalSp = 0
 	// Callback prologue.
 	if argctn > 0 {
@@ -982,7 +980,7 @@ func EmitIndexedChar(addr int) {
 }
 
 func EmitModifyConstIndexedSlice(offset int, size int, returnLbl int) {
-	emit("mov", "rsi", "[rax]", "Load slice pointer for const")
+	emit("mov", "rsi", "[rax]", "EmitModifyConstIndexedSlice: Load slice pointer for const")
 	ofs := 8 + offset*size
 	emit("mov", "eax", "dword [rsi]", "Load len/cap")
 	emit("cmp", "eax", strconv.Itoa(offset), "Check for index out of bounds")
@@ -992,7 +990,7 @@ func EmitModifyConstIndexedSlice(offset int, size int, returnLbl int) {
 	emit("jmp", Label(returnLbl), "", "return with error")
 	EmitLabel(lbl, "")
 	emit("add", "rsi", strconv.Itoa(ofs), "Index into slice, skipping len/cap")
-	emit("mov", "rax", "rsi", "")
+	emit("mov", "rax", "rsi", "end of EmitModifyConstIndexedSlice")
 }
 
 func EmitModifyIndexedSlice(size int) {
@@ -1068,6 +1066,58 @@ func EmitLoadTosIndirect(size int, fieldName string) {
 	emit(MovOpcode(size), "rax", DataType(size)+" [rax]", "EmitLoadTosIndirect in field '"+fieldName+"'")
 }
 
+// LoadIndexedValue assumes TOS is the index (after parsing index)
+// If isIndirect, NOS will be the pointer (address of string/slice)
+// if !isIndirect, we use the offset to find the local variable. TOS is still index.
+// isConst==true means the index is in the parameter "index", and not on stack.
+func LoadIndexedValue(isIndirect bool, isConst bool, offset int, index int64, size int) {
+	if !isIndirect && !isConst {
+		// Load index into rax
+		EmitAssertTosInRax("LoadIndexedValue: Assure index in rax")
+		emit("mov", "rbx", BpRel(offset), "LoadIndexedValue: Get local var string address into rbx")
+		if size > 1 {
+			emit("imul", "rax", strconv.Itoa(size), "")
+		}
+		emit("add", "rax", "8", "Skip len/cap")
+		emit("add", "rax", "rbx", "Calculate address by adding offset 1")
+	} else if !isIndirect {
+		// Local variable with constant index
+		emit("mov", "rax", BpRel(offset), "LoadIndexedValue: Get local var string address into rbx")
+		emit("add", "rax", strconv.Itoa(int(index)*size+8), "LoadIndexedValue: Index element "+strconv.Itoa(int(index))+" of string/slice")
+	} else if !isConst {
+		// TOS is index, NOS is pointer
+		EmitAssertTosInRax("LoadIndexedValue: Assure tos in rax")
+		emit("pop", "rbx", "", "LoadIndexedValue. Get pointer in NOS into rbx")
+		// Check for nil pointer
+		emit("or", "rbx", "rbx", "Check for nil pointer")
+		lbl := code.NewLabel()
+		emit("jnz", Label(lbl), "", "")
+		emit("mov", "r15", "105", "")
+		// emit("jmp", ".L9999", "", "Panic termination")
+		EmitLabel(lbl, "")
+		if size > 1 {
+			emit("imul", "rax", strconv.Itoa(size), "")
+		}
+		emit("add", "rax", "8", "Skip len/cap")
+		emit("add", "rax", "rbx", "Calculate address by adding offset 2")
+	} else {
+		// Tos is index. Pointer in local variable at offset, Const offset into string.
+		EmitAssertTosInRax("LoadIndexedValue: Assure index in rax")
+		emit("mov", "rbx", BpRel(offset), "LoadIndexedValue: Get local var string address into rbx")
+		emit("add", "rax", strconv.Itoa(int(index)*size+8), "LoadIndexedValue: Index element "+strconv.Itoa(int(index))+" of string/slice")
+		// emit("add", "rax", "rbx", "Calculate address by adding offset 3")
+	}
+	code.SetAx()
+	_ = EmitLoadIndirectAx("rax", size)
+}
+
+func EmitIndexedVar(offset, size int, index int) {
+	// Local variable with constant index
+	emit("mov", "rax", BpRel(offset), "LoadIndexedValue: Get slice address into rax")
+	emit("add", "rax", strconv.Itoa(int(index)*size+8), "EmitIndexedVar: Index element "+strconv.Itoa(int(index))+" of string/slice")
+	EmitLoadIndirectAx("rax", size)
+}
+
 func EmitGlobalIndexedByConstValue(id string, size int, index int) {
 	if id == "args" || id == "envs" {
 		// This is ok for argv/test. id="args"
@@ -1090,14 +1140,24 @@ func EmitGlobalIndexedTosValue(id string, size int) {
 	}
 	emit("add", "rax", "8", "")
 	if id == "args" || id == "envs" {
-		// This is ok for argv/test. id="args"
 		// Special handling because args is dynamically allocated on the heap
 		emit("add", "rax", "["+id+"]", "EmitLoadGlobal str?")
 	} else {
-		// This is ok for utf8.
 		emit("add", "rax", id, "EmitGlobalIndexedTosValue")
 	}
-	// _ = EmitLoadIndirectAx("rax", size)
+	code.SetAx()
+}
+
+// EmitGlobalIndexedTosValue. TOS is index. local variable <id> points to struct
+func LoadIndexedTosValue(offset int, size int) {
+	EmitAssertTosInRax("LoadIndexedTosValue: Assure index in rax")
+	if size > 1 {
+		emit("imul", "rax", strconv.Itoa(size), "LoadIndexedTosValue")
+	}
+	emit("add", "rax", "8", "LoadIndexedTosValue")
+	emit("mov", "rbx", BpRel(offset), "Get local var string address into rbx")
+	emit("add", "rax", "rbx", "Calculate address by adding offset here")
+	_ = EmitLoadIndirectAx("rax", size)
 	code.SetAx()
 }
 
@@ -1507,13 +1567,13 @@ func EmitAssignIndirectExpressionInt(op Token, size int) error {
 func EmitLoadIndirectAx(reg string, size int) error {
 	reg = DataType(size) + "[" + reg + "]"
 	if size == 1 {
-		emit("movzx", "rax", reg, "")
+		emit("movzx", "rax", reg, "EmitLoadIndirectAx")
 	} else if size == 2 {
-		emit("movzx", "rax", reg, "")
+		emit("movzx", "rax", reg, "EmitLoadIndirectAx")
 	} else if size == 4 {
-		emit("mov", "eax", reg, "")
+		emit("mov", "eax", reg, "EmitLoadIndirectAx")
 	} else if size == 8 {
-		emit("mov", "rax", reg, "")
+		emit("mov", "rax", reg, "EmitLoadIndirectAx")
 	} else {
 		return fmt.Errorf("load not implemented for size %d", size)
 	}

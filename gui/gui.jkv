@@ -52,6 +52,7 @@ callback windowProc(hwnd U64, msg U64, wParam U64, lParam U64) I32 {
 	return ret
 }
 
+type Colors = []F32
 
 func main() {
     instance = call(GetModuleHandleA, 0)
@@ -100,6 +101,10 @@ func main() {
     ret = call(wglSwapBuffers, dc)
     print("wglSwapBuffers returned 0x%x", ret)
 
+    colors = new(Colors, 4)
+    colors[0]=F32(1.0)
+    //f = call(glGetFloatv, 0x0C22 , colors[0])
+    //print("Colors = 0x%x, 0x%x, 0x%x, 0x%x", colors[0], colors[1], colors[2], colors[3])
     ok = call(Sleep, 1500)
 
     print("done")
