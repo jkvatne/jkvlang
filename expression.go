@@ -1997,6 +1997,7 @@ func ParseAppend(s *State) error {
 		return fmt.Errorf("expected comma, got %s", s.tokenString)
 	}
 	length := v.Typ.Element.Size()
+	ft := v.Typ.Element.Pt
 	// rax is now a pointer to the slice.
 	EmitStartAppend(length)
 	n := 0
@@ -2006,7 +2007,7 @@ func ParseAppend(s *State) error {
 		if err != nil {
 			return err
 		}
-		if !CanAssign(v.Typ.Element.Pt, value[0]) {
+		if !CanAssign(ft, value[0]) {
 			return fmt.Errorf("invalid type for append argument %d", n)
 		}
 		if value[0].IsConst && value[0].Typ.Pt.IsInteger() {
@@ -2015,13 +2016,13 @@ func ParseAppend(s *State) error {
 				return fmt.Errorf("invalid integer value: %s", value[0].StringValue)
 			}
 			EmitPushIntConst(int64(intValue), "")
-		} else if value[0].IsConst && value[0].Typ.Pt == code.TYP_F64 {
+		} else if value[0].IsConst && ft == code.TYP_F64 {
 			f, err2 := StrToConst(value[0].StringValue)
 			if err2 != nil {
 				return fmt.Errorf("invalid float value: %s", value[0].StringValue)
 			}
 			EmitPushF64Lit(float64(f))
-		} else if value[0].IsConst && value[0].Typ.Pt == code.TYP_F32 {
+		} else if value[0].IsConst && ft == code.TYP_F32 {
 			f, err2 := StrToConst(value[0].StringValue)
 			if err2 != nil {
 				return fmt.Errorf("invalid float value: %s", value[0].StringValue)

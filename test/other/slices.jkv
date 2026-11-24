@@ -93,7 +93,7 @@ func main() {
 
     // 11. Assign F32
     colors = new(Colors, 4)
-    append(colors, F32(1.0), F32(2.0), F32(3.0), F32(4.0))
+    append(colors, F32(1.0), 2.0, F32(3.0), F32(4.0))
     assert(colors[1]==2.0, "Expected colors[1]==2.0, got %f", colors[1])
     colors[1]=F32(1.23)
     assert(colors[1]==1.23, "Expected colors[1]==1.23, got %f", colors[1])
