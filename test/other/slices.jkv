@@ -10,6 +10,7 @@ type Name = struct {
 
 type Colors = []F32
 type Points = []I16
+type Floats = []F64
 
  type Person = struct {
     id String
@@ -17,6 +18,10 @@ type Points = []I16
     age Age
     points Points
  }
+type Sc = struct {
+    f1 F64
+    f2 F32
+}
 
 func main() {
     pts = new(Points, 10)
@@ -97,6 +102,21 @@ func main() {
     assert(colors[1]==2.0, "Expected colors[1]==2.0, got %f", colors[1])
     colors[1]=F32(1.23)
     assert(colors[1]==1.23, "Expected colors[1]==1.23, got %f", colors[1])
+
+    q = 1.000
+    r = 0.234
+    floats = new(Floats, 10)
+    append(floats, 1.0, 2.0, 3.0)
+    floats[1]=q+r
+    assert(floats[0]==1.0, "Error %f", floats[0])
+    assert(floats[1]==1.234, "Error %f", floats[1])
+
+    sc = new(Sc)
+    sc.f1 = q+r
+    print("sc.f1=%f", sc.f1)
+    d = F32(1.23)
+    sc.f2 = d
+    print("sc.f2=%f", sc.f2)
 
     print("Done")
 }

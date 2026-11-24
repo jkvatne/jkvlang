@@ -1,4 +1,9 @@
 
+type Sc = struct {
+    f1 F64
+    f2 F32
+}
+
 func main() {
 
     x = 1.0
@@ -8,5 +13,10 @@ func main() {
     assert(w>3.1999 && w<3.20001, "Failed w==3.2, got %f", w)
 
     print("Floats %f, %f, %f, %f, %f, %f, %f, %f", 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0)
-
+    sc = new(Sc)
+    sc.f1 = x+y
+    print("sc.f1=%f", sc.f1)
+    a = F32(1.23)
+    sc.f2 = a
+    print("sc.f2=%f", sc.f2)
 }

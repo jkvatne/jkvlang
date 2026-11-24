@@ -173,7 +173,7 @@ func AssignVariableConst(op Token, lvalue *ValueDef, value *ValueDef) error {
 		}
 		return EmitAssignVariableConstInt(op, lvalue.Offset, lvalue.Typ.Pt.Size(), 1, "")
 	}
-	return fmt.Errorf("4 %s not implemented for %s", op.Name(), value.Typ.Name())
+	return fmt.Errorf("Can not assign %s to %s", value.Typ.Name(), lvalue.Typ.Name())
 }
 
 func AssignStruct(lvalue *ValueDef, isNew bool) (err error) {
@@ -302,19 +302,6 @@ func ParseFormalArgList(s *State) ([]*VarDef, error) {
 	}
 	s.next()
 	return parList, nil
-}
-
-func ShiftFromSize(size int) string {
-	if size == 1 {
-		return "0"
-	} else if size == 2 {
-		return "1"
-	} else if size == 4 {
-		return "2"
-	} else if size == 8 {
-		return "3"
-	}
-	panic("Size of element must be 1,2,4 or 8 bytes")
 }
 
 // ParseLvalueList parses a list of lvalues to the left of = , += etc.
@@ -480,11 +467,8 @@ func ParseFuncCall(s *State, id string, returnSomething bool, arg1Value *ValueDe
 	doFlush := code.AxIsTos()
 	name := s.Mangle(id)
 	s.currentFuncCall = id
-	if FuncCount(id) == 0 {
-		if FuncCount(name) == 0 {
-			s.currentFuncCall = ""
-			return nil, fmt.Errorf("expected a function name, got: %s", id)
-		}
+	if FuncCount(id) == 0 && FuncCount(name) == 0 {
+		return nil, fmt.Errorf("expected a function name, got: %s", id)
 	}
 
 	// Parse the argument list and push each arg
@@ -568,8 +552,7 @@ func ParseFuncCall(s *State, id string, returnSomething bool, arg1Value *ValueDe
 
 	EmitAddToSp(-len(values), "Drop "+strconv.Itoa(len(values))+" arguments after call. ")
 	if code.LocalSp < 0 {
-		// return nil, fmt.Errorf("Stack underflow")
-
+		return nil, fmt.Errorf("Stack underflow")
 	}
 
 	if !returnSomething && len(f.returnTypes) > 0 {
@@ -832,15 +815,7 @@ func ParseLvalue(s *State, id string) (*ValueDef, error) {
 				EmitIndexedVar(value.localVar.Offset, value.Typ.Element.Size(), int(f))
 				value.IsIndirect = true
 			} else if value.Typ.Pt == code.TYP_SLICE && index.IsConst {
-				if !value.IsIndirect {
-					EmitLea(value.Offset, "Load indirect var address")
-				}
 				EmitModifyConstIndexedSlice(int(f), value.Typ.Element.Size(), s.returnLbl)
-			} else if value.Typ.Pt == code.TYP_SLICE {
-				if !value.IsIndirect {
-					EmitLea(value.Offset, "Load indirect var address")
-				}
-				EmitModifyIndexedSlice(value.Typ.Element.Size())
 			} else {
 				return nil, fmt.Errorf("invalid indexing")
 			}
@@ -991,14 +966,6 @@ func ParseUnary(s *State) ([]*ValueDef, error) {
 		value.StringLitNo = litNo
 		value.IsConst = true
 		s.next()
-	} else if s.token == TOK_LBRACK {
-		for {
-			s.next()
-			if s.token == TOK_RBRACK {
-				s.next()
-				break
-			}
-		}
 	} else if s.token == TOK_TRUE {
 		value = &True
 		s.next()
@@ -1007,7 +974,6 @@ func ParseUnary(s *State) ([]*ValueDef, error) {
 		s.next()
 	} else if s.token == TOK_NOT {
 		s.next()
-		// EmitFlushRax("Begin parenthesis term")
 		values, err2 := ParseExpression(s)
 		if err2 != nil {
 			return nil, err2
@@ -1741,24 +1707,6 @@ func ParseTypeDefs(s *State) error {
 	return err
 }
 
-// ParseVars parses a parenthesis var declaration
-func ParseVars(s *State) error {
-	var err error
-	if s.token == TOK_LPAR {
-		s.next()
-		for s.token != TOK_RPAR {
-			err = ParseVar(s)
-			if err != nil {
-				return err
-			}
-		}
-		s.next()
-	} else {
-		err = ParseVar(s)
-	}
-	return err
-}
-
 func ParseConsts(s *State) error {
 	var err error
 	if s.token == TOK_LPAR {
@@ -1841,49 +1789,6 @@ func ParseSliceLiteral(s *State, id string, typ *TypeDef) error {
 	lit.count = len(lit.IntValues) + len(lit.FloatValues) + len(lit.UintValues)
 	lit.size = typ.Element.Pt.Size()
 	SliceLiteralDefs = append(SliceLiteralDefs, lit)
-	return nil
-}
-
-// ParseVar will parse a variable or constant declaration
-func ParseVar(s *State) error {
-	var err error
-	if s.token != TOK_ID {
-		return fmt.Errorf("expected id but got %s", s.tokenString)
-	}
-	id := s.tokenString
-	s.next()
-	if s.token == TOK_LBRACK {
-		s.next()
-		// TODO: Parse array size
-		s.next()
-		if !s.found(TOK_RBRACK) {
-			return fmt.Errorf("expected ], got %s", s.tokenString)
-		}
-	}
-	typ, err := ParseType(s)
-	if err != nil {
-		return err
-	}
-	var v *VarDef
-	v = AddLocalVar(s, id, typ)
-	EmitAllocLocalVar("Allocate local variable " + v.Name)
-	if s.token == TOK_ASSIGN {
-		s.next()
-		val := ""
-		if s.token == TOK_MINUS {
-			s.next()
-			if s.token != TOK_NUM {
-				return fmt.Errorf("expected int or float, got %s", s.tokenString)
-			}
-			val = "-" + s.tokenString
-		} else if s.token == TOK_LBRACE {
-			err = ParseSliceLiteral(s, id, v.Typ)
-		} else {
-			val = s.tokenString
-		}
-		v.constValue = val
-		s.next()
-	}
 	return nil
 }
 

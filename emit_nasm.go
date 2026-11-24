@@ -276,14 +276,12 @@ func xmm(sp int) string {
 func EmitPushF64Lit(x float64) {
 	litNo := AddF64Lit(x)
 	emit("mov", "rax", "[f64_"+strconv.Itoa(litNo)+"]", "EmitPushF64Lit()")
-	// emit("push", "rax", "", "Push old tos in rax")
 	code.SetAx()
 }
 
 func EmitPushF32Lit(x float32) {
 	litNo := AddF32Lit(x)
 	emit("mov", "eax", "dword [f32_"+strconv.Itoa(litNo)+"]", "EmitPushF32Lit()")
-	// emit("push", "rax", "", "Push old tos in rax")
 	code.SetAx()
 }
 
@@ -991,14 +989,6 @@ func EmitModifyConstIndexedSlice(offset int, size int, returnLbl int) {
 	EmitLabel(lbl, "")
 	emit("add", "rsi", strconv.Itoa(ofs), "Index into slice, skipping len/cap")
 	emit("mov", "rax", "rsi", "end of EmitModifyConstIndexedSlice")
-}
-
-func EmitModifyIndexedSlice(size int) {
-	emit("mov", "rax", "[rax]", "Load slice pointer 1")
-	emit("add", "rax", "8", "Skip len/cap in slice")
-	emit("pop", "rbx", "", "Get index")
-	emit("shl", "rbx", ShiftFromSize(size), "")
-	emit("add", "rax", "rbx", "Index into lvalue slice not const")
 }
 
 // EmitLoadField loads a field. If indirect is true, it is from an indirect object,
