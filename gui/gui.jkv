@@ -55,10 +55,15 @@ callback windowProc(hwnd U64, msg U64, wParam U64, lParam U64) I32 {
 type Colors = []F32
 
 func main() {
+    opengl32 = load_library("opengl32.dll")
+    print("opengl handle is 0x%x", opengl32)
+    pGlClear = get_proc_address(opengl32, "glClear")
+    print("pGlClear is 0x%x", pGlClear)
+
     instance = call(GetModuleHandleA, 0)
     print("instance=0x%x", instance)
-    //error = call(GetLastError,0)
-    //print("GetModuleHandleA error = 0x%x", error)
+    error = call(GetLastError,0)
+    print("GetModuleHandleA error = 0x%x", error)
     c = new(WndClassEx)
     c.cbSize = 80
     c.style =  0x23                   // _CS_HREDRAW | _CS_VREDRAW | _CS_OWNDC,
@@ -67,8 +72,8 @@ func main() {
     c.hbrBackground = 6
     c.lpszClassName = cptr(class_name)
     mainWindowClass = call(RegisterClassExA, c)
-    //error = call(GetLastError, 0)
-    //print("RegisterClassExA error = 0x%x", error)
+    error = call(GetLastError, 0)
+    print("RegisterClassExA error = 0x%x", error)
 
     handle = call(CreateWindowExA,
     		0,

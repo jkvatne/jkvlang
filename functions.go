@@ -99,6 +99,11 @@ func FuncInit() {
 	_, _ = AddFunc("int32", []*ParDef{{name: "arg", typ: &F64Type}}, []*TypeDef{&I32Type}, true, false, true)
 	_, _ = AddFunc("mul64", []*ParDef{{name: "arg1", typ: &U64Type}, {name: "arg21", typ: &U64Type}},
 		[]*TypeDef{&U64Type, &U64Type}, true, false, true)
+
+	_, _ = AddFunc("load_library", []*ParDef{{name: "name", typ: &StringType}},
+		[]*TypeDef{&PtrType}, true, false, true)
+	_, _ = AddFunc("get_proc_address", []*ParDef{{name: "module", typ: &PtrType}, {name: "name", typ: &StringType}},
+		[]*TypeDef{&PtrType}, true, false, true)
 }
 
 func AddExternal(name string) {

@@ -486,6 +486,8 @@ func EmitPrologue() {
 	EmitExtern("_set_len")
 	EmitExtern("_floor")
 	EmitExtern("_ceil")
+	EmitExtern("_load_library")
+	EmitExtern("_get_proc_address")
 	EmitExtern("allocation_count")
 	EmitExtern("alloc_size_str")
 	EmitExtern("time_used_str")

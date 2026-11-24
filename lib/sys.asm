@@ -31,6 +31,8 @@ extern fflush
 extern QueryPerformanceCounter
 extern QueryPerformanceFrequency
 extern Sleep
+extern LoadLibraryA
+extern GetProcAddress
 
 ; Global variables
 global argc, argv, args, env, envs, envc
@@ -67,6 +69,8 @@ global _get_ticks
 global _get_tick_freq
 global time_used_str
 global alloc_size_str
+global _get_proc_address
+global _load_library
 
 ;-------------
 section .rodata
@@ -367,6 +371,32 @@ _int32:
     movq xmm0, rax
     cvttss2si  rax, xmm0
     mov [rsp+16], rax
+    ret
+
+_load_library:
+    push rbp                         ; Prologue: Save frame pointer
+    mov rbp, rsp                     ; Prologue: Setup new frame pointer.
+    and rsp, -16                     ; Prologue: Align stack by clearing the 4 lsb
+    sub rsp, 48                      ; Prologue: Reserve shadow space
+    mov rcx, [rbp+16]
+    add rcx,  8
+    call LoadLibraryA
+    mov [rbp+24], rax
+    leave
+    ret
+
+_get_proc_address:
+    push rbp                         ; Prologue: Save frame pointer
+    mov rbp, rsp                     ; Prologue: Setup new frame pointer.
+    and rsp, -16                     ; Prologue: Align stack by clearing the 4 lsb
+    sub rsp, 48                      ; Prologue: Reserve shadow space
+
+    mov rcx, [rbp+16]
+    mov rdx, [rbp+24]
+    add rdx, 8
+    call GetProcAddress
+    mov [rsp+32], rax
+    leave
     ret
 
 _sysinit:

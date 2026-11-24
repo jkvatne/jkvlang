@@ -215,8 +215,12 @@ func AssignVariableExpression(op Token, lvalue *ValueDef, value *ValueDef, isNew
 		return EmitAssignVariableExpressionSlice(lvalue.Offset, "Assign struct to "+lvalue.localVar.Name)
 	} else if lvalue.Typ.Pt == code.TYP_BOOL {
 		return EmitAssignVariableExpressionInt(op, lvalue.Typ.Pt.Size(), lvalue.Offset, "Assign int to "+lvalue.localVar.Name)
+	} else if lvalue.Typ.Pt == code.TYP_PTR && value.Typ.Pt == code.TYP_PTR && op == TOK_ASSIGN {
+		return EmitAssignVariableExpressionInt(op, lvalue.Typ.Pt.Size(), lvalue.Offset, "Assign pointer to "+lvalue.localVar.Name)
+	} else {
+		return fmt.Errorf("Can not assign %s to %s", value.Typ.Name(), lvalue.Typ.Name())
 	}
-	return fmt.Errorf("3 %s not implemented for %s", op.Name(), value.Typ.Name())
+	return nil
 }
 
 func AssignIndirectConst(op Token, lvalue *ValueDef, value *ValueDef) error {
