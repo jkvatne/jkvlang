@@ -55,57 +55,48 @@ callback windowProc(hwnd U64, msg U64, wParam U64, lParam U64) I32 {
 
 func main() {
     instance = call(GetModuleHandleA, 0)
-    print("GetModuleHandleA returned 0x%x", instance)
-    error = call(GetLastError,0)
-    print("GetModuleHandleA error = 0x%x", error)
+    print("instance=0x%x", instance)
+    //error = call(GetLastError,0)
+    //print("GetModuleHandleA error = 0x%x", error)
     c = new(WndClassEx)
     c.cbSize = 80
     c.style =  0x23                   // _CS_HREDRAW | _CS_VREDRAW | _CS_OWNDC,
     c.lpfnWndProc = &windowProc
-    c.cnClsExtra = 0
-    c.cbWndExtra = 0
     c.hInstance = instance
-    c.hIcon = 0
-    c.hCursor = 0
     c.hbrBackground = 6
-    c.lpszMenuName = 0
     c.lpszClassName = cptr(class_name)
-    c.hIconSm = 0
     mainWindowClass = call(RegisterClassExA, c)
-    error = call(GetLastError, 0)
-    print("RegisterClassExA error = 0x%x", error)
+    //error = call(GetLastError, 0)
+    //print("RegisterClassExA error = 0x%x", error)
 
     handle = call(CreateWindowExA,
     		0,
     		cptr(class_name),
     		cptr(window_name),
-    		DefaultWindowStyle,  // Style
-    		0x80000000,  // x
-    		0x80000000,  // y
+    		0x10CF0000,  // Style
+    		50,          // x
+    		50,          // y
     		800,         // w
     		500,         // h
     		0,           // No parent
     		0,           // No menu
     		instance,
     		0)
-    error = call(GetLastError, 0)
-    print("CreateWindowExA error = 0x%x", error)
-
+    //error = call(GetLastError, 0)
+    //print("CreateWindowExA error = 0x%x", error)
+    print("")
     dc = call(GetDC, handle)
    	print("Got DC=0x%x", dc)
-
-
    	ret = call(SetPixelFormat, dc, 1)
    	print("SetPixelFormat returned %d", ret)
-
 	context = call(wglCreateContext, dc)
-    print("Context=%d", context)
-
+    print("Context=0x%x", context)
     ret = call(wglMakeCurrent, dc, context)
-
-    ret = call(glClearColor, F32(0.5), F32(0.5), 0, F32(0.5))
-    ret = call(glClear, 0x00004100)
-
+    print("wglMakeCurrent returned 0x%x", ret)
+    ret = call(glClearColor, 0x3f000000, 0x3f000000, 0x3f000000, 0x3f000000)
+    print("glClearColor returned 0x%x", ret)
+    ret = call(glClear, 0x00004100, 0)
+    print("glClear returned 0x%x", ret)
     ret = call(wglSwapBuffers, dc)
     print("wglSwapBuffers returned 0x%x", ret)
 
