@@ -203,6 +203,9 @@ func AssignVariableExpression(op Token, lvalue *ValueDef, value *ValueDef, isNew
 	} else if lvalue.Typ.Pt.IsInteger() {
 		return EmitAssignVariableExpressionInt(op, lvalue.Typ.Pt.Size(), lvalue.Offset, "Assign int to "+lvalue.localVar.Name)
 	} else if lvalue.Typ.Pt == code.TYP_F64 {
+		if lvalue.Offset < 16 && lvalue.Offset >= 0 {
+			EmitFlushRax("")
+		}
 		return EmitAssignVariableExpressionF64(op, lvalue.Offset, "Assign F64 to "+lvalue.localVar.Name)
 	} else if lvalue.Typ.Pt == code.TYP_F32 {
 		return EmitAssignVariableExpressionF32(op, lvalue.Offset, "Assign F32 to "+lvalue.localVar.Name)
@@ -399,6 +402,7 @@ func ParseActualArgList(s *State, funcName string, arg1code string) (valueList [
 				EmitPushTos(parNo, funcName)
 			} else if value.Typ.Pt == code.TYP_F64 {
 				EmitPushF64Lit(f)
+				emit("push", "rax", "", "Push old tos in rax")
 			} else if value.Typ.Pt == code.TYP_F32 {
 				if funcName == "printf" || funcName == "print" {
 					// Must convert to F64 for print/fprint
@@ -406,6 +410,7 @@ func ParseActualArgList(s *State, funcName string, arg1code string) (valueList [
 				} else {
 					EmitPushF32Lit(float32(f))
 				}
+				EmitFlushRax("")
 			} else {
 				// TODO: Handle other types
 				return nil, fmt.Errorf("constant arguments of type %s is not yet handled", value.Typ.Pt.Name())
@@ -562,6 +567,10 @@ func ParseFuncCall(s *State, id string, returnSomething bool, arg1Value *ValueDe
 	code.OutputCleanupCode(len(values))
 
 	EmitAddToSp(-len(values), "Drop "+strconv.Itoa(len(values))+" arguments after call. ")
+	if code.LocalSp < 0 {
+		// return nil, fmt.Errorf("Stack underflow")
+
+	}
 
 	if !returnSomething && len(f.returnTypes) > 0 {
 		return nil, fmt.Errorf("function returns values that are not handled")

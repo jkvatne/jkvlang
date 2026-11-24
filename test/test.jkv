@@ -1,8 +1,12 @@
 
-type Colors = []F32
-
 func main() {
-    colors = new(Colors, 4)
-    append(colors, 1.0, 2.0, F32(3.0), F32(4.0))
-    assert(colors[1]==2.0, "Expected colors[1]==1.0, got %f", colors[1])
+
+    x = 1.0
+    y = 2.2
+    w = x+y
+    // The expression is not exactly equal to 3.2. Use > and <
+    assert(w>3.1999 && w<3.20001, "Failed w==3.2, got %f", w)
+
+    print("Floats %f, %f, %f, %f, %f, %f, %f, %f", 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0)
+
 }

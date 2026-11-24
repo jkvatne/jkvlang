@@ -187,7 +187,7 @@ func EmitCall(id string, nPar int, builtin bool, variadic bool) {
 		id = "_" + id
 	}
 	if nPar > 0 && code.AxIsTos() {
-		emit("push", "rax", "", "Push TOS from rax to stack")
+		// emit("push", "rax", "", "Push TOS from rax to stack")
 	}
 	// The following is needed only for variadic functions
 	if variadic {
