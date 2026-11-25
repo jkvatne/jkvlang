@@ -56,6 +56,36 @@ type Colors = []F32
 
 func main() {
 
+    opengl32 = load_library("opengl32.dll")
+    error = call(GetLastError,0)
+    print("opengl GetLastError = 0x%llx", error)
+
+    pGetProcAddress = get_proc_address(opengl32, "wglGetProcAddress")
+    error = call(GetLastError,0)
+    print("pGetProcAddress error = 0x%llx", error)
+
+    pCreateContext = get_proc_address(opengl32, "wglCreateContext")
+    error = call(GetLastError,0)
+    print("pCreateContext error = 0x%llx", error)
+
+    pMakeCurrent = get_proc_address(opengl32, "wglMakeCurrent")
+    error = call(GetLastError,0)
+    print("pMakeCurrent error = 0x%llx", error)
+
+
+    gdi32 = load_library("gdi32.dll")
+    error = call(GetLastError,0)
+    print("load gdi32.dll GetLastError = 0x%llx", error)
+
+    pSwapBuffers =  get_proc_address(gdi32, "SwapBuffers")
+    error = call(GetLastError,0)
+    print("pSwapBuffers error = 0x%llx", error)
+
+    pSetPixelFormat =  get_proc_address(gdi32, "SetPixelFormat")
+    error = call(GetLastError,0)
+    print("pSetPixelFormat error = 0x%llx", error)
+
+
     instance = call(GetModuleHandleA, 0)
     print("instance=0x%llx", instance)
     error = call(GetLastError,0)
@@ -91,7 +121,7 @@ func main() {
     dc = call(GetDC, handle)
    	print("Got DC=0x%llx", dc)
 
-   	ret = call(SetPixelFormat, dc, 1)
+   	ret = call(pSetPixelFormat, dc, 1)
    	print("SetPixelFormat returned %d", ret)
 
 	context = call(wglCreateContext, dc)
@@ -101,40 +131,31 @@ func main() {
     print("wglMakeCurrent returned 0x%llx", ret)
     print("--")
 
-    opengl32 = load_library("opengl32.dll")
-    print("opengl handle is 0x%llx", opengl32)
+
+    pClearColor = call(pGetProcAddress, cptr("glClearColor"))
     error = call(GetLastError,0)
-    print("opengl GetLastError = 0x%llx", error)
+    print("pClearColor error = 0x%llx", error)
 
-    gpGetProcAddress = get_proc_address(opengl32, "wglGetProcAddress")
-    print("gpGetProcAddress = 0x%llx", gpGetProcAddress)
+    pClear = call(pGetProcAddress, cptr("glClear"))
     error = call(GetLastError,0)
-    print("get_proc_address GetLastError = 0x%llx", error)
+    print("gpClear error = 0x%llx", error)
 
-    gpGetString = call(gpGetProcAddress, cptr("glGetString"))
-    print("gpGetString is 0x%llx", gpGetString)
+    pGetString = call(pGetProcAddress, cptr("glGetString"))
+    print("pGetString is 0x%llx", pGetString)
 
-    ret = call(gpGetString, 0x1F02)  // Version
-    print("gpGetString returned pointer=0x%llx", ret)
+    ret = call(pGetString, 0x1F02)  // Version
+    print("pGetString returned pointer=0x%llx", ret)
     print("OpenGl version is %s", ret)
 
-    gpClearColor = call(gpGetProcAddress, cptr("glClearColor"))
-    print("gpClearColor is 0x%llx", gpClearColor)
-    error = call(GetLastError,0)
-    print("gpGetProcAddress reading glClearColor got error = 0x%llx", error)
 
-    gpClear = call(gpGetProcAddress, cptr("glClear"))
-    print("gpClear is 0x%llx", gpClear)
-    error = call(GetLastError,0)
-    print("gpGetProcAddress gpClear error = 0x%llx", error)
+    ret = call(pClearColor, 0x3f000000, 0x3f000000, 0x000000, 0x3f000000)
+    print("pClearColor returned 0x%llx", ret)
 
-    ret = call(gpClearColor, 0x3f000000, 0x3f000000, 0x000000, 0x3f000000)
-    print("pGlClearColor returned 0x%llx", ret)
-    ret = call(gpClear, 0x00004100)
-    print("pGlClear returned 0x%llx", ret)
+    ret = call(pClear, 0x00004100)
+    print("pClear returned 0x%llx", ret)
 
-    //ret = call(wglSwapBuffers, dc)
-    //print("wglSwapBuffers returned 0x%llx", ret)
+    ret = call(pSwapBuffers, dc)
+    print("SwapBuffers returned 0x%llx", ret)
 
     //colors = new(Colors, 4)
     //colors[0]=F32(1.0)

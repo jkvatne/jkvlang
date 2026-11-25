@@ -1123,6 +1123,9 @@ func ParseSumTerm(s *State) ([]*ValueDef, error) {
 	if err != nil {
 		return nil, err
 	}
+	if len(values1) == 0 {
+		return nil, fmt.Errorf("no values returned from function")
+	}
 	err = UpdateType(values1[0])
 	if err != nil {
 		return nil, err

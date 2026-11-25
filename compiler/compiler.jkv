@@ -82,13 +82,14 @@ const (
 	TOK_IMPORT
 	TOK_PACKAGE
 	TOK_AS
+	TOK_PACKED
 )
 
 type State = struct {
     token I32
     ch1   I32
     ch2   I32
-    tokenString String
+    token_string String
     text String
     textSize I32
     p I32
@@ -142,15 +143,14 @@ func is_whitespace(ch I32) Bool {
 }
 
 func nextToken(s State) {
-    s.token=0
     loop {
         if s.p>=s.textSize {
             s.token = TOK_EOF
             break
         }
         ch = next_char(s)
-        s.tokenString = ""
-        s.tokenString +=ch
+        s.token_string = ""
+        s.token_string +=ch
         if is_whitespace(ch) {
             // continue
         } else if is_alfa(ch) {
@@ -164,47 +164,89 @@ func nextToken(s State) {
                 ch = next_char(s)
                 id += ch
             }
-            s.tokenString = id
-            s.token = TOK_ID
+            s.token_string = id
+            if s.token_string=="func" {
+                s.token = TOK_FUNC
+            } else if s.token_string=="true" {
+                s.token = TOK_TRUE
+            } else if s.token_string=="false" {
+                s.token = TOK_FALSE
+            } else if s.token_string=="if" {
+                s.token = TOK_IF
+            } else if s.token_string=="for" {
+                s.token = TOK_FOR
+            } else if s.token_string=="else" {
+                s.token = TOK_ELSE
+            } else if s.token_string=="import" {
+                s.token = TOK_IMPORT
+            } else if s.token_string=="package" {
+                s.token = TOK_PACKAGE
+            } else if s.token_string=="const" {
+                s.token = TOK_CONST
+            } else if s.token_string=="return" {
+                s.token = TOK_RETURN
+            } else if s.token_string=="type" {
+                s.token = TOK_TYPE
+            } else if s.token_string=="struct" {
+                s.token = TOK_STRUCT
+            } else if s.token_string=="new" {
+                s.token = TOK_NEW
+            } else if s.token_string=="loop" {
+                s.token = TOK_LOOP
+            } else if s.token_string=="continue" {
+                s.token = TOK_CONTINUE
+            } else if s.token_string=="break" {
+                s.token = TOK_BREAK
+            } else if s.token_string=="fail" {
+                s.token = TOK_FAIL
+            } else if s.token_string=="break" {
+                s.token = TOK_BREAK
+            } else if s.token_string=="append" {
+                s.token = TOK_APPEND
+            } else if s.token_string=="packed" {
+                s.token = TOK_PACKED
+            } else {
+                s.token = TOK_ID
+            }
         } else if ch == 0x22 {  // Double quote
-            s.tokenString = ""
+            s.token_string = ""
             loop {
                 ch = next_char(s)
                 if ch == '"' || ch == 0 {
                     break
                 }
-                s.tokenString+=ch
+                s.token_string+=ch
             }
             s.token=TOK_STRING
         } else if ch == 0x27 {  // Single quote
             s.token = TOK_CHAR
             ch = next_char(s)
-            s.tokenString = ""
-            s.tokenString += ch
+            s.token_string = ""
+            s.token_string += ch
             ch = next_char(s)
             if ch!=0x27 {
                 fail(201)
             }
         } else if ch == '>' && s.ch2=='=' {
             ch = next_char(s)
-            s.tokenString = ">="
+            s.token_string = ">="
             s.token = TOK_GE
         } else if ch == '>' {
             s.token = TOK_GT
         } else if ch == '<' && s.ch2=='=' {
             ch = next_char(s)
-            s.tokenString = "<="
+            s.token_string = "<="
             s.token = TOK_LE
         } else if ch == '&' && s.ch2=='&' {
-            s.tokenString = "&&"
+            s.token_string = "&&"
             ch = next_char(s)
             s.token = TOK_LOG_AND
         } else if ch == '|' && s.ch2=='|' {
-            s.tokenString = "||"
+            s.token_string = "||"
             ch = next_char(s)
             s.token = TOK_LOG_OR
         } else if ch == '=' && s.ch2=='=' {
-            s.tokenString = "=="
+            s.token_string = "=="
             ch = next_char(s)
             s.token = TOK_EQ
         } else if ch == '(' {
@@ -227,7 +269,7 @@ func nextToken(s State) {
                 if ch=='\n' || ch==0 ? break
             }
         } else {
-            s.tokenString = "skip"
+            s.token_string = "skip"
             s.token=0
             ch =next_char(s)
         }
@@ -237,25 +279,50 @@ func nextToken(s State) {
     }
 }
 
-func parse_func_def(s State) {
+type ArgList = []String
 
+func parse_formal_args(s State) ArgList {
+    arg_list = new(ArgList,10)
+    loop {
+        if s.token == TOK_RPAR ? break
+        n=0
+        if s.token==TOK_ID {
+            n++
+            id = s.token_string
+            nextToken(s)
+            typ = s.token_string
+            print("Arg%d=%s with type %s", n, id, typ)
+        }
+        if s.token!=TOK_COMMA ? fail("Expectd comma")
+    }
+    return arg_list
+}
+
+func parse_func_def(s State) {
+    print("parse_func_def")
+    nextToken(s)
+  	parList = parse_formal_args(s)
+    print("parse_func_def done")
 }
 
 func parse_constants(s State) {
-
+    print("parse_constants")
 }
 
 func parse_types(s State) {
-
+    print("parse_types")
 }
 
 // scan_file will compile a given file.
 func scan_file(s State) {
 	//parse_imports(s)
+	nextToken(s)
 	loop {
+	    print("Token=%d", s.token)
 	    if s.token == 0 ? break
 		if s.token == TOK_FUNC {
 			parse_func_def(s)
+            print("parse_func_def returned")
 		} else if s.token == TOK_CONST {
 			nextToken(s)
 			parse_constants(s)
@@ -263,40 +330,29 @@ func scan_file(s State) {
 			nextToken(s)
 			parse_types(s)
 		} else {
+		    print("Unknown token")
 			fail(201)
 		}
 	}
 }
 
-
 func main() {
     print("Compiler")
 
     s = new(State)
-    filename="-file=default.jkv"
+    filename="-file=C:/Doc/compiler/test/test.jkv"
     print("argc=%d", argc)
     for i=iter.range(0, argc-1) {
         print("arg %d is '%s'", i, args[i])
-        if has_prefix(args[i],"-file=") ?  filename=args[i]
+        //if has_prefix(args[i],"-file=") ?  filename=args[i]
     }
-    print("Command line argument is '%s'",filename)
-    u=substring(filename, 6, len(filename)-1)
-    print("Filename from command line argument is '%s'", u)
-    // Must use explicit filename during tests.
-    filename = "C:/doc/compiler/test/test.jkv"
+    filename="C:/Doc/compiler/test/test.jkv" // substring(filename, 6, len(filename)-1)
+    print("Filename from command line argument is '%s'", filename)
 
     s.text = file.read_all(filename)
     s.textSize = len(s.text)
-
+    print("File size=%d", s.textSize)
     scan_file(s)
-    /*
-    print("File size is %d bytes", s.textSize)
-    ch = next_char(s)
-    loop{
-        nextToken(s)
-        print("Token %d = '%s'", s.token, s.tokenString)
-        if s.token == 0 ? break
-    }
-    */
+
 }
 

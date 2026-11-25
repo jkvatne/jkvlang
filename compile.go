@@ -330,6 +330,9 @@ func CompileDir(cfg *Config, inputPath string) (err error) {
 		return fmt.Errorf("CollectPackageImports failed, %v", err)
 	}
 	err = ProcessPackage(cfg, "main", inputPath, cfg.BuildPath)
+	if err != nil {
+		return err
+	}
 	for k, p := range Packages {
 		// Check if obj file is in build dir
 		err = CopyFile(cfg.CachePath+"/"+p.mangledName+"/"+ShortName(k)+".obj", cfg.BuildPath+"/"+ShortName(k)+".obj")

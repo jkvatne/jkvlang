@@ -362,7 +362,7 @@ func BpRel(offset int) string {
 	} else if offset > 15 {
 		return "[rbp+" + ofs + "]"
 	}
-	panic("Bp relative addressing with zero offset")
+	panic("Line " + strconv.Itoa(code.LineNum) + " Bp relative addressing with zero offset")
 }
 
 func DataType(size int) string {

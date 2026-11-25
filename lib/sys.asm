@@ -652,7 +652,7 @@ _cstr_to_string:
     mov r13, rax
     call _cstrlen    ; Will destroy rcx an rdi
     mov r14, rax     ; Save length in r14
-    add rax, 8
+    add rax, 9
     call _alloc      ; Returns pointer in rax
     push rax
     mov rdi, rax
@@ -662,6 +662,8 @@ _cstr_to_string:
     mov rsi, r13
     cld
     rep movsb             ; Copy bytes into new string in rdi
+    inc rdi
+    mov byte [rdi], 0
     pop rax
     ret
 
