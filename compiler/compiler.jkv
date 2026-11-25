@@ -93,7 +93,8 @@ type State = struct {
     text String
     textSize I32
     p I32
-    NextLineNum I32
+    next_line_num  I32
+    has_returned Bool
 }
 
 func has_prefix(s String, sub String) Bool {
@@ -119,7 +120,7 @@ func next_char(s State) I32 {
 	n = 0
 	s.ch1 = s.ch2
 	if s.ch1 == '\n' {
-		s.NextLineNum+=1
+		s.next_line_num +=1
 	}
 	if s.p >= len(s.text) {
 	    print("End of test")
@@ -142,15 +143,15 @@ func is_whitespace(ch I32) Bool {
     return ch == '\r' || ch == '\n' || ch == ' ' || ch == '\t'
 }
 
-func nextToken(s State) {
+func next_token(s State) {
+    s.token=0
     loop {
         if s.p>=s.textSize {
             s.token = TOK_EOF
             break
         }
         ch = next_char(s)
-        s.token_string = ""
-        s.token_string +=ch
+        s.token_string = "unknown"
         if is_whitespace(ch) {
             // continue
         } else if is_alfa(ch) {
@@ -249,19 +250,29 @@ func nextToken(s State) {
             s.token_string = "=="
             ch = next_char(s)
             s.token = TOK_EQ
+        } else if ch == ';' {
+            s.token_string=";"
+            s.token=TOK_SEMICOLON
         } else if ch == '(' {
+            s.token_string = "("
             s.token = TOK_LPAR
         } else if ch == ')' {
+            s.token_string = ")"
             s.token = TOK_RPAR
         } else if ch == '=' {
+            s.token_string = "="
             s.token = TOK_ASSIGN
         } else if ch == '{' {
+            s.token_string = "{"
             s.token = TOK_LBRACE
         } else if ch == '}' {
+            s.token_string = "}"
             s.token = TOK_RBRACE
         } else if ch == ']' {
+            s.token_string = "(\]"
             s.token = TOK_LBRACK
         } else if ch == '[' {
+            s.token_string = "["
             s.token = TOK_RBRACK
         } else if ch == '/' && s.ch2=='/' {
             loop {
@@ -279,29 +290,165 @@ func nextToken(s State) {
     }
 }
 
+func found(s State, t I32) Bool {
+    if s.token == t {
+        s.next_token()
+        return true
+    }
+    return false
+}
+
 type ArgList = []String
 
 func parse_formal_args(s State) ArgList {
     arg_list = new(ArgList,10)
+    s.next_token()
+    if !found(s,TOK_LPAR) {
+        print("Did not find LPAR, got %s", s.token_string)
+        fail(123)
+    }
+    s.next_token()
+    print("parse_formal_args tokenstring=%s", s.token_string)
     loop {
-        if s.token == TOK_RPAR ? break
+        if found(s, TOK_RPAR) ? break
         n=0
         if s.token==TOK_ID {
             n++
             id = s.token_string
-            nextToken(s)
             typ = s.token_string
             print("Arg%d=%s with type %s", n, id, typ)
+            next_token(s)
+        } else {
+            break
         }
-        if s.token!=TOK_COMMA ? fail("Expectd comma")
+        if s.token!=TOK_COMMA {
+            print("not comma")
+            fail("Expectd comma")
+            break
+        }
     }
+    print("return arg_list")
+    fflush()
     return arg_list
+}
+
+func parse_func_call(s State, id String) {
+
+}
+
+func parse_assign(s State) {
+
+}
+
+func parse_return(s State) {
+
+}
+
+func parse_if(s State) {
+
+}
+
+func parse_typedef(s State) {
+
+}
+
+func parse_break(s State) {
+
+}
+
+func parse_fail(s State) {
+
+}
+
+func parse_continue(s State) {
+
+}
+
+func parse_for(s State) {
+
+}
+
+func parse_loop(s State) {
+
+}
+
+func parse_append(s State) {
+
+}
+
+func parse_typedefs(s State) {
+
+}
+
+func parse_statement(s State) {
+    if s.token==TOK_ID {
+        id = s.token_string
+        s.next_token()
+        if s.token==TOK_LPAR {
+            s.parse_func_call(id)
+        } else {
+            s.parse_assign()
+        }
+    } else if s.token==TOK_RETURN {
+        s.next_token()
+        s.parse_return()
+    } else if s.token==TOK_IF {
+        s.next_token()
+        s.parse_if()
+    } else if s.token==TOK_SEMICOLON {
+        s.next_token()
+    } else if s.token==TOK_TYPE {
+        s.next_token()
+        parse_typedefs(s)
+    } else if s.token==TOK_BREAK {
+        s.next_token()
+        s.parse_break()
+    } else if s.token==TOK_FAIL {
+        s.next_token()
+        s.parse_fail()
+    } else if s.token==TOK_CONTINUE {
+        s.next_token()
+        s.parse_continue()
+    } else if s.token==TOK_FOR {
+        s.next_token()
+        s.parse_for()
+    } else if s.token==TOK_LOOP {
+        s.next_token()
+        s.parse_loop()
+    } else if s.token==TOK_APPEND {
+        s.next_token()
+        s.parse_append()
+    }
+}
+
+func parse_statements(s State) {
+	s.has_returned = false
+	loop {
+	    if s.token == TOK_RBRACE || s.token == TOK_COLON {
+	        break
+	    }
+		// s.CollectNextLine()
+		// code.EmitLineNo(s.currentLine)
+		parse_statement(s)
+		if s.token == TOK_SEMICOLON {
+			s.next_token()
+		}
+		// code.SetUndef()
+	}
 }
 
 func parse_func_def(s State) {
     print("parse_func_def")
-    nextToken(s)
+    next_token(s)
+    id = s.token_string
+    print("Function='%s'", id)
+    //print("Function='%s'", id)
   	parList = parse_formal_args(s)
+  	print("parse_formal_args returned. Token=%s", s.token_string)
+   	if !found(s, TOK_LBRACE) ? fail("Expected '{'")
+    print("parse_statements")
+    parse_statements(s)
+   	if !found(s, TOK_RBRACE) ? fail("Expected '}'")
     print("parse_func_def done")
 }
 
@@ -315,19 +462,18 @@ func parse_types(s State) {
 
 // scan_file will compile a given file.
 func scan_file(s State) {
-	//parse_imports(s)
-	nextToken(s)
 	loop {
-	    print("Token=%d", s.token)
+	    next_token(s)
+	    print("Token=%d TokenString=%s", s.token, s.token_string)
 	    if s.token == 0 ? break
 		if s.token == TOK_FUNC {
 			parse_func_def(s)
             print("parse_func_def returned")
 		} else if s.token == TOK_CONST {
-			nextToken(s)
+			next_token(s)
 			parse_constants(s)
 		} else if s.token == TOK_TYPE {
-			nextToken(s)
+			next_token(s)
 			parse_types(s)
 		} else {
 		    print("Unknown token")

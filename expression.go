@@ -243,6 +243,8 @@ func AssignIndirectConst(op Token, lvalue *ValueDef, value *ValueDef) error {
 			return EmitOpAssignIndirectConstF64(op, f)
 		} else if lvalue.Typ.Pt == code.TYP_F32 {
 			return EmitOpAssignIndirectConstF32(op, float32(f))
+		} else if lvalue.Typ.Pt == code.TYP_BOOL && value.Typ.Pt == code.TYP_BOOL {
+			return EmitAssignIndirectConstInt(op, 1, int64(f), "")
 		}
 	}
 	return fmt.Errorf("2 %s not implemented for %s", op.Name(), value.Typ.Name())

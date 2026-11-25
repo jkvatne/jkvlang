@@ -5,7 +5,7 @@ type WndClassEx = struct packed {
 	cbSize        U32
 	style         U32
 	lpfnWndProc   U64
-	cnClsExtra    I32
+	cbClsExtra    I32
 	cbWndExtra    I32
 	hInstance     U64
 	hIcon         U64
@@ -39,8 +39,8 @@ func postQuitMessage(exitCode I32) {
 //    ; Allocate 32 bytes of shadow space + 8 bytes to align stack to 16 bytes
 //    sub rsp, 40
 
-callback windowProc(hwnd U64, msg U64, wParam U64, lParam U64) I32 {
-	ret = 0
+callback windowProc(hwnd U64, msg U32, wParam U64, lParam U64) I32 {
+/*	ret = 0
 	if msg==cWM_CLOSE {
 		destroyWindow(hwnd)
 	} else if msg == cWM_DESTROY {
@@ -50,6 +50,9 @@ callback windowProc(hwnd U64, msg U64, wParam U64, lParam U64) I32 {
 	    ret = call(DefWindowProcA, hwnd, msg, wParam, lParam)
 	}
 	return ret
+	*/
+    ret = call(DefWindowProcA, hwnd, msg, wParam, lParam)
+    return ret
 }
 
 type Colors = []F32
@@ -96,10 +99,13 @@ func main() {
     c.lpfnWndProc = &windowProc
     c.hInstance = instance
     c.hbrBackground = 6
+    c.cbClsExtra = 0
+    c.cbWndExtra = 0
     c.lpszClassName = cptr(class_name)
     mainWindowClass = call(RegisterClassExA, c)
     error = call(GetLastError, 0)
     print("RegisterClassExA error = 0x%llx", error)
+    ok = call(Sleep, 200)
 
     handle = call(CreateWindowExA,
     		0,
@@ -117,6 +123,7 @@ func main() {
     error = call(GetLastError, 0)
     print("CreateWindowExA error = 0x%llx", error)
     print("")
+    ok = call(Sleep, 200)
 
     dc = call(GetDC, handle)
    	print("Got DC=0x%llx", dc)
@@ -148,19 +155,25 @@ func main() {
     print("OpenGl version is %s", ret)
 
 
-    ret = call(pClearColor, 0x3f000000, 0x3f000000, 0x000000, 0x3f000000)
+    ret = call(pClearColor, 0x3f000000, 0, 0, 0)
     print("pClearColor returned 0x%llx", ret)
 
-    ret = call(pClear, 0x00004100)
+    ret = call(pClear, 0x4100)
     print("pClear returned 0x%llx", ret)
 
     ret = call(pSwapBuffers, dc)
     print("SwapBuffers returned 0x%llx", ret)
 
-    //colors = new(Colors, 4)
-    //colors[0]=F32(1.0)
-    //f = call(glGetFloatv, 0x0C22 , colors[0])
-    //print("Colors = 0x%llx, 0x%llx, 0x%llx, 0x%llx", colors[0], colors[1], colors[2], colors[3])
+    ret = call(pClearColor, 0x3f000000, 0, 0, 0)
+    print("pClearColor returned 0x%llx", ret)
+
+    ret = call(pClear, 0x4100)
+    print("pClear returned 0x%llx", ret)
+
+    ret = call(pSwapBuffers, dc)
+    print("SwapBuffers returned 0x%llx", ret)
+
+
     ok = call(Sleep, 2000)
 
     print("done")

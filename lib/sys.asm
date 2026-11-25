@@ -190,6 +190,7 @@ _alloc:
     mov rcx, [processHeap]           ; Argument 1, Handle from GetProcessHeap moved into rcx
     mov rdx, 8                       ; Arbument 2, Flags into rdx, 8 means allocated memory is zeroed
     mov r8, rax                      ; Argument 3, size requested
+    add r8, 8
     call HeapAlloc
     leave                            ; Epilogue: Restore old frame pointer
     ret                              ; Epilogue: Return
