@@ -97,7 +97,7 @@ func CanAssign(dst code.PrimaryType, value *ValueDef) bool {
 	if value.Typ.Pt.IsInteger() && dst == code.TYP_STRING {
 		return true
 	}
-	if value.Typ.Pt == code.TYP_PTR && dst == code.TYP_I64 {
+	if value.Typ.Pt == code.TYP_PTR && (dst == code.TYP_I64 || dst == code.TYP_U64) {
 		return true
 	}
 	if dst == code.TYP_I16 && (src == code.TYP_I16 || src == code.TYP_U8) {

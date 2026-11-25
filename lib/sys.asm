@@ -391,11 +391,11 @@ _get_proc_address:
     and rsp, -16                     ; Prologue: Align stack by clearing the 4 lsb
     sub rsp, 48                      ; Prologue: Reserve shadow space
 
-    mov rcx, [rbp+16]
-    mov rdx, [rbp+24]
+    mov rcx, [rbp+16]                ; Parameter 1 is handle to dll
+    mov rdx, [rbp+24]                ; Parameter 2 is zero-terminated name of function
     add rdx, 8
     call GetProcAddress
-    mov [rsp+32], rax
+    mov [rbp+32], rax
     leave
     ret
 
@@ -537,6 +537,7 @@ _invert_err:
 ; syscall will call any dll function that is reachable
 ; The address of the function should be in rdi, arg count *8 in rbx
 ; All parameters should be on the stack
+; The result is typically in rax
 _syscall:
     push rbp              ; Save old frame pointer
     mov rbp, rsp          ; Setup new frame pointer

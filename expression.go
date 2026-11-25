@@ -1968,7 +1968,11 @@ func ParseSyscall(s *State) error {
 		return fmt.Errorf("expected left parenthesis after 'call'")
 	}
 	id := s.tokenString
-	AddExternal(id)
+	v, ok := VarDefs[id]
+	if !ok {
+		// It is an external id from a linked *.lib file
+		AddExternal(id)
+	}
 	s.next()
 	if !s.found(TOK_COMMA) {
 		return fmt.Errorf("expected comma, got %s", s.tokenString)
@@ -1984,7 +1988,11 @@ func ParseSyscall(s *State) error {
 	code.NewArgCode()
 	EmitAddToSp(1, "Make space for return value from syscall")
 	code.ConsArgCode(argNo+1, true)
-	emit("mov", "rdi", id, "Syscall function address")
+	if ok {
+		emit("mov", "rdi", BpRel(v.Offset), "Syscall function address")
+	} else {
+		emit("mov", "rdi", id, "Syscall function address")
+	}
 	emit("mov", "rbx", strconv.Itoa(argNo*8), "")
 	emit("push", "rax", "", "Dummy for _syscall ")
 	emit("call", "_syscall", "", "")
