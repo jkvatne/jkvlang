@@ -381,12 +381,15 @@ func parse_typedefs(s State) {
 }
 
 func parse_statement(s State) {
+    print("parse_statement. token=%s %d", s.token_string, s.token)
     if s.token==TOK_ID {
         id = s.token_string
         s.next_token()
         if s.token==TOK_LPAR {
+            print("parse_func_call")
             s.parse_func_call(id)
         } else {
+            print("parse_assign")
             s.parse_assign()
         }
     } else if s.token==TOK_RETURN {

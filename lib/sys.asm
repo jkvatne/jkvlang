@@ -543,22 +543,12 @@ _syscall:
     push rbp              ; Save old frame pointer
     mov rbp, rsp          ; Setup new frame pointer
     and rsp, -16          ; Align stack by clearing the 4 lsb
-    sub rsp, 112          ; Reserve space for arguments to the called function
-    mov r14, rbx
+    sub rsp, 128          ; Reserve space for arguments to the called function
     mov rcx, [rbp+24]     ; rcx = First argument
-    sub rbx, 9
-    jc .L3
-
     mov rdx, [rbp+32]    ; dx = Second argument
-    sub rbx, 8
-    jc .L3
-
     mov r8,  [rbp+40]    ; r8 = Third argument
-    sub rbx, 8
-    jc .L3
-
     mov r9,  [rbp+48]    ; r9 = Forth argument
-    sub rbx, 8
+    sub rbx, 33
     jc .L3
 
     mov rsi, [rbp+56]    ; Fifth argument onto stack
@@ -602,7 +592,6 @@ _syscall:
     jc .L3
 
 .L3:
-    mov rbx, r14
     call rdi
     leave
     ret
