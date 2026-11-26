@@ -1,4 +1,18 @@
 
+type Point = struct {
+    x I32
+    y I32
+}
+
+type Msg = struct {
+	hwnd    U64
+	message U32
+	wParam  U64
+	lParam  U64
+	time    U32
+	pt      Point
+}
+
 const DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 = 0xFFFFFFFFFFFFFFFC
 
 type WndClassEx = struct packed {
@@ -176,7 +190,15 @@ func main() {
 
     ret = call(ShowWindow, handle, 1)
 
-    ok = call(Sleep, 2000)
-
+    msg = new(Msg)
+	loop {
+		ret = call(GetMessageA, msg, 0, 0, 0)
+		if ret != 1 {
+			print("ret=%d, err=%v", ret, err)
+			break
+		}
+		ret = call(TranslateMessage, msg)
+		ret = call(DispatchMessageA, msg)
+	}
     print("done")
 }
