@@ -145,13 +145,16 @@ _low_byte:
     ret
 
 _print:
+    pop r12
     mov rdi, printf
     call _syscall
+    mov rdi, printf
     mov rax, crlf_str
-    mov [rsp+8], rax
+    mov [rsp], rax
     mov rbx, 16
     call _syscall
     call _flush
+    push r12
     ret
 
 ; _printf is the local version of printf from msvcrt.dll
@@ -161,8 +164,10 @@ _print:
 ; Note that the format string has 8 bytes initial length/capacity
 global _printf
 _printf:
+    pop r12
     mov rdi, printf
     call _syscall
+    push r12
     ret
 
 global _fflush
@@ -544,49 +549,49 @@ _syscall:
     mov rbp, rsp          ; Setup new frame pointer
     and rsp, -16          ; Align stack by clearing the 4 lsb
     sub rsp, 128          ; Reserve space for arguments to the called function
-    mov rcx, [rbp+24]     ; rcx = First argument
-    mov rdx, [rbp+32]    ; dx = Second argument
-    mov r8,  [rbp+40]    ; r8 = Third argument
-    mov r9,  [rbp+48]    ; r9 = Forth argument
+    mov rcx, [rbp+16]     ; rcx = First argument
+    mov rdx, [rbp+24]    ; dx = Second argument
+    mov r8,  [rbp+32]    ; r8 = Third argument
+    mov r9,  [rbp+40]    ; r9 = Forth argument
     sub rbx, 33
     jc .L3
 
-    mov rsi, [rbp+56]    ; Fifth argument onto stack
+    mov rsi, [rbp+48]    ; Fifth argument onto stack
     mov [rsp+32], rsi
     sub rbx, 8
     jc .L3
 
-    mov rsi, [rbp+64]
+    mov rsi, [rbp+56]
     mov [rsp+40], rsi     ; Sixth argument onto stack
     sub rbx, 8
     jc .L3
 
-    mov rsi, [rbp+72]
+    mov rsi, [rbp+64]
     mov [rsp+48], rsi     ; Seventh argument onto stack
     sub rbx, 8
     jc .L3
 
-    mov rsi, [rbp+80]
+    mov rsi, [rbp+72]
     mov [rsp+56], rsi     ; Eight argument onto stack
     sub rbx, 8
     jc .L3
 
-    mov rsi, [rbp+88]
+    mov rsi, [rbp+80]
     mov [rsp+64], rsi     ; Nineth argument onto stack
     sub rbx, 8
     jc .L3
 
-    mov rsi, [rbp+96]
+    mov rsi, [rbp+88]
     mov [rsp+72], rsi     ; Tenth argument onto stack
     sub rbx, 8
     jc .L3
 
-    mov rsi, [rbp+104]
+    mov rsi, [rbp+96]
     mov [rsp+80], rsi     ; Eleventh argument onto stack
     sub rbx, 8
     jc .L3
 
-    mov rsi, [rbp+112]
+    mov rsi, [rbp+104]
     mov [rsp+88], rsi     ; Twelvth argument onto stack
     sub rbx, 8
     jc .L3

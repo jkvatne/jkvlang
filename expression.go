@@ -1999,9 +1999,9 @@ func ParseSyscall(s *State) error {
 		emit("mov", "rdi", id, "Syscall function address")
 	}
 	emit("mov", "rbx", strconv.Itoa(argNo*8), "")
-	emit("push", "rax", "", "Dummy for _syscall ")
+	// emit("push", "rax", "", "Dummy for _syscall ")
 	emit("call", "_syscall", "", "")
-	emit("add", "rsp", strconv.Itoa(argNo*8+16), " Drop arguments")
+	emit("add", "rsp", strconv.Itoa(argNo*8+8), " Drop arguments")
 	code.SetAx()
 	return nil
 }
