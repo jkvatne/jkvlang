@@ -425,8 +425,6 @@ func ParseActualArgList(s *State, funcName string, arg1code string) (valueList [
 						v := "   mov rax, rsp  ;  printf() cleanup arg " + strconv.Itoa(parNo) + "\n"
 						v += "   add rax, rbx\n"
 						v += "   sub rax, " + strconv.Itoa(parNo*8-8) + "\n"
-						// v += "   mov rcx, [rax]\n"  // Check if cap is zero
-						// v += "   and rcx, 0x[rax]\n"
 						v += "   mov rax, [rax]\n"
 						v += "   sub rax, 8\n" // The stack contains a C-string pointer, so adjust it back
 						v += "   call _free_string\n\n"

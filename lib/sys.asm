@@ -553,6 +553,12 @@ _syscall:
     mov rdx, [rbp+24]    ; dx = Second argument
     mov r8,  [rbp+32]    ; r8 = Third argument
     mov r9,  [rbp+40]    ; r9 = Forth argument
+
+    movss xmm0,[rbp+16]
+    movss xmm1,[rbp+24]
+    movss xmm2,[rbp+32]
+    movss xmm3,[rbp+40]
+
     sub rbx, 33
     jc .L3
 
