@@ -22,32 +22,39 @@ const (
 	ONE_MINUS_SRC_ALPHA  = 0x0303
 	ARRAY_BUFFER         = 0x8892
 	STATIC_DRAW          = 0x88E4
-	VERTEX_SHADER        = 0x8B31
 	FRAGMENT_SHADER      = 0x8B30
+	VERTEX_SHADER        = 0x8B31
+	COMPILE_STATUS       = 0x8B81
+	INFO_LOG_LENGTH      = 0x8B84
 	FLOAT                = 0x1406
+	TRIANGLES            = 0x0004
 	FALSE                = 0
 	TRUE                 = 1
 )
 
-const vertex_shader_text String = "
-    xxx #version 330
-    uniform mat4 MVP;
-    in vec3 vCol;
-    in vec2 vPos;
-    out vec3 color;
-    void main() {
-        gl_Position = MVP * vec4(vPos, 0.0, 1.0);
-        color = vCol;
-    }
+
+
+const dummy String = ";"
+
+const fragment_shader_text String = "#version 330
+in vec3 color;
+out vec4 fragment;
+void main() {
+    fragment = vec4(color, 1.0);
+}
 "
 
-const fragment_shader_text String = "
-    xxxx #version 330
-    in vec3 color;
-    out vec4 fragment;
-    void main() {
-        fragment = vec4(color, 1.0);
-    }
+const dddd String = "xx"
+
+const vertex_shader_text String = "#version 330
+layout(location = 0) in mat4 MVP;
+layout(location = 1) in vec3 vCol;
+layout(location = 2) in vec2 vPos;
+out vec3 color;
+void main() {
+    gl_Position=MVP * vec4(vPos, 0.0, 1.0);
+    color = vCol;
+}
 "
 
 
@@ -241,6 +248,11 @@ func main() {
     glBindVertexArray = call(pGetProcAddress, cptr("glBindVertexArray"))
     glEnableVertexAttribArray = call(pGetProcAddress, cptr("glEnableVertexAttribArray"))
     glVertexAttribPointer = call(pGetProcAddress, cptr("glVertexAttribPointer"))
+    glGetShaderiv = call(pGetProcAddress, cptr("glGetShaderiv"))
+    glGetShaderInfoLog = call(pGetProcAddress, cptr("glGetShaderInfoLog"))
+    glUseProgram = call(pGetProcAddress, cptr("glUseProgram"))
+    glUniformMatrix4fv = call(pGetProcAddress, cptr("glUniformMatrix4fv"))
+    glDrawArrays = call(pGetProcAddress, cptr("glDrawArrays"))
     print("Afer reading procAddress: glGetError=%d", call(glGetError,0))
 
     // ret =call(glEnable,BLEND)
@@ -265,13 +277,42 @@ func main() {
     ret = call(glBufferData, ARRAY_BUFFER, 60, ptr(vertices), STATIC_DRAW)
     print("glBufferData ret=%d, glError=%d", ret, call(glGetError,0))
 
+
+    fragment_shader = call(glCreateShader, FRAGMENT_SHADER)
+    print("fragment_shader=%d ret=%d, glError=%d", fragment_shader, ret, call(glGetError,0))
+
+    fst = new(PtrArr, 2)
+    append(fst, cptr(fragment_shader_text))
+    fst[0]=cptr(fragment_shader_text)
+    ret = call(glShaderSource, fragment_shader, 1, cptr(fst), 0)
+    print("glShaderSource ret=%d, glError=%d", ret, call(glGetError,0))
+
+    ret = call(glCompileShader, fragment_shader)
+    print("glCompileShader ret=%d, glError=%d", ret, call(glGetError,0))
+
+    ret = call(pSwapBuffers, dc)
+    print("SwapBuffers returned 0x%llx", ret)
+
+    ok = false
+    ret = call(glGetShaderiv, fragment_shader, COMPILE_STATUS, ptr(ok))
+    print("fragment_shader compile result=%d, ok=%d", ret, ok)
+    if ok==0 {
+        logLength = -1
+		ret = call(glGetShaderiv, fragment_shader, INFO_LOG_LENGTH, ptr(logLength))
+		print("fragment_shader log length=%d", logLength)
+		s = new(String, logLength+16)
+		ret = call(glGetShaderInfoLog, fragment_shader, logLength, 0, cptr(s))
+		print("%s", s)
+        return
+    }
+
+    print("-----------------------")
+
     vertex_shader = call(glCreateShader, VERTEX_SHADER)
-    print("vertex_shader ret=%d, glError=%d", ret, call(glGetError,0))
+    print("vertex_shader=%d ret=%d, glError=%d", vertex_shader, ret, call(glGetError,0))
 
     vst = new(PtrArr, 2)
     append(vst, cptr(vertex_shader_text))
-    //print("Appended %d", 23)
-    print("Test %s", ret)
 
     ret = call(glShaderSource, vertex_shader, 1, cptr(vst), 0)
     print("glShaderSource ret=%d, glError=%d", ret, call(glGetError,0))
@@ -279,18 +320,21 @@ func main() {
     ret = call(glCompileShader, vertex_shader)
     print("glCompileShader ret=%d, glError=%d", ret, call(glGetError,0))
 
-    fragment_shader = call(glCreateShader, FRAGMENT_SHADER)
-    print("glCreateShader glError=%d", call(glGetError,0))
+    ok = false
+    ret = call(glGetShaderiv, vertex_shader, COMPILE_STATUS, ptr(ok))
+    print("vertex_shader compile result=%d, ok=%d", ret, ok)
+    if ok==0 {
+        logLength = -1
+		ret = call(glGetShaderiv, vertex_shader, INFO_LOG_LENGTH, ptr(logLength))
+		print("vertex_shader log length=%d", logLength)
+		s = new(String, logLength+16)
+		ret = call(glGetShaderInfoLog, vertex_shader, logLength, 0, cptr(s))
+		print("%s", s)
+        return
+    }
+    print("-----------------------")
 
-    fst = new(PtrArr, 2)
-    append(fst, cptr(fragment_shader_text))
-    ret = call(glShaderSource, fragment_shader, 1, cptr(fst), 0)
-    print("glShaderSource ret=%d, glError=%d", ret, call(glGetError,0))
-
-    ret = call(glCompileShader, fragment_shader)
-    print("glCompileShader ret=%d, glError=%d", ret, call(glGetError,0))
-
-    program = call(glCreateProgram,0)
+    program = call(glCreateProgram)
     print("glCreateProgram program=%d,  glError=%d", program, call(glGetError,0))
 
     ret = call(glAttachShader, program, vertex_shader)
@@ -302,34 +346,60 @@ func main() {
     ret = call(glLinkProgram, program)
     print("glLinkProgram ret=%d, glError=%d", ret, call(glGetError,0))
 
-    vpos_location = call(glGetAttribLocation, program, cptr("vPos"))
-    print("glGetAttribLocation vpos_location=%d, glError=%d", vpos_location, call(glGetError,0))
-
-    vcol_location = call(glGetAttribLocation, program, cptr("vCol"))
-    print("glGetAttribLocation vcol_location=%d, glError=%d", vcol_location, call(glGetError,0))
-
-    mvp_location = call(glGetUniformLocation, program, cptr("MVP"))
+    mvp_location = 0 //call(glGetUniformLocation, program, cptr("MVP"))
     print("glGetUniformLocation mvp_location=%d, glError=%d", mvp_location, call(glGetError,0))
 
+    vcol_location = 1 // call(glGetAttribLocation, program, cptr("vCol"))
+    print("glGetAttribLocation vcol_location=%d, glError=%d", vcol_location, call(glGetError,0))
+
+    vpos_location = 2 // call(glGetAttribLocation, program, cptr("vPos"))
+    print("glGetAttribLocation vpos_location=%d, glError=%d", vpos_location, call(glGetError,0))
+
+    print("-----------------------")
+
     vertex_array = 0
-    ret = call(glGenVertexArrays, 1, vertex_array)
+    ret = call(glGenVertexArrays, 1, ptr(vertex_array))
+    print("glGenVertexArrays ret=%d, glError=%d", ret, call(glGetError,0))
+
     ret = call(glBindVertexArray, vertex_array)
+    print("glBindVertexArray ret=%d, glError=%d", ret, call(glGetError,0))
+
     ret = call(glEnableVertexAttribArray, vpos_location)
+    print("glEnableVertexAttribArray ret=%d, glError=%d", ret, call(glGetError,0))
+
     ret = call(glVertexAttribPointer, vpos_location, 2, FLOAT, FALSE, 12, 0)
+    print("glVertexAttribPointer ret=%d, glError=%d", ret, call(glGetError,0))
+
     ret = call(glEnableVertexAttribArray, vcol_location)
+    print("glEnableVertexAttribArray ret=%d, glError=%d", ret, call(glGetError,0))
+
     ret = call(glVertexAttribPointer, vcol_location, 3, FLOAT, FALSE, 12, 0);
-    ret = call(glGetError,0)
-    print("5: glGetError=%d", ret)
+    print("glVertexAttribPointer ret=%d, glError=%d", ret, call(glGetError,0))
+    print("-----------------------")
+
+    ret = call(pSwapBuffers, dc)
+    print("SwapBuffers returned 0x%llx", ret)
 
     msg = new(Msg)
+    mvp = new(I32arr, 16)
+    append(mvp,
 	loop {
+        ret = call(glViewport, 0, 0, 800, 600);
+        ret = call(pClearColor, U64(0x3f000000), U64(0), U64(0), U64(0x3f000000))
+        ret = call(pClear, U64(0x4100))
+        ret = call(glUseProgram,program)
+        ret = call(glUniformMatrix4fv, mvp_location, 1, FALSE, cptr(mvp))
+        ret = call(glBindVertexArray, vertex_array)
+        ret = call(glDrawArrays, TRIANGLES, 0, 3)
+
 		ret = call(GetMessageA, msg, 0, 0, 0)
 		if ret != 1 {
-			print("ret=%d, err=%v", ret, err)
+			print("Quit: GetMessageA ret=%d", ret)
 			break
 		}
 		ret = call(TranslateMessage, msg)
 		ret = call(DispatchMessageA, msg)
 	}
     print("done")
+
 }

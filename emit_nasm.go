@@ -778,8 +778,8 @@ func EmitPopBx(comment string) {
 }
 
 func EmitGetAddrOfLocal(ofs int) {
-	emit("lea", "rax", BpRel(ofs), "")
-	emit("push", "rax", "", "b")
+	emit("lea", "rax", BpRel(ofs), "EmitGetAddrOfLocal")
+	emit("push", "rax", "", "")
 }
 
 // EmitSetStringLen expects rax (or TOS) to be the new length.
