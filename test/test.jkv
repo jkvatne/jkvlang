@@ -1,6 +1,6 @@
 
 func main() {
-    x = 1
-    y = 2
-    w = x+y
+    //ret = call(glGetError, 0)
+    //print("ret=%d", ret)
+    print(">glGetError=%d",  call(glGetError,0))
 }

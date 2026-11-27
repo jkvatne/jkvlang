@@ -30,7 +30,7 @@ const (
 )
 
 const vertex_shader_text String = "
-    #version 330
+    xxx #version 330
     uniform mat4 MVP;
     in vec3 vCol;
     in vec2 vPos;
@@ -42,7 +42,7 @@ const vertex_shader_text String = "
 "
 
 const fragment_shader_text String = "
-    #version 330
+    xxxx #version 330
     in vec3 color;
     out vec4 fragment;
     void main() {
@@ -224,6 +224,7 @@ func main() {
 
     ret = call(ShowWindow, handle, 1)
 
+    // Load function pointers for OpenGL
     glGenBuffers = call(pGetProcAddress, cptr("glGenBuffers"))
     glBindBuffer = call(pGetProcAddress, cptr("glBindBuffer"))
     glBufferData = call(pGetProcAddress, cptr("glBufferData"))
@@ -232,9 +233,6 @@ func main() {
     if glShaderSource==0 ? print("--- ERROR -----")
     glCompileShader = call(pGetProcAddress, cptr("glCompileShader"))
     if glCompileShader==0 ? print("--- ERROR -----")
-    ret = call(glGetError,0)
-    print("0: glGetError=%d", ret)
-
     glCreateProgram = call(pGetProcAddress, cptr("glCreateProgram"))
     if glCreateProgram==0 ? print("--- ERROR -----")
     glAttachShader = call(pGetProcAddress, cptr("glAttachShader"))
@@ -249,27 +247,28 @@ func main() {
     ret = call(glGetError,0)
     print("1: glGetError=%d", ret)
 
-    ret =call(glEnable,BLEND)
-    ret =call(glEnable,MULTISAMPLE)
-   //  ret =call(glBlendEquation,FUNC_ADD)
-    ret =call(glBlendFunc, SRC_ALPHA, ONE_MINUS_SRC_ALPHA)
-    ret = call(glGetError,0)
-    print("2: glGetError=%d", ret)
+
+    // ret =call(glEnable,BLEND)
+    // ret =call(glEnable,MULTISAMPLE)
+    // ret =call(glBlendEquation,FUNC_ADD)
+    // ret =call(glBlendFunc, SRC_ALPHA, ONE_MINUS_SRC_ALPHA)
+    // ret = call(glGetError,0)
+    // print("2: glGetError=%d", ret)
 
     vertex_buffer = 0
     vertices = new(F32arr, 15)
     append(vertices, -0.6, -0.4, 1.0, 0.0, 0.0,
                       0.6, -0.4, 0.0, 1.0, 0.0,
                       0.0,  0.6, 0.0, 0.0, 1.0)
-    print("Has done append vertices")
 
     ret = call(glGenBuffers, 1, ptr(vertex_buffer))
-    print("Has done glGenBuffers")
-
     ret = call(glBindBuffer, ARRAY_BUFFER, ptr(vertex_buffer))
     print("glBindBuffer returned %d", ret)
-    ret = call(glBufferData, ARRAY_BUFFER, 12, vertices, STATIC_DRAW)
+    ret = call(glBufferData, ARRAY_BUFFER, 60, ptr(vertices), STATIC_DRAW)
     print("glBufferData returned %d", ret)
+    ret = call(glGetError,0)
+    print("1: glGetError=%d\n", ret)
+
     vertex_shader = call(glCreateShader, VERTEX_SHADER)
     print("vertex_shader=%d", vertex_shader)
     vst = new(PtrArr, 2)
@@ -308,9 +307,11 @@ func main() {
     vpos_location = call(glGetAttribLocation, program, cptr("vPos"))
     ret = call(glGetError,0)
     print("vpos_location=%d, glGetError=%d", vpos_location, ret)
+
     vcol_location = call(glGetAttribLocation, program, cptr("vCol"))
     ret = call(glGetError,0)
     print("10: glGetError=%d", ret)
+
     mvp_location = call(glGetUniformLocation, program, cptr("MVP"))
     ret = call(glGetError,0)
     print("8: glGetError=%d", ret)

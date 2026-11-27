@@ -2001,5 +2001,12 @@ func ParseSyscall(s *State) error {
 	emit("call", "_syscall", "", "")
 	emit("add", "rsp", strconv.Itoa(argNo*8+8), " Drop arguments")
 	code.SetAx()
+
+	if len(values) == 0 {
+		code.ConsArgCode(2, true)
+	} else {
+		code.ConsArgCode(len(values)+1, true)
+	}
+
 	return nil
 }
