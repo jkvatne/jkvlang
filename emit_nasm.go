@@ -72,6 +72,7 @@ func emit(op string, dst string, src string, comment string) {
 
 func EmitStringLiteral(litName string, litValue string) {
 	code.Write("alignb 8\n")
+	litValue = strings.Replace(litValue, "\n", "\\n", -1)
 	code.Write(litName + " dq " + strconv.Itoa(len(litValue)) + "\n")
 	code.Write("     db `" + litValue + "`, 00h\n")
 }

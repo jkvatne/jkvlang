@@ -78,6 +78,7 @@ func FuncInit() {
 		{name: "arg", typ: &I32Type},
 		{name: "arg", typ: &I32Type}}, []*TypeDef{&PtrType}, true, false, true)
 	_, _ = AddFunc("cptr", []*ParDef{{name: "arg", typ: &StringType}}, []*TypeDef{&PtrType}, true, false, true)
+	_, _ = AddFunc("cptr", []*ParDef{{name: "arg", typ: &SliceType}}, []*TypeDef{&PtrType}, true, false, true)
 	_, _ = AddFunc("lptr", []*ParDef{{name: "arg", typ: &StringType}}, []*TypeDef{&PtrType}, true, false, true)
 	_, _ = AddFunc("bitlen", []*ParDef{{name: "arg", typ: &I32Type}}, []*TypeDef{&I32Type}, true, false, true)
 	_, _ = AddFunc("bitlen", []*ParDef{{name: "arg", typ: &U32Type}}, []*TypeDef{&I32Type}, true, false, true)

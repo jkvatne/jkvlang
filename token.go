@@ -316,6 +316,10 @@ func (s *State) next() {
 				if s.ch1 == '"' || s.ch1 == 0 {
 					break
 				}
+				if s.ch1 == '\\' && s.ch2 == '0' {
+					s.tokenString += string(0)
+					s.nextChar()
+				}
 				s.tokenString += string(s.ch1)
 			}
 			s.token = TOK_STRING

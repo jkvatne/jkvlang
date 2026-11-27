@@ -52,6 +52,7 @@ func InitTypes() {
 	TypeDefs["F64arr"] = &TypeDef{Pt: code.TYP_SLICE, TypeName: "F64arr", Element: &F64Type, DataOffset: 8, Builtin: true}
 	TypeDefs["F32arr"] = &TypeDef{Pt: code.TYP_SLICE, TypeName: "F32arr", Element: &F32Type, DataOffset: 8, Builtin: true}
 	TypeDefs["StringArr"] = &TypeDef{Pt: code.TYP_SLICE, TypeName: "StringArr", Element: &StringType, DataOffset: 8, Builtin: true}
+	TypeDefs["PtrArr"] = &TypeDef{Pt: code.TYP_SLICE, TypeName: "PtrArr", Element: &PtrType, DataOffset: 8, Builtin: true}
 }
 
 func (t *TypeDef) Size() int {

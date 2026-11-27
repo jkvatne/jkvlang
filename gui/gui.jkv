@@ -13,7 +13,43 @@ type Msg = struct {
 	pt      Point
 }
 
-const DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 = 0xFFFFFFFFFFFFFFFC
+const (
+    DPI_AWARENESS        = 0xFFFFFFFFFFFFFFFC
+    BLEND                = 0x0BE2
+	MULTISAMPLE          = 0x809D
+	FUNC_ADD             = 0x8006
+    SRC_ALPHA            = 0x0302
+	ONE_MINUS_SRC_ALPHA  = 0x0303
+	ARRAY_BUFFER         = 0x8892
+	STATIC_DRAW          = 0x88E4
+	VERTEX_SHADER        = 0x8B31
+	FRAGMENT_SHADER      = 0x8B30
+	FLOAT                = 0x1406
+	FALSE                = 0
+	TRUE                 = 1
+)
+
+const vertex_shader_text String = "
+    #version 330
+    uniform mat4 MVP;
+    in vec3 vCol;
+    in vec2 vPos;
+    out vec3 color;
+    void main() {
+        gl_Position = MVP * vec4(vPos, 0.0, 1.0);
+        color = vCol;
+    }
+"
+
+const fragment_shader_text String = "
+    #version 330
+    in vec3 color;
+    out vec4 fragment;
+    void main() {
+        fragment = vec4(color, 1.0);
+    }
+"
+
 
 type WndClassEx = struct packed {
 	cbSize        U32
@@ -171,8 +207,6 @@ func main() {
     print("pGetString returned pointer=0x%llx", ret)
     print("OpenGl version is %s", ret)
 
-    //ret = call(ShowWindow, handle, 1)
-
     ret = call(pClearColor, U64(0x3f000000), U64(0), U64(0), U64(0x3f000000))
     print("pClearColor returned 0x%llx", ret)
     ret = call(glGetError,0)
@@ -189,6 +223,107 @@ func main() {
     print("SwapBuffers: glGetError=%d", ret)
 
     ret = call(ShowWindow, handle, 1)
+
+    glGenBuffers = call(pGetProcAddress, cptr("glGenBuffers"))
+    glBindBuffer = call(pGetProcAddress, cptr("glBindBuffer"))
+    glBufferData = call(pGetProcAddress, cptr("glBufferData"))
+    glCreateShader = call(pGetProcAddress, cptr("glCreateShader"))
+    glShaderSource = call(pGetProcAddress, cptr("glShaderSource"))
+    if glShaderSource==0 ? print("--- ERROR -----")
+    glCompileShader = call(pGetProcAddress, cptr("glCompileShader"))
+    if glCompileShader==0 ? print("--- ERROR -----")
+    ret = call(glGetError,0)
+    print("0: glGetError=%d", ret)
+
+    glCreateProgram = call(pGetProcAddress, cptr("glCreateProgram"))
+    if glCreateProgram==0 ? print("--- ERROR -----")
+    glAttachShader = call(pGetProcAddress, cptr("glAttachShader"))
+    glLinkProgram = call(pGetProcAddress, cptr("glLinkProgram"))
+    glGenBuffers = call(pGetProcAddress, cptr("glGenBuffers"))
+    glGetUniformLocation = call(pGetProcAddress, cptr("glGetUniformLocation"))
+    glGetAttribLocation = call(pGetProcAddress, cptr("glGetAttribLocation"))
+    glGenVertexArrays = call(pGetProcAddress, cptr("glGenVertexArrays"))
+    glBindVertexArray = call(pGetProcAddress, cptr("glBindVertexArray"))
+    glEnableVertexAttribArray = call(pGetProcAddress, cptr("glEnableVertexAttribArray"))
+    glVertexAttribPointer = call(pGetProcAddress, cptr("glVertexAttribPointer"))
+    ret = call(glGetError,0)
+    print("1: glGetError=%d", ret)
+
+    ret =call(glEnable,BLEND)
+    ret =call(glEnable,MULTISAMPLE)
+   //  ret =call(glBlendEquation,FUNC_ADD)
+    ret =call(glBlendFunc, SRC_ALPHA, ONE_MINUS_SRC_ALPHA)
+    ret = call(glGetError,0)
+    print("2: glGetError=%d", ret)
+
+    vertex_buffer = 0
+    vertices = new(F32arr, 15)
+    append(vertices, -0.6, -0.4, 1.0, 0.0, 0.0,
+                      0.6, -0.4, 0.0, 1.0, 0.0,
+                      0.0,  0.6, 0.0, 0.0, 1.0)
+    print("Has done append vertices")
+
+    ret = call(glGenBuffers, 1, ptr(vertex_buffer))
+    print("Has done glGenBuffers")
+
+    ret = call(glBindBuffer, ARRAY_BUFFER, ptr(vertex_buffer))
+    print("glBindBuffer returned %d", ret)
+    ret = call(glBufferData, ARRAY_BUFFER, 12, vertices, STATIC_DRAW)
+    print("glBufferData returned %d", ret)
+    vertex_shader = call(glCreateShader, VERTEX_SHADER)
+    print("vertex_shader=%d", vertex_shader)
+    vst = new(PtrArr, 2)
+    append(vst, cptr(vertex_shader_text))
+    ret = call(glShaderSource, vertex_shader, 1, cptr(vst), 0)
+    print("glShaderSource returned %d", ret)
+    ret = call(glCompileShader, vertex_shader)
+    print("glCompileShader returned %d", ret)
+    ret = call(glGetError,0)
+    print("glCompileShader glError=%d", ret)
+
+    fragment_shader = call(glCreateShader, FRAGMENT_SHADER)
+    print("7: glGetError=%d", ret)
+
+    fst = new(PtrArr, 2)
+    append(fst, cptr(fragment_shader_text))
+    ret = call(glShaderSource, fragment_shader, 1, cptr(fst), 0)
+    ret = call(glCompileShader, fragment_shader)
+    ret = call(glGetError,0)
+    print("3: glGetError=%d", ret)
+
+    program = call(glCreateProgram,0)
+    print("Program=%d", program)
+    ret = call(glGetError,0)
+    print("4: glGetError=%d", ret)
+    ret = call(glAttachShader, program, vertex_shader)
+    ret = call(glGetError,0)
+    print("5: glGetError=%d", ret)
+    ret = call(glAttachShader, program, fragment_shader)
+    ret = call(glGetError,0)
+    print("6: glGetError=%d", ret)
+    ret = call(glLinkProgram, program)
+    ret = call(glGetError,0)
+    print("7: glGetError=%d", ret)
+
+    vpos_location = call(glGetAttribLocation, program, cptr("vPos"))
+    ret = call(glGetError,0)
+    print("vpos_location=%d, glGetError=%d", vpos_location, ret)
+    vcol_location = call(glGetAttribLocation, program, cptr("vCol"))
+    ret = call(glGetError,0)
+    print("10: glGetError=%d", ret)
+    mvp_location = call(glGetUniformLocation, program, cptr("MVP"))
+    ret = call(glGetError,0)
+    print("8: glGetError=%d", ret)
+
+    vertex_array = 0
+    ret = call(glGenVertexArrays, 1, vertex_array)
+    ret = call(glBindVertexArray, vertex_array)
+    ret = call(glEnableVertexAttribArray, vpos_location)
+    ret = call(glVertexAttribPointer, vpos_location, 2, FLOAT, FALSE, 12, 0)
+    ret = call(glEnableVertexAttribArray, vcol_location)
+    ret = call(glVertexAttribPointer, vcol_location, 3, FLOAT, FALSE, 12, 0);
+    ret = call(glGetError,0)
+    print("5: glGetError=%d", ret)
 
     msg = new(Msg)
 	loop {
