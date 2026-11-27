@@ -1977,10 +1977,12 @@ func ParseSyscall(s *State) error {
 		AddExternal(id)
 	}
 	s.next()
-	if !s.found(TOK_COMMA) {
-		return fmt.Errorf("expected comma, got %s", s.tokenString)
+	if s.token == TOK_COMMA {
+		s.next()
 	}
-	code.NewArgCode()
+	if s.token != TOK_RPAR {
+		code.NewArgCode()
+	}
 	values, err := ParseActualArgList(s, "syscall", "")
 	if err != nil {
 		return err

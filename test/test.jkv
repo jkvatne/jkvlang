@@ -1,6 +1,7 @@
 
 func main() {
-    //ret = call(glGetError, 0)
-    //print("ret=%d", ret)
-    print(">glGetError=%d",  call(glGetError,0))
+    ret = call(glGetError)
+    print("ret=%d", ret)
+    print("glGetError=%d",  call(glGetError))
+    print("glGetError=%d",  call(glGetError,1,2))
 }
