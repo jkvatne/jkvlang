@@ -138,7 +138,7 @@ func ParseStatement(s *State) (err error) {
 		return fmt.Errorf("statement already has returned or function has no returned values")
 	}
 	if len(code.ArgCode) > 0 {
-		fmt.Println("ArgCode was not empty")
+		return fmt.Errorf("ArgCode was not empty on line %d\n", code.LineNum)
 	}
 	switch s.token {
 	case TOK_ID:

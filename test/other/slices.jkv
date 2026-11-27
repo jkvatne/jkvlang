@@ -118,5 +118,20 @@ func main() {
     sc.f2 = d
     print("sc.f2=%f", sc.f2)
 
+    vst = new(PtrArr, 2)
+    arr = new(I32arr, 2)
+    b = 1
+    append(arr, b, 2)
+    assert(arr[0]==1, "Expected arr[0]=1, got %d", arr[0])
+    assert(arr[1]==2, "Expected arr[1]=2, got %d", arr[1])
+
+    s = "Hello"
+    t = "Goodby"
+    append(vst, cptr(s), cptr(t))
+    print("Test %x %x", vst[0], vst[1])
+
+    append(vst, cptr("xxxxxxxxxxxxx"), cptr("yyyyyyyyyyyyy"))
+    print("Test %x %x %x %x", vst[0], vst[1], vst[2], vst[3])
+
     print("Done")
 }

@@ -536,25 +536,30 @@ func ParseFuncCall(s *State, id string, returnSomething bool, arg1Value *ValueDe
 	if len(values) == 0 && nac >= 1 && code.ArgCode[nac-1] == "" {
 		code.ArgCode = code.ArgCode[0 : nac-1]
 	}
-	// Make space for return values. This code is added to the ArgCode stack.
 	code.NewArgCode()
 	if doFlush {
 		code.SetAx()
 		EmitFlushRax("Flush rax before function call")
 	}
-	EmitAddToSp(len(f.returnTypes), "Make space for return values from "+f.name)
-
-	if len(values) == 0 {
-		code.ConsArgCode(2, true)
-	} else {
+	if name == "cptr" {
 		code.ConsArgCode(len(values)+1, true)
+		emit("add", "qword [rsp]", "8", "cptr")
+	} else {
+		// Make space for return values. This code is added to the ArgCode stack.
+		EmitAddToSp(len(f.returnTypes), "Make space for return values from "+f.name)
+
+		if len(values) == 0 {
+			code.ConsArgCode(2, true)
+		} else {
+			code.ConsArgCode(len(values)+1, true)
+		}
+
+		// Do actual call
+		EmitCall(f.label, len(values), f.Builtin, f.VarArg)
+		code.OutputCleanupCode(len(values))
+
+		EmitAddToSp(-len(values), "Drop "+strconv.Itoa(len(values))+" arguments after call. ")
 	}
-
-	// Do actual call
-	EmitCall(f.label, len(values), f.Builtin, f.VarArg)
-	code.OutputCleanupCode(len(values))
-
-	EmitAddToSp(-len(values), "Drop "+strconv.Itoa(len(values))+" arguments after call. ")
 	if code.LocalSp < 0 {
 		return nil, fmt.Errorf("Stack underflow")
 	}
@@ -919,7 +924,7 @@ func ParseVarOrFunc(s *State) ([]*ValueDef, error) {
 	} else {
 		localVar.Destroyed = s.ParsingReturnValue
 		value.localVar = localVar
-		EmitLoad(localVar.Typ.Pt.Size(), localVar.Offset, "Load struct/string variable "+localVar.Name)
+		EmitLoad(localVar.Typ.Pt.Size(), localVar.Offset, "Load struct/string variable '"+localVar.Name+"'")
 	}
 	s.ParsingReturnValue = false
 	return []*ValueDef{value}, nil
@@ -1903,6 +1908,12 @@ func ParseAppend(s *State) error {
 	id := s.tokenString
 	s.next()
 	v, err := ParseLvalue(s, id)
+	if err != nil {
+		return err
+	}
+	if v.Typ == nil {
+		return fmt.Errorf("first parameter to append must exis, could not find '%s'", id)
+	}
 	// TODO Load value
 	code.OutputArgCode()
 	if err != nil {
@@ -1960,7 +1971,11 @@ func ParseAppend(s *State) error {
 		if !s.found(TOK_COMMA) {
 			return fmt.Errorf("expected comma or right parenthesis, got %s", s.tokenString)
 		}
+		code.ConsArgCode(10, false)
+		code.OutputArgCode()
 	}
+	code.ConsArgCode(10, false)
+	code.OutputArgCode()
 	// Add n to length
 	EmitUpdateAppendLength(n)
 	return nil

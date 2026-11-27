@@ -1027,12 +1027,12 @@ func EmitStartAppend(length int) {
 	emit("imul", "rax", strconv.Itoa(length), "")
 	emit("add", "rsi", "rax", "")
 	emit("add", "rsi", "8", "Add slice offset")
-	emit("mov", "r13", "rsi", "")
+	emit("mov", "r13", "rsi", "Save location to put appended elements")
 	code.SetUndef()
 }
 
 func EmitDoAppend(length int) {
-	emit("mov", DataType(length)+"[r13]", AxName(length), "")
+	emit("mov", DataType(length)+"[r13]", AxName(length), "Append to slice")
 	emit("add", "r13", strconv.Itoa(length), "")
 	code.SetUndef()
 }
