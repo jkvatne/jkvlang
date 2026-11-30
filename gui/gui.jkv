@@ -1,4 +1,8 @@
 
+func dummy() {
+  call(GetDC, 0)
+}
+
 type Point = struct {
     x I32
     y I32
@@ -34,9 +38,9 @@ const (
 
 
 
-const dummy String = ";"
+const dummy String = ";xxxxxxxxxxxxxxxxxxx"
 
-const fragment_shader_text String = "#version 330
+const fragment_shader_text String = "#version 330 core
 in vec3 color;
 out vec4 fragment;
 void main() {
@@ -44,16 +48,18 @@ void main() {
 }
 "
 
-const dddd String = "xx"
+const dddd String = "xxxxxxxxxxxxxxxxxxxxxxxx"
 
-const vertex_shader_text String = "#version 330
+const vertex_shader_text String = "#version 330 core
 layout(location = 0) in vec2 vPos;
 layout(location = 1) in vec3 vCol;
 out vec3 color;
-void main() {
+void main()
+{
     gl_Position = vec4(vPos, 0.0, 1.0);
     color = vCol;
 }
+
 "
 
 type WndClassEx = struct packed {
@@ -111,6 +117,8 @@ type Colors = []F32
 
 func main() {
 
+    call(GetDC, 0)
+
     opengl32 = load_library("opengl32.dll")
     error = call(GetLastError,0)
     print("opengl GetLastError = 0x%llx", error)
@@ -164,7 +172,7 @@ func main() {
     print("RegisterClassExA error = 0x%llx", error)
     ok = call(Sleep, 200)
 
-    handle = call(CreateWindowExA,
+    hWindow = call(CreateWindowExA,
     		0x40000,
     		cptr(class_name),
     		cptr(window_name),
@@ -181,7 +189,7 @@ func main() {
     print("CreateWindowExA error = 0x%llx", error)
     print("")
 
-    dc = call(GetDC, handle)
+    dc = call(GetDC, hWindow)
    	print("Got DC=0x%llx", dc)
 
    	ret = call(pSetPixelFormat, dc, 1)
@@ -219,12 +227,12 @@ func main() {
     ret = call(glGetError,0)
     print("glClear: glGetError=%d", ret)
 
-    //ret = call(pSwapBuffers, dc)
-    //print("SwapBuffers returned 0x%llx", ret)
-    ret = call(glGetError,0)
-    print("SwapBuffers: glGetError=%d", ret)
+    // ret = call(pSwapBuffers, dc)
+    // print("SwapBuffers returned 0x%llx", ret)
+    // ret = call(glGetError,0)
+    // print("SwapBuffers: glGetError=%d", ret)
 
-    ret = call(ShowWindow, handle, 1)
+    ret = call(ShowWindow, hWindow, 1)
 
     // Load function pointers for OpenGL
     glGenBuffers = call(pGetProcAddress, cptr("glGenBuffers"))
@@ -232,11 +240,8 @@ func main() {
     glBufferData = call(pGetProcAddress, cptr("glBufferData"))
     glCreateShader = call(pGetProcAddress, cptr("glCreateShader"))
     glShaderSource = call(pGetProcAddress, cptr("glShaderSource"))
-    if glShaderSource==0 ? print("--- ERROR -----")
     glCompileShader = call(pGetProcAddress, cptr("glCompileShader"))
-    if glCompileShader==0 ? print("--- ERROR -----")
     glCreateProgram = call(pGetProcAddress, cptr("glCreateProgram"))
-    if glCreateProgram==0 ? print("--- ERROR -----")
     glAttachShader = call(pGetProcAddress, cptr("glAttachShader"))
     glLinkProgram = call(pGetProcAddress, cptr("glLinkProgram"))
     glGenBuffers = call(pGetProcAddress, cptr("glGenBuffers"))
@@ -250,61 +255,24 @@ func main() {
     glGetShaderInfoLog = call(pGetProcAddress, cptr("glGetShaderInfoLog"))
     glUseProgram = call(pGetProcAddress, cptr("glUseProgram"))
     glUniformMatrix4fv = call(pGetProcAddress, cptr("glUniformMatrix4fv"))
-    //glDrawArrays = call(pGetProcAddress, cptr("glDrawArrays"))
     print("After reading procAddress: glGetError=%d", call(glGetError))
-
-    // ret =call(glEnable,BLEND)
-    // ret =call(glEnable,MULTISAMPLE)
-    // ret =call(glBlendEquation,FUNC_ADD)
-    // ret =call(glBlendFunc, SRC_ALPHA, ONE_MINUS_SRC_ALPHA)
-    // ret = call(glGetError)
-    // print("2: glGetError=%d", ret)
 
     vertex_buffer = 0
     vertices = new(F32arr, 25)
-    append(vertices, F32(-0.5), F32(-0.5),  F32(0.7), F32(0.5), F32(1.0),  // Bottom left   x ,y, r, g, b
-                      F32(0.5), F32(-0.5),  F32(0.0), F32(1.0), F32(0.5),  // Bottom right
+    append(vertices, F32(-0.5), F32(-0.5),  F32(1.0), F32(0.0), F32(0.0),  // Bottom left   x ,y,  r, g, b
+                      F32(0.5), F32(-0.5),  F32(0.0), F32(1.0), F32(0.0),  // Bottom right
                       F32(0.0),  F32(0.5),  F32(0.0), F32(0.0), F32(1.0))  // Top center
 
     ret = call(glGenBuffers, 1, ptr(vertex_buffer))
     print("glBindglGenBuffersBuffer ret=%d, glError=%d", ret, call(glGetError))
 
-    ret = call(glBindBuffer, ARRAY_BUFFER, ptr(vertex_buffer))
+    ret = call(glBindBuffer, ARRAY_BUFFER, vertex_buffer)
     print("glBindBuffer ret=%d, glError=%d", ret, call(glGetError))
 
-    ret = call(glBufferData, ARRAY_BUFFER, 60, ptr(vertices), STATIC_DRAW)
+    ret = call(glBufferData, ARRAY_BUFFER, 60, cptr(vertices), STATIC_DRAW)
     print("glBufferData ret=%d, glError=%d", ret, call(glGetError))
 
-
-    fragment_shader = call(glCreateShader, FRAGMENT_SHADER)
-    print("fragment_shader=%d ret=%d, glError=%d", fragment_shader, ret, call(glGetError))
-
-    fst = new(PtrArr, 2)
-    append(fst, cptr(fragment_shader_text))
-    fst[0]=cptr(fragment_shader_text)
-    ret = call(glShaderSource, fragment_shader, 1, cptr(fst), 0)
-    print("glShaderSource ret=%d, glError=%d", ret, call(glGetError))
-
-    ret = call(glCompileShader, fragment_shader)
-    print("glCompileShader ret=%d, glError=%d", ret, call(glGetError))
-
-    ret = call(pSwapBuffers, dc)
-    print("SwapBuffers returned 0x%llx", ret)
-
-    ok = false
-    ret = call(glGetShaderiv, fragment_shader, COMPILE_STATUS, ptr(ok))
-    print("fragment_shader compile result=%d, ok=%d", ret, ok)
-    if ok==0 {
-        logLength = -1
-		ret = call(glGetShaderiv, fragment_shader, INFO_LOG_LENGTH, ptr(logLength))
-		print("fragment_shader log length=%d", logLength)
-		s = new(String, logLength+16)
-		ret = call(glGetShaderInfoLog, fragment_shader, logLength, 0, cptr(s))
-		print("%s", s)
-        return
-    }
-
-    print("1-----------------------")
+    print("0-----------------------")
 
     vertex_shader = call(glCreateShader, VERTEX_SHADER)
     print("vertex_shader=%d ret=%d, glError=%d", vertex_shader, ret, call(glGetError))
@@ -328,7 +296,32 @@ func main() {
 		s = new(String, logLength+16)
 		ret = call(glGetShaderInfoLog, vertex_shader, logLength, 0, cptr(s))
 		print("%s", s)
-        return
+    }
+
+
+    print("1-----------------------")
+
+    fragment_shader = call(glCreateShader, FRAGMENT_SHADER)
+    print("fragment_shader=%d ret=%d, glError=%d", fragment_shader, ret, call(glGetError))
+
+    fst = new(PtrArr, 2)
+    append(fst, cptr(fragment_shader_text))
+    ret = call(glShaderSource, fragment_shader, 1, cptr(fst), 0)
+    print("glShaderSource ret=%d, glError=%d", ret, call(glGetError))
+
+    ret = call(glCompileShader, fragment_shader)
+    print("glCompileShader ret=%d, glError=%d", ret, call(glGetError))
+
+    ok = false
+    ret = call(glGetShaderiv, fragment_shader, COMPILE_STATUS, ptr(ok))
+    print("fragment_shader compile result=%d, ok=%d", ret, ok)
+    if ok==0 {
+        logLength = -1
+		ret = call(glGetShaderiv, fragment_shader, INFO_LOG_LENGTH, ptr(logLength))
+		print("fragment_shader log length=%d", logLength)
+		s = new(String, logLength+16)
+		ret = call(glGetShaderInfoLog, fragment_shader, logLength, 0, cptr(s))
+		print("%s", s)
     }
     print("2-----------------------")
 
@@ -352,7 +345,7 @@ func main() {
 
     ret = call(glGenVertexArrays, 1, ptr(vertex_array))
     print("glGenVertexArrays ret=%d, glError=%d", ret, call(glGetError))
-
+    print("vertex_array=%d", vertex_array)
     ret = call(glBindVertexArray, vertex_array)
     print("glBindVertexArray ret=%d, glError=%d", ret, call(glGetError))
 
@@ -371,29 +364,28 @@ func main() {
     msg = 0
 
     loop {
-        //width = 800
-        //height = 500
-        //ret = call(glfwGetFramebufferSize,handle, ptr(width), ptr(height));
-        // ret = call(glViewport,0, 0, width, height);
-        ret = call(glViewport, 0, 0, 800, 600);
+        width = 800
+        height = 500
+        //ret = call(glfwGetFramebufferSize,hWindow, ptr(width), ptr(height));
+        ret = call(glViewport,0, 0, width, height);
         print("glViewport ret=%d, glError=%d", ret, call(glGetError,0))
 
-        ret = call(pClearColor, U64(0x3f000000), U64(0), U64(0), U64(0x3f000000))
-        print("pClearColor ret=%d, glError=%d", ret, call(glGetError,0))
+        //ret = call(pClearColor, U64(0x3f000000), U64(0), U64(0), U64(0x3f000000))
+        //print("pClearColor ret=%d, glError=%d", ret, call(glGetError,0))
 
-        ret = call(pClear, U64(0x4100))
-        print("pClear ret=%d, glError=%d", ret, call(glGetError,0))
+        //ret = call(pClear, U64(0x4100))
+        //print("pClear ret=%d, glError=%d", ret, call(glGetError,0))
 
-        ret = call(glUseProgram, 3, 0)
+        ret = call(glUseProgram, program)
         print("glUseProgram program=%d, ret=0x%x, glError=%d", program, ret, call(glGetError))
 
-        ret = call(glBindVertexArray, vertex_array)
-        print("glBindVertexArray ret=%d, glError=%d", ret, call(glGetError,0))
+       // ret = call(glBindVertexArray, vertex_array)
+       // print("glBindVertexArray ret=%d, glError=%d", ret, call(glGetError,0))
 
         ret = call(glDrawArrays, TRIANGLES, 0, 3)
         print("glDrawArrays ret=%d, glError=%d", ret, call(glGetError,0))
 
-        ret = call(pSwapBuffers, dc)
+        ret = call(pSwapBuffers, hWindow)
 
 		ret = call(GetMessageA, msg, 0, 0, 0)
 		if ret != 1 {
