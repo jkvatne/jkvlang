@@ -17,6 +17,35 @@ type Msg = struct {
 	pt      Point
 }
 
+type PIXELFORMATDESCRIPTOR = struct packed {
+    nSize U16           //  2
+    nVersion U16        // +2
+    dwFlags U32         // +4 = 8
+    iPixelType U8       // +1
+    cColorBits U8       // +1
+    cRedBits U8         // +1
+    cRedShift U8        // +1
+    cGreenBits U8       // +1
+    cGreenShift U8      // +1
+    cBlueBits U8        // +1
+    cBlueShift U8       // +1 = 16
+    cAlphaBits U8       // +1
+    cAlphaShift U8      // +1
+    cAccumBits U8       // +1
+    cAccumRedBits U8    // +1
+    cAccumGreenBits U8  // +1
+    cAccumBlueBits U8   // +1
+    cAccumAlphaBits U8  // +1
+    cDepthBits U8       // +1 = 24
+    cStencilBits U8     // +1
+    cAuxBuffers U8      // +1
+    iLayerType U8       // +1
+    bReserved U8        // +1
+    dwLayerMask U32     // +4 = 32
+    dwVisibleMask U32   // +4
+    dwDamageMask U32    // +4 = 40
+}
+
 const (
     DPI_AWARENESS        = 0xFFFFFFFFFFFFFFFC
     BLEND                = 0x0BE2
@@ -34,8 +63,64 @@ const (
 	TRIANGLES            = 0x0004
 	FALSE                = 0
 	TRUE                 = 1
+	PFD_DRAW_TO_WINDOW   = 4
+	PFD_SUPPORT_OPENGL   = 32
+	PFD_DOUBLEBUFFER     = 1
+	PFD_TYPE_RGBA        = 0
 )
 
+const (
+	WGL_NUMBER_PIXEL_FORMATS_ARB                = 0x2000
+	WGL_DRAW_TO_WINDOW_ARB                      = 0x2001
+	WGL_ACCELERATION_ARB                        = 0x2003
+	WGL_SUPPORT_OPENGL_ARB                      = 0x2010
+	WGL_DOUBLE_BUFFER_ARB                       = 0x2011
+	WGL_STEREO_ARB                              = 0x2012
+	WGL_PIXEL_TYPE_ARB                          = 0x2013
+	WGL_RED_BITS_ARB                            = 0x2015
+	WGL_RED_SHIFT_ARB                           = 0x2016
+	WGL_GREEN_BITS_ARB                          = 0x2017
+	WGL_GREEN_SHIFT_ARB                         = 0x2018
+	WGL_BLUE_BITS_ARB                           = 0x2019
+	WGL_BLUE_SHIFT_ARB                          = 0x201A
+	WGL_ALPHA_BITS_ARB                          = 0x201B
+	WGL_ALPHA_SHIFT_ARB                         = 0x201C
+	WGL_ACCUM_BITS_ARB                          = 0x201D
+	WGL_ACCUM_RED_BITS_ARB                      = 0x201E
+	WGL_ACCUM_GREEN_BITS_ARB                    = 0x201F
+	WGL_ACCUM_BLUE_BITS_ARB                     = 0x2020
+	WGL_ACCUM_ALPHA_BITS_ARB                    = 0x2021
+	WGL_DEPTH_BITS_ARB                          = 0x2022
+	WGL_STENCIL_BITS_ARB                        = 0x2023
+	WGL_AUX_BUFFERS_ARB                         = 0x2024
+	WGL_NO_ACCELERATION_ARB                     = 0x2025
+	WGL_TYPE_RGBA_ARB                           = 0x202B
+	WGL_SAMPLES_ARB                             = 0x2042
+	WGL_FRAMEBUFFER_SRGB_CAPABLE_ARB            = 0x20a9
+	WGL_COLORSPACE_EXT                          = 0x309d
+	WGL_COLORSPACE_SRGB_EXT                     = 0x3089
+	WGL_CONTEXT_DEBUG_BIT_ARB                   = 0x00000001
+	WGL_CONTEXT_FORWARD_COMPATIBLE_BIT_ARB      = 0x00000002
+	WGL_CONTEXT_PROFILE_MASK_ARB                = 0x9126
+	WGL_CONTEXT_CORE_PROFILE_BIT_ARB            = 0x00000001
+	WGL_CONTEXT_COMPATIBILITY_PROFILE_BIT_ARB   = 0x00000002
+	WGL_CONTEXT_MAJOR_VERSION_ARB               = 0x2091
+	WGL_CONTEXT_MINOR_VERSION_ARB               = 0x2092
+	WGL_CONTEXT_FLAGS_ARB                       = 0x2094
+	WGL_CONTEXT_ES2_PROFILE_BIT_EXT             = 0x00000004
+	WGL_CONTEXT_ROBUST_ACCESS_BIT_ARB           = 0x00000004
+	WGL_LOSE_CONTEXT_ON_RESET_ARB               = 0x8252
+	WGL_CONTEXT_RESET_NOTIFICATION_STRATEGY_ARB = 0x8256
+	WGL_NO_RESET_NOTIFICATION_ARB               = 0x8261
+	WGL_CONTEXT_RELEASE_BEHAVIOR_ARB            = 0x2097
+	WGL_CONTEXT_RELEASE_BEHAVIOR_NONE_ARB       = 0
+	WGL_CONTEXT_OPENGL_NO_ERROR_ARB             = 0x31b3
+	WGL_CONTEXT_RELEASE_BEHAVIOR_FLUSH_ARB      = 0x2098
+	WGL_FULL_ACCELERATION_ARB                   = 0x2027
+	WGL_COLOR_BITS_ARB                          = 0x2014
+	WGL_SAMPLE_BUFFERS_ARB                      = 0x2041
+
+)
 
 
 const dummy String = ";xxxxxxxxxxxxxxxxxxx"
@@ -117,8 +202,6 @@ type Colors = []F32
 
 func main() {
 
-    call(GetDC, 0)
-
     opengl32 = load_library("opengl32.dll")
     error = call(GetLastError,0)
     print("opengl GetLastError = 0x%llx", error)
@@ -128,37 +211,36 @@ func main() {
     print("pCreateContext error = 0x%llx", error)
 
     pMakeCurrent = get_proc_address(opengl32, "wglMakeCurrent")
-    error = call(GetLastError,0)
-    print("pMakeCurrent error = 0x%llx", error)
+    print("pMakeCurrent error = 0x%llx", call(GetLastError,0))
+
+    pClear = get_proc_address(opengl32, "glClear")
+    print("gpClear error = 0x%llx", call(GetLastError,0))
+
+    pClearColor = get_proc_address(opengl32, "glClearColor")
+    print("pClearColor error = 0x%llx", call(GetLastError,0))
+
+/*
+    pCreateContext = get_proc_address(opengl32, "wglCreateContext")
+    print("pCreateContext = 0x%llx, lasterror=%d", call(GetLastError,0))
+
+    pMakeCurrent = get_proc_address(opengl32, "wglMakeCurrent")
+    print("pMakeCurrent error = 0x%llx", call(GetLastError,0))
+*/
 
 
     gdi32 = load_library("gdi32.dll")
-    error = call(GetLastError,0)
-    print("load gdi32.dll GetLastError = 0x%llx", error)
+    print("load gdi32.dll GetLastError = 0x%llx", call(GetLastError,0))
 
     pSwapBuffers =  get_proc_address(gdi32, "SwapBuffers")
-    error = call(GetLastError,0)
-    print("pSwapBuffers error = 0x%llx", error)
+    print("pSwapBuffers error = 0x%llx", call(GetLastError,0))
 
     pSetPixelFormat =  get_proc_address(gdi32, "SetPixelFormat")
-    error = call(GetLastError,0)
-    print("pSetPixelFormat error = 0x%llx", error)
+    print("pSetPixelFormat error = 0x%llx", call(GetLastError,0))
 
-    // pClearColor = call(pGetProcAddress, cptr("glClearColor"))
-    pClearColor = get_proc_address(opengl32, "glClearColor")
-    error = call(GetLastError,0)
-    print("pClearColor error = 0x%llx", error)
+    pChoosePixelFormat = get_proc_address(gdi32, "ChoosePixelFormat")
+    print("pChoosePixelFormat error = 0x%llx", call(GetLastError,0))
 
-    //pClear = call(pGetProcAddress, cptr("glClear"))
-    pClear = get_proc_address(opengl32, "glClear")
-    error = call(GetLastError,0)
-    print("gpClear error = 0x%llx", error)
-
-    instance = U64(0)
-    //instance = call(GetModuleHandleA, 0)
-    print("instance=0x%llx", instance)
-    error = call(GetLastError,0)
-    print("GetModuleHandleA error = 0x%llx", error)
+    hInstance = U64(0)
 
     c = new(WndClassEx)
     c.cbSize = 80
@@ -167,52 +249,107 @@ func main() {
     c.hInstance = 0
     c.hbrBackground = 0
     c.lpszClassName = cptr(class_name)
-    mainWindowClass = call(RegisterClassExA, c)
+
+    windowClass = call(RegisterClassExA, c)
     error = call(GetLastError, 0)
-    print("RegisterClassExA error = 0x%llx", error)
-    ok = call(Sleep, 200)
+    print("RegisterClassExA windowClass=%d, error = 0x%llx", windowClass, error)
+
+    fakeWND  = call(CreateWindowExA,
+    		0x40000,
+    		cptr(class_name),
+    		cptr(window_name),
+    		0x6CF0000,  // Style
+    		0,          // x
+    		0,          // y
+    		1,           // w
+    		1,           // h
+    		0,           // No parent
+    		0,           // No menu
+    		hInstance,    // instance
+    		0)
+    error = call(GetLastError, 0)
+    print("CreateWindowExA error = 0x%llx\n", error)
+
+    fakeDc = call(GetDC, fakeWND)
+   	print("Got fakeDc=0x%llx", fakeDc)
+
+    pfd = new(PIXELFORMATDESCRIPTOR)
+    pfd.nSize = 40
+    pfd.nVersion = 1;
+    pfd.dwFlags = PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER;
+    pfd.iPixelType = PFD_TYPE_RGBA;
+    pfd.cColorBits = 32;
+    pfd.cAlphaBits = 8;
+    pfd.cDepthBits = 24;
+
+    pfdid = call(pChoosePixelFormat, fakeDc, pfd);
+    print("ChoosePixelFormat() returned 0x%04x, lasterror=%d", pfdid, call(GetLastError,0));
+
+   	ok = call(pSetPixelFormat, fakeDc, pfdid, pfd)
+    print("SetPixelFormat returned %d,  lasterror = %d", ok, call(GetLastError, 0))
+
+	fakeRc = call(wglCreateContext, fakeDc)
+    print("wglCreateContext returned 0x%x, lasterror = %d", fakeRc, call(GetLastError, 0))
+
+    ok = call(pMakeCurrent, fakeDc, fakeRc)
+    print("wglMakeCurrent returned %d, error = 0x%llx", ok, call(GetLastError, 0))
+
+    //wglGetProcAddress = get_proc_address(opengl32, "wglGetProcAddress")
+    //print("get_proc_address returned 0x%x, error = 0x%llx", wglGetProcAddress, call(GetLastError, 0))
+
+    wglChoosePixelFormatARB = call(wglGetProcAddress, "wglChoosePixelFormatARB")
+    print("wglChoosePixelFormatARB=0x%llx, error = 0x%llx", wglChoosePixelFormatARB, call(GetLastError, 0))
+
+    wglCreateContextAttribsARB = call(wglGetProcAddress, "wglCreateContextAttribsARB")
+    print("wglCreateContextAttribsARB=0x%llx, error = 0x%llx", wglCreateContextAttribsARB, call(GetLastError, 0))
+
+    if wglChoosePixelFormatARB==0 || wglCreateContextAttribsARB== 0 {
+        exit(1)
+    }
+
+    print("\n--- Create a new window and context ---")
 
     hWindow = call(CreateWindowExA,
     		0x40000,
     		cptr(class_name),
     		cptr(window_name),
-    		0x6CF0000,  // Style
-    		50,          // x
-    		50,          // y
-    		800,         // w
-    		500,         // h
-    		0,           // No parent
-    		0,           // No menu
-    		0,
-    		0)
-    error = call(GetLastError, 0)
-    print("CreateWindowExA error = 0x%llx", error)
-    print("")
+    		0x6CF0000,      // Style
+    		0,0,            // x, y
+    		800, 400,       // w, h
+    		0, 0, hInstance, 0)     // No parent,no menu
+    print("Got hWindow=0x%x", hWindow)
 
     dc = call(GetDC, hWindow)
    	print("Got DC=0x%llx", dc)
 
-   	ret = call(pSetPixelFormat, dc, 1)
-   	print("SetPixelFormat returned %d", ret)
-    error = call(GetLastError, 0)
-    print("SetPixelFormat error = 0x%llx", error)
+    pixelAttribs = new(I32arr,32)
+    append(pixelAttribs,
+		WGL_DRAW_TO_WINDOW_ARB, TRUE,
+		WGL_SUPPORT_OPENGL_ARB, TRUE,
+		WGL_DOUBLE_BUFFER_ARB, TRUE,
+		WGL_PIXEL_TYPE_ARB, WGL_TYPE_RGBA_ARB,
+		WGL_ACCELERATION_ARB, WGL_FULL_ACCELERATION_ARB,
+		WGL_COLOR_BITS_ARB, 32,
+		WGL_ALPHA_BITS_ARB, 8,
+		WGL_DEPTH_BITS_ARB, 24,
+		WGL_STENCIL_BITS_ARB, 8,
+		WGL_SAMPLE_BUFFERS_ARB, TRUE,
+		WGL_SAMPLES_ARB, 4,
+		0)
 
-	context = call(wglCreateContext, dc)
-    print("Context=0x%llx", context)
+    print("Set pixelAttribs")
 
-    ret = call(wglMakeCurrent, dc, context)
-    print("wglMakeCurrent returned 0x%llx", ret)
-    ret = call(glGetError,0)
-    print("wglCreateContext: glGetError=%d", ret)
+    pixelFormatId=0
+    numFormats=0
+    print("call wglChoosePixelFormatARB = 0x%x", wglChoosePixelFormatARB)
+    ok = call(wglChoosePixelFormatARB, dc, cptr(pixelAttribs), 0, 1, ptr(pixelFormatId), ptr(numFormats))
+    print("wglChoosePixelFormatARB sts=%d, numFormats=%d, id=%d", ok, numFormats, pixelFormatId)
 
-    print("--")
-
-    pGetProcAddress = get_proc_address(opengl32, "wglGetProcAddress")
-    error = call(GetLastError,0)
-    print("pGetProcAddress error = 0x%llx", error)
+    call(DescribePixelFormat, dc, pixelFormatId, 40, ptr(pfd))
+    call(SetPixelFormat, dc, pixelFormatId, ptr(pfd))
 
     // glGetString must be called after wglMakeCurrent context
-    pGetString = call(pGetProcAddress, cptr("glGetString"))
+    pGetString = call(wglGetProcAddress, cptr("glGetString"))
     ret = call(pGetString, 0x1F02)  // Open-GL Version name
     print("pGetString returned pointer=0x%llx", ret)
     print("OpenGl version is %s", ret)
@@ -235,26 +372,26 @@ func main() {
     ret = call(ShowWindow, hWindow, 1)
 
     // Load function pointers for OpenGL
-    glGenBuffers = call(pGetProcAddress, cptr("glGenBuffers"))
-    glBindBuffer = call(pGetProcAddress, cptr("glBindBuffer"))
-    glBufferData = call(pGetProcAddress, cptr("glBufferData"))
-    glCreateShader = call(pGetProcAddress, cptr("glCreateShader"))
-    glShaderSource = call(pGetProcAddress, cptr("glShaderSource"))
-    glCompileShader = call(pGetProcAddress, cptr("glCompileShader"))
-    glCreateProgram = call(pGetProcAddress, cptr("glCreateProgram"))
-    glAttachShader = call(pGetProcAddress, cptr("glAttachShader"))
-    glLinkProgram = call(pGetProcAddress, cptr("glLinkProgram"))
-    glGenBuffers = call(pGetProcAddress, cptr("glGenBuffers"))
-    glGetUniformLocation = call(pGetProcAddress, cptr("glGetUniformLocation"))
-    glGetAttribLocation = call(pGetProcAddress, cptr("glGetAttribLocation"))
-    glGenVertexArrays = call(pGetProcAddress, cptr("glGenVertexArrays"))
-    glBindVertexArray = call(pGetProcAddress, cptr("glBindVertexArray"))
-    glEnableVertexAttribArray = call(pGetProcAddress, cptr("glEnableVertexAttribArray"))
-    glVertexAttribPointer = call(pGetProcAddress, cptr("glVertexAttribPointer"))
-    glGetShaderiv = call(pGetProcAddress, cptr("glGetShaderiv"))
-    glGetShaderInfoLog = call(pGetProcAddress, cptr("glGetShaderInfoLog"))
-    glUseProgram = call(pGetProcAddress, cptr("glUseProgram"))
-    glUniformMatrix4fv = call(pGetProcAddress, cptr("glUniformMatrix4fv"))
+    glGenBuffers = call(wglGetProcAddress, cptr("glGenBuffers"))
+    glBindBuffer = call(wglGetProcAddress, cptr("glBindBuffer"))
+    glBufferData = call(wglGetProcAddress, cptr("glBufferData"))
+    glCreateShader = call(wglGetProcAddress, cptr("glCreateShader"))
+    glShaderSource = call(wglGetProcAddress, cptr("glShaderSource"))
+    glCompileShader = call(wglGetProcAddress, cptr("glCompileShader"))
+    glCreateProgram = call(wglGetProcAddress, cptr("glCreateProgram"))
+    glAttachShader = call(wglGetProcAddress, cptr("glAttachShader"))
+    glLinkProgram = call(wglGetProcAddress, cptr("glLinkProgram"))
+    glGenBuffers = call(wglGetProcAddress, cptr("glGenBuffers"))
+    glGetUniformLocation = call(wglGetProcAddress, cptr("glGetUniformLocation"))
+    glGetAttribLocation = call(wglGetProcAddress, cptr("glGetAttribLocation"))
+    glGenVertexArrays = call(wglGetProcAddress, cptr("glGenVertexArrays"))
+    glBindVertexArray = call(wglGetProcAddress, cptr("glBindVertexArray"))
+    glEnableVertexAttribArray = call(wglGetProcAddress, cptr("glEnableVertexAttribArray"))
+    glVertexAttribPointer = call(wglGetProcAddress, cptr("glVertexAttribPointer"))
+    glGetShaderiv = call(wglGetProcAddress, cptr("glGetShaderiv"))
+    glGetShaderInfoLog = call(wglGetProcAddress, cptr("glGetShaderInfoLog"))
+    glUseProgram = call(wglGetProcAddress, cptr("glUseProgram"))
+    glUniformMatrix4fv = call(wglGetProcAddress, cptr("glUniformMatrix4fv"))
     print("After reading procAddress: glGetError=%d", call(glGetError))
 
     vertex_buffer = 0
