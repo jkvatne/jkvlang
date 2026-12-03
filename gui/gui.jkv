@@ -8,7 +8,7 @@ type Point = struct {
     y I32
 }
 
-type Msg = struct {
+type Msg = struct packed {
 	hwnd    U64
 	message U32
 	wParam  U64
@@ -192,7 +192,7 @@ callback windowProc(hwnd U64, msg U32, wParam U64, lParam U64) I32 {
 	} else if msg == cWM_DESTROY {
 		postQuitMessage(0)
 	} else {
-	    //print("msg=%d", msg)
+	    print("msg=%d", msg)
 	    ret = call(DefWindowProcA, hwnd, msg, wParam, lParam)
 	}
 	return ret
@@ -203,12 +203,7 @@ type Colors = []F32
 func main() {
 
     opengl32 = load_library("opengl32.dll")
-    error = call(GetLastError,0)
-    print("opengl GetLastError = 0x%llx", error)
-
-    pCreateContext = get_proc_address(opengl32, "wglCreateContext")
-    error = call(GetLastError,0)
-    print("pCreateContext error = 0x%llx", error)
+    print("load opengl32 GetLastError = 0x%llx", call(GetLastError,0))
 
     pMakeCurrent = get_proc_address(opengl32, "wglMakeCurrent")
     print("pMakeCurrent error = 0x%llx", call(GetLastError,0))
@@ -218,14 +213,6 @@ func main() {
 
     pClearColor = get_proc_address(opengl32, "glClearColor")
     print("pClearColor error = 0x%llx", call(GetLastError,0))
-
-/*
-    pCreateContext = get_proc_address(opengl32, "wglCreateContext")
-    print("pCreateContext = 0x%llx, lasterror=%d", call(GetLastError,0))
-
-    pMakeCurrent = get_proc_address(opengl32, "wglMakeCurrent")
-    print("pMakeCurrent error = 0x%llx", call(GetLastError,0))
-*/
 
 
     gdi32 = load_library("gdi32.dll")
@@ -242,9 +229,13 @@ func main() {
 
     hInstance = U64(0)
 
+    //-------------------------
+    // Register window class
+    //-------------------------
+
     c = new(WndClassEx)
     c.cbSize = 80
-    c.style =  0x23                   // _CS_HREDRAW | _CS_VREDRAW | _CS_OWNDC,
+    c.style =  0x23                   // CS_HREDRAW | CS_VREDRAW | CS_OWNDC,
     c.lpfnWndProc = &windowProc
     c.hInstance = 0
     c.hbrBackground = 0
@@ -254,6 +245,9 @@ func main() {
     error = call(GetLastError, 0)
     print("RegisterClassExA windowClass=%d, error = 0x%llx", windowClass, error)
 
+    //-------------------------
+    // Create dummy window
+    //-------------------------
     fakeWND  = call(CreateWindowExA,
     		0x40000,
     		cptr(class_name),
@@ -282,26 +276,28 @@ func main() {
     pfd.cAlphaBits = 8;
     pfd.cDepthBits = 24;
 
-    pfdid = call(pChoosePixelFormat, fakeDc, pfd);
+    pfdid = call(pChoosePixelFormat, fakeDc, ptr(pfd));
     print("ChoosePixelFormat() returned 0x%04x, lasterror=%d", pfdid, call(GetLastError,0));
 
-   	ok = call(pSetPixelFormat, fakeDc, pfdid, pfd)
+   	ok = call(pSetPixelFormat, fakeDc, 1, ptr(pfd))
     print("SetPixelFormat returned %d,  lasterror = %d", ok, call(GetLastError, 0))
 
 	fakeRc = call(wglCreateContext, fakeDc)
-    print("wglCreateContext returned 0x%x, lasterror = %d", fakeRc, call(GetLastError, 0))
+	error = call(GetLastError, 0)
+    print("wglCreateContext fakeRc = 0x%x, lasterror = %d", fakeRc, error )
 
     ok = call(pMakeCurrent, fakeDc, fakeRc)
-    print("wglMakeCurrent returned %d, error = 0x%llx", ok, call(GetLastError, 0))
+    print("pMakeCurrent returned %d, error = 0x%llx", ok, call(GetLastError, 0))
 
-    //wglGetProcAddress = get_proc_address(opengl32, "wglGetProcAddress")
-    //print("get_proc_address returned 0x%x, error = 0x%llx", wglGetProcAddress, call(GetLastError, 0))
+
+    wglGetProcAddress = get_proc_address(opengl32, "wglGetProcAddress")
+    print("get_proc_address returned 0x%x, error = 0x%llx", wglGetProcAddress, call(GetLastError, 0))
 
     wglChoosePixelFormatARB = call(wglGetProcAddress, "wglChoosePixelFormatARB")
-    print("wglChoosePixelFormatARB=0x%llx, error = 0x%llx", wglChoosePixelFormatARB, call(GetLastError, 0))
+    print("wglChoosePixelFormatARB=0x%llx, error = %d", wglChoosePixelFormatARB, call(GetLastError, 0))
 
     wglCreateContextAttribsARB = call(wglGetProcAddress, "wglCreateContextAttribsARB")
-    print("wglCreateContextAttribsARB=0x%llx, error = 0x%llx", wglCreateContextAttribsARB, call(GetLastError, 0))
+    print("wglCreateContextAttribsARB=0x%llx, error = %d", wglCreateContextAttribsARB, call(GetLastError, 0))
 
     if wglChoosePixelFormatARB==0 || wglCreateContextAttribsARB== 0 {
         exit(1)
@@ -309,6 +305,9 @@ func main() {
 
     print("\n--- Create a new window and context ---")
 
+    //-----------------------------------------------
+    // Create main window
+    //-----------------------------------------------
     hWindow = call(CreateWindowExA,
     		0x40000,
     		cptr(class_name),

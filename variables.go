@@ -213,10 +213,11 @@ func ParseStructType(s *State) (*TypeDef, error) {
 		for _, k := range keys {
 			f := t.Fields[k]
 			n := f.Pt.Size()
+			n = min(n, 4) // Limit the offset to multiple of 4 bytes
 			// The offset must be a multiple of the field size
 			if n > 0 && ofs%n != 0 {
 				ofs += n - (ofs % n)
-				fmt.Printf("!!!!! Warning - had to pad the fields for field %s in %s\n", k, t.Name)
+				fmt.Printf("!!!!! Warning - had to pad the fields for field %s in %s\n", k, t.Name())
 			}
 			t.Offsets[k] = ofs
 			// fmt.Printf("Field %15s length %d offset %d\n", k, n, ofs)
