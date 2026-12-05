@@ -526,20 +526,17 @@ func main() {
 
         ret = call(pSwapBuffers, dc)
 		print("pSwapBuffers=%d, lasterror=%d", ret, call(GetLastError, 0))
-        ret = call(ShowWindow, dc, 1)
-		print("ShowWindow=%d, lasterror=%d", ret, call(GetLastError, 0))
 
 		ret = call(GetMessageA, msg, 0, 0, 0)
 		print("GetMessageA=%d", ret)
 
-/*
 		if ret != 1 {
 			print("Quit: GetMessageA ret=%d", ret)
 			break
 		}
 		ret = call(TranslateMessage, msg)
 		ret = call(DispatchMessageA, msg)
-*/
+
 	}
     print("done")
 
