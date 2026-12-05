@@ -1,7 +1,4 @@
 
-func dummy() {
-  call(GetDC, 0)
-}
 
 type Point = struct {
     x I32
@@ -20,7 +17,7 @@ type Msg = struct packed {
 type PIXELFORMATDESCRIPTOR = struct packed {
     nSize U16           //  2
     nVersion U16        // +2
-    dwFlags U32         // +4 = 8
+    dwFlags I32         // +4 = 8
     iPixelType U8       // +1
     cColorBits U8       // +1
     cRedBits U8         // +1
@@ -123,9 +120,8 @@ const (
 )
 
 
-const dummy String = ";xxxxxxxxxxxxxxxxxxx"
 
-const fragment_shader_text String = "#version 330 core
+const fragment_shader_text String = "#version 330
 in vec3 color;
 out vec4 fragment;
 void main() {
@@ -133,9 +129,7 @@ void main() {
 }
 "
 
-const dddd String = "xxxxxxxxxxxxxxxxxxxxxxxx"
-
-const vertex_shader_text String = "#version 330 core
+const vertex_shader_text String = "#version 330
 layout(location = 0) in vec2 vPos;
 layout(location = 1) in vec3 vCol;
 out vec3 color;
@@ -192,13 +186,20 @@ callback windowProc(hwnd U64, msg U32, wParam U64, lParam U64) I32 {
 	} else if msg == cWM_DESTROY {
 		postQuitMessage(0)
 	} else {
-	    print("msg=%d", msg)
+	    print(">>> winProc msg=%d", msg)
 	    ret = call(DefWindowProcA, hwnd, msg, wParam, lParam)
 	}
 	return ret
 }
 
 type Colors = []F32
+
+/*
+1. GetDC(hwnd)
+2. ChoosePixelFormat(hdc, &pfd)
+3. SetPixelFormat(hdc, pixelFormat, &pfd) (verify this returns TRUE)
+4. wglCreateContext(hdc)
+*/
 
 func main() {
 
@@ -264,8 +265,8 @@ func main() {
     error = call(GetLastError, 0)
     print("CreateWindowExA error = 0x%llx\n", error)
 
-    fakeDc = call(GetDC, fakeWND)
-   	print("Got fakeDc=0x%llx", fakeDc)
+    dc = call(GetDC, fakeWND)
+   	print("Got dc=0x%llx", dc)
 
     pfd = new(PIXELFORMATDESCRIPTOR)
     pfd.nSize = 40
@@ -276,23 +277,31 @@ func main() {
     pfd.cAlphaBits = 8;
     pfd.cDepthBits = 24;
 
-    pfdid = call(pChoosePixelFormat, fakeDc, ptr(pfd));
+    pfdid = call(pChoosePixelFormat, dc, ptr(pfd));
     print("ChoosePixelFormat() returned 0x%04x, lasterror=%d", pfdid, call(GetLastError,0));
 
-   	ok = call(pSetPixelFormat, fakeDc, 1, ptr(pfd))
+   	ok = call(pSetPixelFormat, dc, pfdid, ptr(pfd))
     print("SetPixelFormat returned %d,  lasterror = %d", ok, call(GetLastError, 0))
 
-	fakeRc = call(wglCreateContext, fakeDc)
-	error = call(GetLastError, 0)
-    print("wglCreateContext fakeRc = 0x%x, lasterror = %d", fakeRc, error )
+	rc = call(wglCreateContext, dc)
+    print("wglCreateContext rc = 0x%x, lasterror = %d", rc, call(GetLastError, 0) )
 
-    ok = call(pMakeCurrent, fakeDc, fakeRc)
+    ok = call(pMakeCurrent, dc, rc)
     print("pMakeCurrent returned %d, error = 0x%llx", ok, call(GetLastError, 0))
-
 
     wglGetProcAddress = get_proc_address(opengl32, "wglGetProcAddress")
     print("get_proc_address returned 0x%x, error = 0x%llx", wglGetProcAddress, call(GetLastError, 0))
 
+    print("-----------------------------------------")
+    // glGetString must be called after wglMakeCurrent context
+    pGetString = call(wglGetProcAddress, cptr("glGetString"))
+    ret = call(pGetString, 0x1F01)  // Open-GL Version name
+    print("OpenGl version is %s", ret)
+    ret = call(pGetString, 0x1F02)  // Open-GL Version name
+    print("OpenGl version is %s", ret)
+    print("-----------------------------------------")
+
+/*
     wglChoosePixelFormatARB = call(wglGetProcAddress, "wglChoosePixelFormatARB")
     print("wglChoosePixelFormatARB=0x%llx, error = %d", wglChoosePixelFormatARB, call(GetLastError, 0))
 
@@ -302,8 +311,6 @@ func main() {
     if wglChoosePixelFormatARB==0 || wglCreateContextAttribsARB== 0 {
         exit(1)
     }
-
-    print("\n--- Create a new window and context ---")
 
     //-----------------------------------------------
     // Create main window
@@ -336,23 +343,16 @@ func main() {
 		WGL_SAMPLES_ARB, 4,
 		0)
 
-    print("Set pixelAttribs")
 
     pixelFormatId=0
     numFormats=0
     print("call wglChoosePixelFormatARB = 0x%x", wglChoosePixelFormatARB)
     ok = call(wglChoosePixelFormatARB, dc, cptr(pixelAttribs), 0, 1, ptr(pixelFormatId), ptr(numFormats))
     print("wglChoosePixelFormatARB sts=%d, numFormats=%d, id=%d", ok, numFormats, pixelFormatId)
-
     call(DescribePixelFormat, dc, pixelFormatId, 40, ptr(pfd))
     call(SetPixelFormat, dc, pixelFormatId, ptr(pfd))
-
-    // glGetString must be called after wglMakeCurrent context
-    pGetString = call(wglGetProcAddress, cptr("glGetString"))
-    ret = call(pGetString, 0x1F02)  // Open-GL Version name
-    print("pGetString returned pointer=0x%llx", ret)
-    print("OpenGl version is %s", ret)
-
+*/
+    print("-----------------------------------------")
     ret = call(pClearColor, U64(0x3f000000), U64(0), U64(0), U64(0x3f000000))
     print("pClearColor returned 0x%llx", ret)
     ret = call(glGetError,0)
@@ -368,7 +368,7 @@ func main() {
     // ret = call(glGetError,0)
     // print("SwapBuffers: glGetError=%d", ret)
 
-    ret = call(ShowWindow, hWindow, 1)
+    ret = call(ShowWindow, rc, 1)
 
     // Load function pointers for OpenGL
     glGenBuffers = call(wglGetProcAddress, cptr("glGenBuffers"))
@@ -411,9 +411,9 @@ func main() {
     print("0-----------------------")
 
     vertex_shader = call(glCreateShader, VERTEX_SHADER)
-    print("vertex_shader=%d ret=%d, glError=%d", vertex_shader, ret, call(glGetError))
+    print("glCreateShader vertex_shader=%d ret=%d, glError=%d", vertex_shader, ret, call(glGetError))
 
-    vst = new(PtrArr, 2)
+    vst = new(PtrArr, 8)
     append(vst, cptr(vertex_shader_text))
 
     ret = call(glShaderSource, vertex_shader, 1, cptr(vst), 0)
@@ -424,16 +424,15 @@ func main() {
 
     ok = false
     ret = call(glGetShaderiv, vertex_shader, COMPILE_STATUS, ptr(ok))
-    print("vertex_shader compile result=%d, ok=%d", ret, ok)
+    //print("vertex_shader compile result=%d, ok=%d", ret, ok)
     if ok==0 {
         logLength = -1
 		ret = call(glGetShaderiv, vertex_shader, INFO_LOG_LENGTH, ptr(logLength))
-		print("vertex_shader log length=%d", logLength)
+		//print("vertex_shader log length=%d", logLength)
 		s = new(String, logLength+16)
 		ret = call(glGetShaderInfoLog, vertex_shader, logLength, 0, cptr(s))
 		print("%s", s)
     }
-
 
     print("1-----------------------")
 
@@ -443,18 +442,16 @@ func main() {
     fst = new(PtrArr, 2)
     append(fst, cptr(fragment_shader_text))
     ret = call(glShaderSource, fragment_shader, 1, cptr(fst), 0)
-    print("glShaderSource ret=%d, glError=%d", ret, call(glGetError))
+    print("glShaderSource fragment_shader ret=%d, glError=%d", ret, call(glGetError))
 
     ret = call(glCompileShader, fragment_shader)
     print("glCompileShader ret=%d, glError=%d", ret, call(glGetError))
 
     ok = false
     ret = call(glGetShaderiv, fragment_shader, COMPILE_STATUS, ptr(ok))
-    print("fragment_shader compile result=%d, ok=%d", ret, ok)
     if ok==0 {
         logLength = -1
 		ret = call(glGetShaderiv, fragment_shader, INFO_LOG_LENGTH, ptr(logLength))
-		print("fragment_shader log length=%d", logLength)
 		s = new(String, logLength+16)
 		ret = call(glGetShaderInfoLog, fragment_shader, logLength, 0, cptr(s))
 		print("%s", s)
@@ -521,7 +518,7 @@ func main() {
         ret = call(glDrawArrays, TRIANGLES, 0, 3)
         print("glDrawArrays ret=%d, glError=%d", ret, call(glGetError,0))
 
-        ret = call(pSwapBuffers, hWindow)
+        ret = call(pSwapBuffers, rc)
 
 		ret = call(GetMessageA, msg, 0, 0, 0)
 		if ret != 1 {
