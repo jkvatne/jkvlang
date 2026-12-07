@@ -346,7 +346,7 @@ func ParseActualArgList(s *State, funcName string, arg1code string) (valueList [
 	if len(arg1code) > 0 {
 		parNo++
 		code.ArgCode = append(code.ArgCode, "")
-		EmitComment("Argument " + strconv.Itoa(parNo) + " of argument list for '" + funcName + "' n=" + strconv.Itoa(len(arg1code)))
+		EmitComment("Argument " + strconv.Itoa(parNo) + "  for '" + funcName + "' n=" + strconv.Itoa(len(arg1code)))
 		code.ArgCode = append(code.ArgCode, arg1code)
 		code.ConsArgCode(2, false)
 	}
@@ -360,7 +360,7 @@ func ParseActualArgList(s *State, funcName string, arg1code string) (valueList [
 			code.NewArgCode()
 		}
 		code.SetUndef()
-		EmitComment("Argument " + strconv.Itoa(parNo) + " of argument list for '" + funcName + "'")
+		EmitComment("Argument " + strconv.Itoa(parNo) + " for '" + funcName + "'")
 		values, err1 := ParseExpression(s)
 		if err1 != nil {
 			return nil, err1
