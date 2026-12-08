@@ -543,7 +543,7 @@ func ParseFuncCall(s *State, id string, returnSomething bool, arg1Value *ValueDe
 	}
 	if name == "cptr" {
 		code.ConsArgCode(len(values)+1, true)
-		emit("add", "qword [rsp]", "8", "cptr")
+		emit("add", "qword [rsp]", "8", "inline code for cptr")
 	} else {
 		// Make space for return values. This code is added to the ArgCode stack.
 		EmitAddToSp(len(f.returnTypes), "Make space for return values from "+f.name)
@@ -905,17 +905,25 @@ func ParseVarOrFunc(s *State) ([]*ValueDef, error) {
 	if !ok {
 		return nil, fmt.Errorf("did not find variable \"%s\"", id)
 	}
-	if localVar.Name == "err" {
+
+	if localVar.IsGlobal {
+		if localVar.constValue != "" {
+			value.StringValue = localVar.constValue
+			value.IsConst = true
+		} else if localVar.Typ.Pt.IsInteger() {
+			EmitLoadGlobalVar(localVar.Name, localVar.Typ.Pt)
+		} else if localVar.Typ.Pt == code.TYP_SLICE || localVar.Typ.Pt == code.TYP_STRING {
+			EmitLoadGlobalPtr(localVar.Name)
+
+		} else {
+			return nil, fmt.Errorf("unsupported type for global variable \"%s\"", localVar.Name)
+		}
+	} else if localVar.Name == "err" {
 		EmitLoadErr()
 	} else if localVar.Typ == nil {
 		// New local variable without type
 	} else if localVar.Typ.Pt.IsFloat() {
 		EmitLoadFloat(localVar.Typ.Size(), localVar.Offset, localVar.Name)
-	} else if localVar.IsGlobal && localVar.constValue != "" {
-		value.StringValue = localVar.constValue
-		value.IsConst = true
-	} else if localVar.IsGlobal && localVar.Typ.Pt.IsInteger() {
-		EmitLoadGlobalVar(localVar.Name, localVar.Typ.Pt)
 	} else if localVar.Typ.Pt.IsInteger() {
 		if localVar.Offset == 0 {
 			return nil, fmt.Errorf("variable \"%s\" has zero offset", localVar.Name)
@@ -2014,8 +2022,7 @@ func ParseSyscall(s *State) error {
 		emit("mov", "rdi", id, "Syscall function address")
 	}
 	emit("mov", "rbx", strconv.Itoa(argNo*8), "")
-	// emit("push", "rax", "", "Dummy for _syscall ")
-	emit("call", "_syscall", "", "")
+	emit("call", "_syscall", "", "Result in rax")
 	emit("add", "rsp", strconv.Itoa(argNo*8+8), " Drop arguments")
 	code.SetAx()
 

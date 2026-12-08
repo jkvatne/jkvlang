@@ -1,17 +1,19 @@
+const pow10Tab U64arr = {
+	0xfa8fd5a0081c0289, 0xe8cd3796329f1bac, // 1e-348 * 2**1284
+	0x9c99e58405118196, 0xf18042bddfa3714b, // 1e-347 * 2**1280
+}
+
+const vertices F32arr = {
+    -0.5, -0.5,  1.0, 0.0, 0.0, // Bottom left   x ,y,  r, g, b
+    0.5, -0.5,  0.0, 1.0, 0.0,  // Bottom right
+    0.0,  0.5,  0.0, 0.0, 1.0   // Top center
+}
+
 
 func main() {
-    vst = new(PtrArr, 2)
-    a = new(I32arr, 2)
-    b = 1
-    append(a, b, 2)
-    assert(a[0]==1, "Expected a[0]=1, got %d", a[0])
-    assert(a[1]==2, "Expected a[1]=2, got %d", a[1])
-
-    s = "Hello"
-    t = "Goodby"
-    append(vst, cptr(s), cptr(t))
-    print("Test %x %x", vst[0], vst[1])
-
-    append(vst, cptr("xxxxxxxxxxxxx"), cptr("yyyyyyyyyyyyy"))
-    print("Test %x %x %x %x", vst[0], vst[1], vst[2], vst[3])
+    a=1
+    //print("%llx", pow10Tab[1])
+    //print("%f", vertices[2])
+    p=cptr(vertices)
+    print("%llx", p)
 }

@@ -1463,6 +1463,11 @@ func EmitLoadGlobalVar(name string, pt code.PrimaryType) {
 	code.SetAx()
 }
 
+func EmitLoadGlobalPtr(name string) {
+	emit("lea", "rax", "["+name+"]", "Load pointer to global variable '"+name+"'")
+	code.SetAx()
+}
+
 // ====================================================================================
 //  ASSIGN
 // ====================================================================================

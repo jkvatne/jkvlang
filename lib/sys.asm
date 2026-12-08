@@ -543,7 +543,7 @@ _invert_err:
 ; syscall will call any dll function that is reachable
 ; The address of the function should be in rdi, arg count *8 in rbx
 ; All parameters should be on the stack
-; The result is typically in rax
+; The result, if any, is in rax (not on stack).
 _syscall:
     push rbp              ; Save old frame pointer
     mov rbp, rsp          ; Setup new frame pointer

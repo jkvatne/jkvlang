@@ -121,6 +121,10 @@ const (
 
 )
 
+const vertices F32arr = {
+    -0.5, -0.5,  1.0, 0.0, 0.0,  // Bottom left   x ,y,  r, g, b
+    0.5, -0.5,  0.0, 1.0, 0.0,  // Bottom right
+    0.0,  0.5,  0.0, 0.0, 1.0}  // Top center
 
 
 const fragment_shader_text String = "
@@ -387,10 +391,10 @@ func main() {
     glUniformMatrix4fv = call(wglGetProcAddress, cptr("glUniformMatrix4fv"))
     print("After reading procAddress: glGetError=%d", call(glGetError))
 
-    vertices = new(F32arr, 15)
-    append(vertices, F32(-0.5), F32(-0.5),  F32(1.0), F32(0.0), F32(0.0),  // Bottom left   x ,y,  r, g, b
-                      F32(0.5), F32(-0.5),  F32(0.0), F32(1.0), F32(0.0),  // Bottom right
-                      F32(0.0),  F32(0.5),  F32(0.0), F32(0.0), F32(1.0))  // Top center
+    // vertices = new(F32arr, 15)
+    // append(vertices, F32(-0.5), F32(-0.5),  F32(1.0), F32(0.0), F32(0.0),  // Bottom left   x ,y,  r, g, b
+    //                   F32(0.5), F32(-0.5),  F32(0.0), F32(1.0), F32(0.0),  // Bottom right
+    //                   F32(0.0),  F32(0.5),  F32(0.0), F32(0.0), F32(1.0))  // Top center
 
     print("-----------------------")
 
@@ -467,7 +471,7 @@ func main() {
     vpos_location = 0;
     vcol_location = 1;
     ret = call(glGenVertexArrays, 1, ptr(vertex_array))
-        print("glGenVertexArrays glError=%d", call(glGetError))
+        print("glGenVertexArrays=%d glError=%d", vertex_array, call(glGetError))
     ret = call(glBindVertexArray, vertex_array)
         print("glBindVertexArray glError=%d", call(glGetError))
 
@@ -483,7 +487,6 @@ func main() {
 
 
     // Set background dark yellow
-    one = F32(0.5)
     ret = call(pClearColor, F32(0.5), F32(0.5), F32(0.1), U64(0x3f000000))
     print("pClearColor glError=%d", call(glGetError))
     ret = call(pClear, U64(0x4100))
@@ -496,7 +499,7 @@ func main() {
     loop {
 
         ret = call(glViewport,0, 0, 640, 480);
-        print("glViewport glError=%d w=%d h=%d", call(glGetError), 640, 480)
+        //print("glViewport glError=%d w=%d h=%d", call(glGetError), 640, 480)
 
         ret = call(glUseProgram, program)
         print("glUseProgram %d, glError=%d", program, call(glGetError))
