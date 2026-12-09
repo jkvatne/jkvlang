@@ -240,7 +240,7 @@ func main() {
     wcheck("RegisterClassExA")
 
     // Create window
-    hwnd  = call(CreateWindowExA,
+    hWnd  = call(CreateWindowExA,
     		0x40000,
     		windowClass,
     		cptr(window_name),
@@ -250,7 +250,7 @@ func main() {
     		0, 0, hInstance, 0)
     wcheck("CreateWindowExA")
 
-    dc = call(GetDC, hwnd)
+    dc = call(GetDC, hWnd)
         wcheck("GetDC")
 
     opengl32 = load_library("opengl32.dll")
@@ -337,16 +337,6 @@ func main() {
     ret = call(gpGetString, 0x1F02)  // Open-GL Version name
         print("OpenGl version is %s", ret)
 
-    print("-------- Clear screen -------------")
-    ret = call(gpClearColor, U64(0x3f000000), U64(0), U64(0), U64(0x3f000000))
-    check(glGetError, "ClearColor")
-    ret = call(gpClear, U64(0x4100))
-    check(glGetError, "ClearColor")
-    ret = call(pSwapBuffers, dc)
-    wcheck("ClearColor")
-    ret = call(ShowWindow, hwnd, 1)
-    wcheck("ClearColor")
-
     print("------ Load vertex shader -----------")
     vertex_shader = call(gpCreateShader, VERTEX_SHADER)
         check(glGetError, "glCreateShader")
@@ -372,7 +362,6 @@ func main() {
 
     fragment_shader = call(gpCreateShader, FRAGMENT_SHADER)
         check(glGetError, "gpCreateShader")
-
     fst = new(PtrArr, 2)
     append(fst, cptr(fragment_shader_text))
     ret = call(gpShaderSource, fragment_shader, 1, cptr(fst), 0)
@@ -435,8 +424,11 @@ func main() {
         check(glGetError, "gpClearColor")
     ret = call(gpClear, U64(0x4100))
         check(glGetError, "gpClear")
+
+    call(ShowWindow, hWnd, 1)
+        wcheck("ShowWindow")
     ret = call(pSwapBuffers, dc)
-        wcheck("SwapBuffers")
+        wcheck("pSwapBuffers")
 
     print("-------Start loop------------")
 
@@ -455,7 +447,7 @@ func main() {
         wcheck("pSwapBuffers")
 
         msg = new(Msg)
-		ret = call(GetMessageA, msg, hwnd, 0, 0, 1)
+		ret = call(GetMessageA, msg, hWnd, 0, 0, 1)
 		if ret != 1 {
 			print("Quit: GetMessageA=%d", ret)
 			break
