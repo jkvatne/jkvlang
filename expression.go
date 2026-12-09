@@ -190,6 +190,9 @@ func AssignStruct(lvalue *ValueDef, isNew bool) (err error) {
 }
 
 func AssignVariableExpression(op Token, lvalue *ValueDef, value *ValueDef, isNew bool) error {
+	if lvalue.Offset == 0 {
+		return fmt.Errorf("Can not assign to %s", lvalue.localVar.Name)
+	}
 	if lvalue.Typ.Pt == code.TYP_STRING && value.Typ.Pt == code.TYP_STRING {
 		if op == TOK_ASSIGN {
 			// Handle assigning a string expression to a string variable
