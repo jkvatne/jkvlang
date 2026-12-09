@@ -281,10 +281,8 @@ func main() {
 
     wglGetProcAddress = get_proc_address(opengl32, "wglGetProcAddress")
         check(glGetError, "wglGetProcAddress")
-        print("wglGetProcAddress=%llx", wglGetProcAddress)
 	gpGetString = call(wglGetProcAddress, cptr("glGetString"))
         check(glGetError, "gpGetString")
-        print("1.gpGetString=%llx", gpGetString)
 	gpClearColor = call(wglGetProcAddress, cptr("glClearColor"))
         check(glGetError, "gpGetString")
 	gpClear = call(wglGetProcAddress, cptr("glClear"))
@@ -341,35 +339,30 @@ func main() {
 
     print("-------- Clear screen -------------")
     ret = call(gpClearColor, U64(0x3f000000), U64(0), U64(0), U64(0x3f000000))
-        print("ClearColor")
-
+    check(glGetError, "ClearColor")
     ret = call(gpClear, U64(0x4100))
-        print("glClear")
-
+    check(glGetError, "ClearColor")
     ret = call(pSwapBuffers, dc)
-        print("pSwapBuffers=%d, lasterror=%d", ret, call(GetLastError, 0))
+    wcheck("ClearColor")
     ret = call(ShowWindow, hwnd, 1)
-        print("ShowWindow=%d, lasterror=%d", ret, call(GetLastError, 0))
+    wcheck("ClearColor")
 
     print("------ Load vertex shader -----------")
-    print("gpCreateShader=%llx", gpCreateShader)
     vertex_shader = call(gpCreateShader, VERTEX_SHADER)
-    print("vertex_shader=%d glError=%d", vertex_shader, call(glGetError))
+        check(glGetError, "glCreateShader")
 
     vst = new(PtrArr, 8)
     append(vst, cptr(vertex_shader_text))
     ret = call(gpShaderSource, vertex_shader, 1, cptr(vst), 0)
-        print("gpShaderSource glError=%d", call(glGetError))
-
+        check(glGetError, "gpShaderSource")
     ret = call(gpCompileShader, vertex_shader)
-        print("gpCompileShader glError=%d", call(glGetError))
+        check(glGetError, "gpCompileShader")
 
     ok = false
     ret = call(gpGetShaderiv, vertex_shader, COMPILE_STATUS, ptr(ok))
     if ok==0 {
         logLength = -1
 		ret = call(gpGetShaderiv, vertex_shader, INFO_LOG_LENGTH, ptr(logLength))
-		//print("vertex_shader log length=%d", logLength)
 		s = new(String, logLength+16)
 		ret = call(gpGetShaderInfoLog, vertex_shader, logLength, 0, cptr(s))
 		print("%s", s)
@@ -378,15 +371,14 @@ func main() {
     print("--------- Load fragment shader -----------")
 
     fragment_shader = call(gpCreateShader, FRAGMENT_SHADER)
-        print("fragment_shader=%d glError=%d", fragment_shader, call(glGetError))
+        check(glGetError, "gpCreateShader")
 
     fst = new(PtrArr, 2)
     append(fst, cptr(fragment_shader_text))
     ret = call(gpShaderSource, fragment_shader, 1, cptr(fst), 0)
-        print("gpShaderSource, glError=%d", call(glGetError))
-
+        check(glGetError, "gpShaderSource")
     ret = call(gpCompileShader, fragment_shader)
-        print("gpCompileShader glError=%d", call(glGetError))
+        check(glGetError, "gpCompileShader")
 
     ok = false
     ret = call(gpGetShaderiv, fragment_shader, COMPILE_STATUS, ptr(ok))
@@ -397,71 +389,70 @@ func main() {
 		ret = call(gpGetShaderInfoLog, fragment_shader, logLength, 0, cptr(s))
 		print("%s", s)
     }
-    print("--------- Create program -----------")
 
+    print("--------- Create program -----------")
     program = call(gpCreateProgram)
-        print("gpCreateProgram %d,  glError=%d", program, call(glGetError))
+        check(glGetError, "gpCreateProgram")
 
     ret = call(gpAttachShader, program, vertex_shader)
-        print("gpAttachShader  vertex_shader glError=%d", call(glGetError))
-
+        check(glGetError, "gpAttachShader")
     ret = call(gpAttachShader, program, fragment_shader)
-        print("gpAttachShader fragment_shader glError=%d", call(glGetError))
-
+        check(glGetError, "gpAttachShader")
     ret = call(gpLinkProgram, program)
-        print("gpLinkProgram glError=%d", call(glGetError))
+        check(glGetError, "gpLinkProgram")
 
     print("-----------Generate buffers------------")
 
     vertex_buffer = U32(0)
 	ret = call(gpGenBuffers, 1, ptr(vertex_buffer))
-        print("gpGenBuffers glError=%d", call(glGetError))
+        check(glGetError, "gpGenBuffers")
 	ret = call(gpBindBuffer, ARRAY_BUFFER, vertex_buffer)
-        print("gpBindBuffer glError=%d", call(glGetError))
+        check(glGetError, "gpBindBuffer")
 	ret = call(gpBufferData, ARRAY_BUFFER, 3*5*4, cptr(vertices), STATIC_DRAW)
-        print("gpBufferData glError=%d", call(glGetError))
+        check(glGetError, "gpBufferData")
 
     vertex_array = 0
     vpos_location = 0;
     vcol_location = 1;
     ret = call(gpGenVertexArrays, 1, ptr(vertex_array))
-        print("gpGenVertexArrays=%d glError=%d", vertex_array, call(glGetError))
+        check(glGetError, "gpGenVertexArrays")
     ret = call(gpBindVertexArray, vertex_array)
-        print("gpBindVertexArray glError=%d", call(glGetError))
+        check(glGetError, "gpBindVertexArray")
 
     ret = call(gpEnableVertexAttribArray, vpos_location)
-        print("gpEnableVertexAttribArray glError=%d", call(glGetError))
+        check(glGetError, "gpEnableVertexAttribArray")
     ret = call(gpVertexAttribPointer, vpos_location, 4, FLOAT, FALSE, 20, 0);
-        print("gpVertexAttribPointer glError=%d", call(glGetError))
+        check(glGetError, "gpVertexAttribPointer")
 
     ret = call(gpEnableVertexAttribArray, vcol_location)
-        print("gpEnableVertexAttribArray  glError=%d", call(glGetError))
+        check(glGetError, "gpEnableVertexAttribArray")
     ret = call(gpVertexAttribPointer, vcol_location, 4, FLOAT, FALSE, 20, 8);
-        print("gpVertexAttribPointer  glError=%d", call(glGetError))
+        check(glGetError, "gpVertexAttribPointer")
 
 
     // Set background dark yellow
     ret = call(gpClearColor, F32(0.5), F32(0.5), F32(0.1), U64(0x3f000000))
-        print("gpClearColor glError=%d", call(glGetError))
+        check(glGetError, "gpClearColor")
     ret = call(gpClear, U64(0x4100))
-        print("gpClear glError=%d", call(glGetError))
+        check(glGetError, "gpClear")
     ret = call(pSwapBuffers, dc)
+        wcheck("SwapBuffers")
 
     print("-------Start loop------------")
 
     loop {
 
         ret = call(gpViewport,0, 0, 640, 480);
-        //print("glViewport glError=%d w=%d h=%d", call(glGetError), 640, 480)
+        check(glGetError, "gpViewport")
 
         ret = call(gpUseProgram, program)
-        print("glUseProgram %d, glError=%d", program, call(glGetError))
+        check(glGetError, "gpUseProgram")
 
         ret = call(gpDrawArrays, TRIANGLES, 0, 3)
-        print("glDrawArrays glError=%d", call(glGetError))
+        check(glGetError, "gpDrawArrays")
 
         ret = call(pSwapBuffers, dc)
-		print("pSwapBuffers, lasterror=%d", call(GetLastError))
+        wcheck("pSwapBuffers")
 
         msg = new(Msg)
 		ret = call(GetMessageA, msg, hwnd, 0, 0, 1)
