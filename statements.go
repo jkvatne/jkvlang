@@ -13,7 +13,7 @@ func ParseOnFail(s *State) error {
 	s.next()
 	if len(s.currentFuncDef.returnTypes) == 0 {
 		// Jump to exit
-		EmitJumpOnError(s.returnLbl)
+		EmitJumpOnNoError(s.returnLbl)
 	} else {
 		EmitComment("Check err and handle it")
 		// Evaluate statemend after onfail
@@ -161,13 +161,14 @@ func ParseStatement(s *State) (err error) {
 		}
 		code.OutputArgCode()
 		// Handle error returned from function.
-		if s.token == TOK_ELSE {
+		if s.token == TOK_ELSE || s.token == TOK_ONFAIL {
 			s.next()
 			lbl := code.NewLabel()
 			EmitJumpOnError(lbl)
 			s.BlockLevel++
 			slog.Debug("Block: increase BlockLevel", "BlockLevel", s.BlockLevel)
 			err = ParseStatement(s)
+			s.HasReturned = false
 			s.BlockLevel--
 			slog.Debug("Block: decrease BlockLevel", "BlockLevel", s.BlockLevel)
 			EmitLabel(lbl, "")

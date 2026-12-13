@@ -1,0 +1,20 @@
+func bar(n I32) {
+    if n>3 {
+        fail("Failed i>n")
+    }
+    print("bar nofail")
+}
+
+func foo(n I32) I32 {
+    // Test handling fail i called function.
+    // Note the both "or" and "onfail" and "else" can be used
+    bar(5) or return 0
+    return 1
+}
+
+func main() {
+    i = foo(4)
+    print("i=%d, Error : %s", i, cptr(err))
+    assert(err=="Failed i>n","Assert on error failed")
+    err=0
+}

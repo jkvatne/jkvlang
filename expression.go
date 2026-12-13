@@ -910,7 +910,9 @@ func ParseVarOrFunc(s *State) ([]*ValueDef, error) {
 	}
 
 	if localVar.IsGlobal {
-		if localVar.constValue != "" {
+		if localVar.Name == "err" {
+			EmitLoadErr()
+		} else if localVar.constValue != "" {
 			value.StringValue = localVar.constValue
 			value.IsConst = true
 		} else if localVar.Typ.Pt.IsInteger() {
@@ -921,8 +923,6 @@ func ParseVarOrFunc(s *State) ([]*ValueDef, error) {
 		} else {
 			return nil, fmt.Errorf("unsupported type for global variable \"%s\"", localVar.Name)
 		}
-	} else if localVar.Name == "err" {
-		EmitLoadErr()
 	} else if localVar.Typ == nil {
 		// New local variable without type
 	} else if localVar.Typ.Pt.IsFloat() {

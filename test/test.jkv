@@ -1,19 +1,18 @@
-const pow10Tab U64arr = {
-	0xfa8fd5a0081c0289, 0xe8cd3796329f1bac, // 1e-348 * 2**1284
-	0x9c99e58405118196, 0xf18042bddfa3714b, // 1e-347 * 2**1280
+func bar(n I32) {
+    if n>3 {
+        fail("Failed i>n")
+    }
+    print("bar nofail")
 }
 
-const vertices F32arr = {
-    -0.5, -0.5,  1.0, 0.0, 0.0, // Bottom left   x ,y,  r, g, b
-    0.5, -0.5,  0.0, 1.0, 0.0,  // Bottom right
-    0.0,  0.5,  0.0, 0.0, 1.0   // Top center
+func foo(n I32) I32 {
+    bar(5) onfail return 0
+    return 1
 }
-
 
 func main() {
-    a=1
-    //print("%llx", pow10Tab[1])
-    //print("%f", vertices[2])
-    p=cptr(vertices)
-    print("%llx", p)
+    i = foo(4)
+    print("i=%d, Error : %s", i, cptr(err))
+    assert(err=="Failed i>n","Assert on error failed")
+    err=0
 }

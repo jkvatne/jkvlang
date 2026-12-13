@@ -314,9 +314,8 @@ func parse_formal_args(s State) ArgList {
         n=0
         if s.token==TOK_ID {
             n++
-            id = s.token_string
-            typ = s.token_string
-            print("Arg%d=%s with type %s", n, id, typ)
+            //id = s.token_string
+            print("Arg%d=%s with type %s", n, s.token_string, "unknown")
             next_token(s)
         } else {
             break
@@ -337,7 +336,6 @@ func parse_func_call(s State, id String) {
 }
 
 func parse_assign(s State) {
-
 }
 
 func parse_return(s State) {
@@ -383,14 +381,14 @@ func parse_typedefs(s State) {
 func parse_statement(s State) {
     print("parse_statement. token=%s %d", s.token_string, s.token)
     if s.token==TOK_ID {
-        id = s.token_string
         s.next_token()
         if s.token==TOK_LPAR {
             print("parse_func_call")
-            s.parse_func_call(id)
+            s.parse_func_call(s.token_string)
         } else {
-            print("parse_assign")
+            print("parse_assign 1")
             s.parse_assign()
+            print("parse_assign 2")
         }
     } else if s.token==TOK_RETURN {
         s.next_token()
@@ -421,7 +419,12 @@ func parse_statement(s State) {
     } else if s.token==TOK_APPEND {
         s.next_token()
         s.parse_append()
+    } else {
+        //s.next_token()
+        print(">>Unknown token")
+        fail("Unknown token")
     }
+    print("Exit parse_statement")
 }
 
 func parse_statements(s State) {
@@ -433,10 +436,12 @@ func parse_statements(s State) {
 		// s.CollectNextLine()
 		// code.EmitLineNo(s.currentLine)
 		parse_statement(s)
+        print("parse_statements 1")
 		if s.token == TOK_SEMICOLON {
 			s.next_token()
 		}
 		// code.SetUndef()
+		print("parse_statements 2")
 	}
 }
 

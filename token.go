@@ -162,7 +162,7 @@ var TokenNames = [...]string{
 	TOK_INV_SHL:     "INV_SHL",
 	TOK_INV_SHR:     "INV_SHR",
 	TOK_SYSCALL:     "SYSCALL",
-	TOK_ONFAIL:      "HASH",
+	TOK_ONFAIL:      "ONFAIL",
 	TOK_IMPORT:      "IMPORT",
 	TOK_PACKAGE:     "PACKAGE",
 	TOK_AS:          "AS",
@@ -179,7 +179,12 @@ func isHex(ch rune) bool {
 }
 
 func isAlfa(ch rune) bool {
-	return ch >= 'A' && ch <= 'Z' || ch >= 'a' && ch <= 'z' || ch == '@' || ch == '$' || ch == '~' || ch == '#' || ch == '_'
+	return ch >= 'A' && ch <= 'Z' || ch >= 'a' && ch <= 'z'
+}
+
+func isNameChar(ch rune) bool {
+	return isAlfa(ch) || isNum(ch) || ch == '@' || ch == '$' || ch == '~' ||
+		ch == '#' || ch == '_'
 }
 
 func (t Token) Name() string {
@@ -214,7 +219,7 @@ func (s *State) nextChar() {
 		code.NextLineNum++
 	}
 	if s.p >= len(s.text) {
-		s.ch2 = 0
+		s.ch2 = 1
 		s.token = TOK_EOF
 	} else {
 		s.ch2, n = utf8.DecodeRune(s.text[s.p:])
@@ -472,7 +477,7 @@ func (s *State) next() {
 			s.token = TOK_QMARK
 		case isAlfa(s.ch1):
 			s.tokenString = string(s.ch1)
-			for isAlfaNum(s.ch2) {
+			for isNameChar(s.ch2) {
 				s.nextChar()
 				s.tokenString += string(s.ch1)
 			}
@@ -522,6 +527,8 @@ func (s *State) next() {
 				s.token = TOK_SYSCALL
 			case "onfail":
 				s.token = TOK_ONFAIL
+			case "or":
+				s.token = TOK_ONFAIL
 			case "packed":
 				s.token = TOK_PACKED
 			}
@@ -546,9 +553,11 @@ func (s *State) next() {
 		case s.ch1 == '}':
 			s.token = TOK_RBRACE
 			s.tokenString = "}"
-		default:
+		case s.ch1 == 1:
 			s.token = TOK_EOF
 			s.tokenString = "EOF"
+		default:
+			panic("Unknown character " + s.tokenString)
 		}
 		break
 	}

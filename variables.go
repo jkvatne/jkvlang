@@ -32,7 +32,7 @@ var LastGlobalConstType *TypeDef
 
 func InitVarDefs() {
 	VarDefs = make(map[string]*VarDef)
-	VarDefs["err"] = &VarDef{Name: "err", Typ: &I64Type, IsGlobal: true}
+	VarDefs["err"] = &VarDef{Name: "err", Typ: &StringType, IsGlobal: true}
 	VarDefs["argc"] = &VarDef{Name: "argc", Typ: &I64Type, IsGlobal: true}
 	VarDefs["argv"] = &VarDef{Name: "argv", Typ: &I64Type, IsGlobal: true}
 	VarDefs["env"] = &VarDef{Name: "env", Typ: &I64Type, IsGlobal: true}

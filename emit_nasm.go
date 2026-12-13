@@ -877,7 +877,7 @@ func EmitJumpOnError(label int) {
 
 func EmitJumpOnNoError(label int) {
 	emit("or", "r15", "r15", "Check error in r15")
-	emit("jz", Label(label), "", "Jump on error")
+	emit("jz", Label(label), "", "Jump on no error")
 }
 
 // EmitNegateF64 will negate the 64bit float value in rax
