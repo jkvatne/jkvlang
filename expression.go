@@ -494,7 +494,7 @@ func ParseFuncCall(s *State, id string, returnSomething bool, arg1Value *ValueDe
 		f = FindFuncDefFromParList(s.Mangle(id), TypeListVal(values), false)
 	}
 	if f == nil {
-		return nil, fmt.Errorf("function %s with wrong parameters", id)
+		return nil, fmt.Errorf("did not find function '%s'. Wrong parameters?", id)
 	}
 
 	for parNo, value := range values {

@@ -61,6 +61,8 @@ const (
 	PFD_SUPPORT_OPENGL   = 32
 	PFD_DOUBLEBUFFER     = 1
 	PFD_TYPE_RGBA        = 0
+	WS_CLIPSIBLINGS = 0x04000000
+	WS_CLIPCHILDREN = 0x02000000
 )
 
 const (
@@ -210,7 +212,7 @@ type Colors = []F32
 func check(glGetError Ptr, text String) {
     e = call(glGetError)
     if e!=0 {
-        print("glGetError=%d", e)
+        print("%s, glGetError=%d", text, e)
         exit(1)
     }
 }
@@ -227,6 +229,23 @@ func main() {
     print("Hello Triangle, using JKV")
     hInstance = U64(0)
 
+    opengl32 = load_library("opengl32.dll")
+        wcheck("load opengl32")
+
+    glGetError = get_proc_address(opengl32, "glGetError")
+
+    wglMakeCurrent = get_proc_address(opengl32, "wglMakeCurrent")
+        wcheck("wglMakeCurrent")
+
+    gdi32 = load_library("gdi32.dll")
+        wcheck("gdi32")
+
+    pSwapBuffers =  get_proc_address(gdi32, "SwapBuffers")
+        wcheck("SwapBuffers")
+
+    pSetPixelFormat =  get_proc_address(gdi32, "SetPixelFormat")
+        wcheck("SetPixelFormat")
+
     // Register window class
     c = new(WndClassEx)
     c.cbSize = 80
@@ -240,45 +259,57 @@ func main() {
     wcheck("RegisterClassExA")
 
     // Create window
-    hWnd  = call(CreateWindowExA,
-    		0x40000,
+    fakeWnd  = call(CreateWindowExA,
+            0x40000,
     		windowClass,
     		cptr(window_name),
-    		WS_MAXIMIZEBOX|WS_MINIMIZEBOX|WS_THICKFRAME|WS_SYSMENU|WS_CAPTION,  // Style
+    		WS_CLIPSIBLINGS| WS_CLIPCHILDREN,
+    		//WS_MAXIMIZEBOX|WS_MINIMIZEBOX|WS_THICKFRAME|WS_SYSMENU|WS_CAPTION,  // Style
     		0, 0,          // x, y
     		800, 500,      // w, h
     		0, 0, hInstance, 0)
-    wcheck("CreateWindowExA")
+    wcheck("CreateWindow fake -")
 
-    dc = call(GetDC, hWnd)
+    fakeDC = call(GetDC, fakeWnd)
         wcheck("GetDC")
 
-    opengl32 = load_library("opengl32.dll")
-        wcheck("load opengl32")
 
-    glGetError = get_proc_address(opengl32, "glGetError")
+    fakePFD = new(PIXELFORMATDESCRIPTOR)
+    fakePFD.nSize = 40
+    fakePFD.nVersion = 1
+    fakePFD.dwFlags = PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER
+    fakePFD.iPixelType = PFD_TYPE_RGBA
+    fakePFD.cColorBits = 32
+    fakePFD.cAlphaBits = 8
+    fakePFD.cDepthBits = 24
 
-    pMakeCurrent = get_proc_address(opengl32, "wglMakeCurrent")
-        wcheck("wglMakeCurrent")
+    fakePFDID = call(ChoosePixelFormat, fakeDC, fakePFD)
+    wcheck("ChoosePixelFormat")
 
-    gdi32 = load_library("gdi32.dll")
-        wcheck("gdi32")
+    ret = call(SetPixelFormat, fakeDC, fakePFDID, fakePFD)
+    wcheck("SetPixelFormat")
 
-    pSwapBuffers =  get_proc_address(gdi32, "SwapBuffers")
-        wcheck("SwapBuffers")
-
-    pSetPixelFormat =  get_proc_address(gdi32, "SetPixelFormat")
-        wcheck("SetPixelFormat")
-
-   	ok = call(pSetPixelFormat, dc, 1, 0)
-        wcheck("SetPixelFormat")
-
-	rc = call(wglCreateContext, dc)
+    fakeRC = call(wglCreateContext, fakeDC)
         // Generates false lasterror 126
 
-    ok = call(pMakeCurrent, dc, rc)
-        wcheck("MakeCurrent")
+    ok = call(wglMakeCurrent, fakeDC, fakeRC)
+        wcheck("wglMakeCurrent")
 
+    wglGetProcAddress = get_proc_address(opengl32, "wglGetProcAddress")
+
+    wglChoosePixelFormatARB = call(wglGetProcAddress, cptr("wglChoosePixelFormatARB"))
+        check(glGetError, "wglGetProcAddress")
+        if I64(wglChoosePixelFormatARB)==0 {
+            print("Error, wglChoosePixelFormatARB=0")
+            exit(1)
+        }
+
+    wglCreateContextAttribsARB = call(wglGetProcAddress, cptr("wglCreateContextAttribsARB"))
+        check(glGetError, "wglGetProcAddress")
+        if I64(wglCreateContextAttribsARB)==0 {
+            print("Error, wglCreateContextAttribsARB=0")
+            exit(1)
+        }
     wglGetProcAddress = get_proc_address(opengl32, "wglGetProcAddress")
         check(glGetError, "wglGetProcAddress")
 	gpGetString = call(wglGetProcAddress, cptr("glGetString"))
@@ -336,6 +367,76 @@ func main() {
         print("OpenGl version is %s", ret)
     ret = call(gpGetString, 0x1F02)  // Open-GL Version name
         print("OpenGl version is %s", ret)
+
+
+    print("------ Create window ------------")
+    hWnd  = call(CreateWindowExA,
+                0x40000,
+        		windowClass,
+        		cptr(window_name),
+        		WS_CLIPSIBLINGS|WS_CLIPCHILDREN|WS_MAXIMIZEBOX|WS_MINIMIZEBOX|WS_THICKFRAME|WS_SYSMENU|WS_CAPTION,  // Style
+        		0, 0,          // x, y
+        		800, 500,      // w, h
+        		0, 0, hInstance, 0)
+        wcheck("CreateWindowExA")
+    hDc = call(GetDC, hWnd)
+        wcheck("GetDC")
+
+	pixelAttribs = new(I32arr, 32)
+	append(pixelAttribs,
+		WGL_DRAW_TO_WINDOW_ARB, 1,
+		WGL_SUPPORT_OPENGL_ARB, 1,
+		WGL_DOUBLE_BUFFER_ARB, 1,
+		WGL_PIXEL_TYPE_ARB, WGL_TYPE_RGBA_ARB,
+		WGL_ACCELERATION_ARB, WGL_FULL_ACCELERATION_ARB,
+		WGL_COLOR_BITS_ARB, 32,
+		WGL_ALPHA_BITS_ARB, 8,
+		WGL_DEPTH_BITS_ARB, 24,
+		WGL_STENCIL_BITS_ARB, 8,
+		WGL_SAMPLE_BUFFERS_ARB, 1,
+		WGL_SAMPLES_ARB, 4,
+		0
+	)
+    numFormats = 0
+    pixelFormatID = 0
+
+    print("Calling choose pixel format arb %llx", wglChoosePixelFormatARB)
+    ret = call(wglChoosePixelFormatARB,hDc, cptr(pixelAttribs), 0, 1, ptr(pixelFormatID), ptr(numFormats))
+    if ret==0 || numFormats==0 {
+        print("Error, wglChoosePixelFormatARG failed")
+        exit(1)
+    }
+    print("Done choose pixel format arb")
+
+    pfd = new(PIXELFORMATDESCRIPTOR)
+    call(DescribePixelFormat, hDc, pixelFormatID, 80, pfd)
+    wcheck("DescribePixelFormat")
+
+    call(SetPixelFormat, hDc, pixelFormatID, pfd)
+    wcheck("SetPixelFormat")
+
+    print("Done SetPixelFormat")
+
+    contextAttribs = new(I32arr, 32)
+
+	append(contextAttribs,
+		WGL_CONTEXT_MAJOR_VERSION_ARB, 3,  // major version
+		WGL_CONTEXT_MINOR_VERSION_ARB, 3,  // minor version
+		WGL_CONTEXT_PROFILE_MASK_ARB, WGL_CONTEXT_CORE_PROFILE_BIT_ARB,
+//		WGL_CONTEXT_FLAGS_ARB, WGL_CONTEXT_DEBUG_BIT_ARB,
+		0, 0)
+
+    hRc = call(wglCreateContextAttribsARB, hDc, 0, cptr(contextAttribs))
+    if hRc==0 {
+        print("Error, wglChoosePixelFormatARG failed")
+        exit(1)
+    }
+    // Delete old temporary context and window
+    ret = call(wglMakeCurrent, 0, 0)
+    ret = call(wglDeleteContext,fakeRC)
+    ret = call(ReleaseDC,fakeWnd, fakeDC)
+    ret = call(DestroyWindow, fakeWnd)
+    ret = call(wglMakeCurrent, hDc, hRc)
 
     print("------ Load vertex shader -----------")
     vertex_shader = call(gpCreateShader, VERTEX_SHADER)
@@ -427,7 +528,7 @@ func main() {
 
     call(ShowWindow, hWnd, 1)
         wcheck("ShowWindow")
-    ret = call(pSwapBuffers, dc)
+    ret = call(pSwapBuffers, hDc)
         wcheck("pSwapBuffers")
 
     print("-------Start loop------------")
@@ -443,7 +544,7 @@ func main() {
         ret = call(gpDrawArrays, TRIANGLES, 0, 3)
         check(glGetError, "gpDrawArrays")
 
-        ret = call(pSwapBuffers, dc)
+        ret = call(pSwapBuffers, hDc)
         wcheck("pSwapBuffers")
 
         msg = new(Msg)

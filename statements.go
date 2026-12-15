@@ -205,6 +205,9 @@ func ParseStatement(s *State) (err error) {
 	case TOK_SYSCALL:
 		s.next()
 		err = ParseSyscall(s)
+		if err != nil {
+			return err
+		}
 		code.OutputArgCode()
 	default:
 		err = fmt.Errorf("unknown statement starting with %s", s.tokenString)
