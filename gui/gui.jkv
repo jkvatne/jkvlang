@@ -131,6 +131,7 @@ const vertices F32arr = {
     0.0,  0.5,  0.0, 0.0, 1.0,
 }
 
+const dummy1 String = "}}}"
 
 const fragment_shader_text String = "
 #version 330
@@ -140,6 +141,8 @@ void main() {
     fragment = vec4(color, 1.0);
 }
 "
+
+const dummy2 String = "{{{"
 
 const vertex_shader_text String = "
 #version 330
@@ -151,6 +154,8 @@ void main() {
     color = vCol;
 }
 "
+
+const dummy3 String = "|||"
 
 type WndClassEx = struct packed {
 	cbSize        U32
@@ -420,8 +425,8 @@ func main() {
     contextAttribs = new(I32arr, 32)
 
 	append(contextAttribs,
-		WGL_CONTEXT_MAJOR_VERSION_ARB, 3,  // major version
-		WGL_CONTEXT_MINOR_VERSION_ARB, 3,  // minor version
+		WGL_CONTEXT_MAJOR_VERSION_ARB, 4,  // major version
+		WGL_CONTEXT_MINOR_VERSION_ARB, 1,  // minor version
 		WGL_CONTEXT_PROFILE_MASK_ARB, WGL_CONTEXT_CORE_PROFILE_BIT_ARB,
 //		WGL_CONTEXT_FLAGS_ARB, WGL_CONTEXT_DEBUG_BIT_ARB,
 		0, 0)
@@ -431,18 +436,21 @@ func main() {
         print("Error, wglChoosePixelFormatARG failed")
         exit(1)
     }
+
     // Delete old temporary context and window
     ret = call(wglMakeCurrent, 0, 0)
     ret = call(wglDeleteContext,fakeRC)
     ret = call(ReleaseDC,fakeWnd, fakeDC)
     ret = call(DestroyWindow, fakeWnd)
+
+    // Make new context current
     ret = call(wglMakeCurrent, hDc, hRc)
 
     print("------ Load vertex shader -----------")
     vertex_shader = call(gpCreateShader, VERTEX_SHADER)
-        check(glGetError, "glCreateShader")
+        check(glGetError, "glCreateShader vertex")
 
-    vst = new(PtrArr, 8)
+    vst = new(PtrArr, 1)
     append(vst, cptr(vertex_shader_text))
     ret = call(gpShaderSource, vertex_shader, 1, cptr(vst), 0)
         check(glGetError, "gpShaderSource")
@@ -452,17 +460,19 @@ func main() {
     ok = false
     ret = call(gpGetShaderiv, vertex_shader, COMPILE_STATUS, ptr(ok))
     if ok==0 {
+        print("Error compiling vertex shader")
         logLength = -1
 		ret = call(gpGetShaderiv, vertex_shader, INFO_LOG_LENGTH, ptr(logLength))
 		s = new(String, logLength+16)
 		ret = call(gpGetShaderInfoLog, vertex_shader, logLength, 0, cptr(s))
-		print("%s", s)
+		print("Shader error %s", s)
+		exit(2)
     }
 
     print("--------- Load fragment shader -----------")
 
     fragment_shader = call(gpCreateShader, FRAGMENT_SHADER)
-        check(glGetError, "gpCreateShader")
+        check(glGetError, "gpCreateShader fragment")
     fst = new(PtrArr, 2)
     append(fst, cptr(fragment_shader_text))
     ret = call(gpShaderSource, fragment_shader, 1, cptr(fst), 0)
@@ -473,11 +483,13 @@ func main() {
     ok = false
     ret = call(gpGetShaderiv, fragment_shader, COMPILE_STATUS, ptr(ok))
     if ok==0 {
+        print("Error compiling vertex shader")
         logLength = -1
 		ret = call(gpGetShaderiv, fragment_shader, INFO_LOG_LENGTH, ptr(logLength))
 		s = new(String, logLength+16)
 		ret = call(gpGetShaderInfoLog, fragment_shader, logLength, 0, cptr(s))
 		print("%s", s)
+		exit(3)
     }
 
     print("--------- Create program -----------")

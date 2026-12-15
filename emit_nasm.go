@@ -1159,7 +1159,9 @@ func EmitSkipLenCapForPrint() {
 	emit("or", "rax", "rax", "")
 	lbl := code.NewLabel()
 	emit("jnz", Label(lbl), "", "")
-	emit("mov", "qword [rsp]", "str0", "")
+	// emit("mov", "qword [rsp]", "str0", "")
+	emit("mov", "r15", "31", "31 means nil string in print statement")
+	emit("call", "_exit", "", "")
 	EmitLabel(lbl, "")
 	emit("add", "dword [rsp]", "8", "Skip len/cap of print argument literal string")
 }

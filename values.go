@@ -65,7 +65,6 @@ func LiteralInit() {
 	AddLiteral("")
 	F64LiteralDefs = make([]float64, 0, 20)
 	F32LiteralDefs = make([]float32, 0, 20)
-	StringLiteralDefs = make([]string, 0, 20)
 	SliceLiteralDefs = make([]*SliceLit, 0, 20)
 }
 
@@ -87,6 +86,15 @@ func AddF32Lit(value float32) int {
 	}
 	F32LiteralDefs = append(F32LiteralDefs, value)
 	return len(F32LiteralDefs)
+}
+
+func StringLitNo(value string) int {
+	for i, s := range StringLiteralDefs {
+		if s == value {
+			return i
+		}
+	}
+	panic("StringLitNo: not found")
 }
 
 func AddLiteral(value string) int {

@@ -477,7 +477,9 @@ func ParseFuncCall(s *State, id string, returnSomething bool, arg1Value *ValueDe
 	if FuncCount(id) == 0 && FuncCount(name) == 0 {
 		return nil, fmt.Errorf("expected a function name, got: %s", id)
 	}
-
+	if name == "cptr" {
+		fmt.Printf("cptr")
+	}
 	// Parse the argument list and push each arg
 	// -------------------------------------------------------
 	values, err := ParseActualArgList(s, id, arg1code)
@@ -912,6 +914,10 @@ func ParseVarOrFunc(s *State) ([]*ValueDef, error) {
 	if localVar.IsGlobal {
 		if localVar.Name == "err" {
 			EmitLoadErr()
+		} else if localVar.constValue != "" && localVar.Typ.Pt == code.TYP_STRING {
+			value.StringValue = localVar.constValue
+			value.StringLitNo = StringLitNo(localVar.constValue)
+			value.IsConst = true
 		} else if localVar.constValue != "" {
 			value.StringValue = localVar.constValue
 			value.IsConst = true
