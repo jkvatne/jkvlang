@@ -1,4 +1,6 @@
-
+once (
+    wglGetProcAddress Ptr
+)
 
 type Msg = struct packed {
 	hwnd    U64
@@ -301,6 +303,7 @@ func main() {
         wcheck("wglMakeCurrent")
 
     wglGetProcAddress = get_proc_address(opengl32, "wglGetProcAddress")
+        check(glGetError, "wglGetProcAddress")
 
     wglChoosePixelFormatARB = call(wglGetProcAddress, cptr("wglChoosePixelFormatARB"))
         check(glGetError, "wglGetProcAddress")
@@ -315,8 +318,6 @@ func main() {
             print("Error, wglCreateContextAttribsARB=0")
             exit(1)
         }
-    wglGetProcAddress = get_proc_address(opengl32, "wglGetProcAddress")
-        check(glGetError, "wglGetProcAddress")
 	gpGetString = call(wglGetProcAddress, cptr("glGetString"))
         check(glGetError, "gpGetString")
 	gpClearColor = call(wglGetProcAddress, cptr("glClearColor"))
@@ -362,7 +363,6 @@ func main() {
     gpGetShaderInfoLog = call(wglGetProcAddress, cptr("glGetShaderInfoLog"))
         check(glGetError, "gpGetShaderInfoLog")
 
-    print("--------- Read opengl version- ----------")
     if gpGetString==0 {
         print("2.gpGetString=0x%llx", gpGetString)
         exit(2)
@@ -374,7 +374,6 @@ func main() {
         print("OpenGl version is %s", ret)
 
 
-    print("------ Create window ------------")
     hWnd  = call(CreateWindowExA,
                 0x40000,
         		windowClass,
@@ -411,7 +410,6 @@ func main() {
         print("Error, wglChoosePixelFormatARG failed")
         exit(1)
     }
-    print("Done choose pixel format arb")
 
     pfd = new(PIXELFORMATDESCRIPTOR)
     call(DescribePixelFormat, hDc, pixelFormatID, 80, pfd)
@@ -420,15 +418,11 @@ func main() {
     call(SetPixelFormat, hDc, pixelFormatID, pfd)
     wcheck("SetPixelFormat")
 
-    print("Done SetPixelFormat")
-
     contextAttribs = new(I32arr, 32)
-
 	append(contextAttribs,
-		WGL_CONTEXT_MAJOR_VERSION_ARB, 4,  // major version
-		WGL_CONTEXT_MINOR_VERSION_ARB, 1,  // minor version
+		WGL_CONTEXT_MAJOR_VERSION_ARB, 3,  // major version
+		WGL_CONTEXT_MINOR_VERSION_ARB, 3,  // minor version
 		WGL_CONTEXT_PROFILE_MASK_ARB, WGL_CONTEXT_CORE_PROFILE_BIT_ARB,
-//		WGL_CONTEXT_FLAGS_ARB, WGL_CONTEXT_DEBUG_BIT_ARB,
 		0, 0)
 
     hRc = call(wglCreateContextAttribsARB, hDc, 0, cptr(contextAttribs))
@@ -552,6 +546,9 @@ func main() {
 
         ret = call(gpUseProgram, program)
         check(glGetError, "gpUseProgram")
+
+        ret = call(gpClear, U64(0x4100))
+        check(glGetError, "gpClear")
 
         ret = call(gpDrawArrays, TRIANGLES, 0, 3)
         check(glGetError, "gpDrawArrays")

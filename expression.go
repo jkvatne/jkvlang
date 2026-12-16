@@ -190,6 +190,12 @@ func AssignStruct(lvalue *ValueDef, isNew bool) (err error) {
 }
 
 func AssignVariableExpression(op Token, lvalue *ValueDef, value *ValueDef, isNew bool) error {
+	if lvalue.Typ.Pt == code.TYP_PTR && lvalue.localVar != nil && lvalue.localVar.IsGlobal && lvalue.localVar.constValue == "" {
+		EmitAssertTosInRax("")
+		emit("mov", "["+lvalue.localVar.Name+"]", "rax", "")
+		code.SetUndef()
+		return nil
+	}
 	if lvalue.Offset == 0 {
 		return fmt.Errorf("Can not assign to %s", lvalue.localVar.Name)
 	}
@@ -476,9 +482,6 @@ func ParseFuncCall(s *State, id string, returnSomething bool, arg1Value *ValueDe
 	s.currentFuncCall = id
 	if FuncCount(id) == 0 && FuncCount(name) == 0 {
 		return nil, fmt.Errorf("expected a function name, got: %s", id)
-	}
-	if name == "cptr" {
-		fmt.Printf("cptr")
 	}
 	// Parse the argument list and push each arg
 	// -------------------------------------------------------
@@ -1753,6 +1756,23 @@ func ParseConsts(s *State) error {
 	return err
 }
 
+func ParseOnces(s *State) error {
+	var err error
+	if s.token == TOK_LPAR {
+		s.next()
+		for s.token != TOK_RPAR {
+			err = ParseOnce(s)
+			if err != nil {
+				break
+			}
+		}
+		s.next()
+	} else {
+		err = ParseOnce(s)
+	}
+	return err
+}
+
 func ParseSliceLiteral(s *State, id string, typ *TypeDef) error {
 	s.next()
 	lit := new(SliceLit)
@@ -1839,6 +1859,24 @@ func ParseConstValue(s *State) (*ValueDef, error) {
 	}
 	code.ArgCode = nil
 	return v[0], nil
+}
+
+func ParseOnce(s *State) error {
+	if s.token != TOK_ID {
+		return fmt.Errorf("expected id but got %s", s.tokenString)
+	}
+	id := s.tokenString
+	s.next()
+	// Now we should have a type name
+	typ, ok := TypeDefs[s.tokenString]
+	if !ok {
+		return fmt.Errorf("expected type but got %s", s.tokenString)
+	}
+	s.next()
+
+	_, err := AddGlobalOnce(s, id, typ)
+
+	return err
 }
 
 // ParseConst parses a const definition. It can either be
@@ -2025,7 +2063,9 @@ func ParseSyscall(s *State) error {
 	code.NewArgCode()
 	EmitAddToSp(1, "Make space for return value from syscall")
 	code.ConsArgCode(argNo+1, true)
-	if ok {
+	if ok && v.IsGlobal {
+		emit("mov", "rdi", "["+v.Name+"]", "Load global function pointer")
+	} else if ok {
 		emit("mov", "rdi", BpRel(v.Offset), "Syscall function address")
 	} else {
 		emit("mov", "rdi", id, "Syscall function address")

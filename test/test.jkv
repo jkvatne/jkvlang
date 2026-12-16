@@ -1,18 +1,23 @@
-func bar(n I32) {
-    if n>3 {
-        fail("Failed i>n")
-    }
-    print("bar nofail")
-}
+once (
+    wglGetProcAddress Ptr
+)
 
-func foo(n I32) I32 {
-    bar(5) onfail return 0
-    return 1
-}
+/*
+func wcheck(text String) {
+    e = call(GetLastError)
+    if e!=0 {
+        print("%s got lasterror=%d", text, e)
+        exit(3)
+    }
+}*/
 
 func main() {
-    i = foo(4)
-    print("i=%d, Error : %s", i, cptr(err))
-    assert(err=="Failed i>n","Assert on error failed")
-    err=0
+    print("Start")
+    opengl32 = load_library("opengl32.dll")
+        //wcheck("load opengl32")
+    wglGetProcAddress = get_proc_address(opengl32, "wglGetProcAddress")
+        //wcheck("load wglGetProcAddress")
+    wglChoosePixelFormatARB = call(wglGetProcAddress, cptr("wglChoosePixelFormatARB"))
+        //wcheck("load wglChoosePixelFormatARB")
+    print("Done")
 }

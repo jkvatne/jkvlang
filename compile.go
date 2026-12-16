@@ -405,6 +405,10 @@ func ScanFile(s *State, name string) (err error) {
 			s.CollectNextLine()
 			s.next()
 			err = ParseConsts(s)
+		} else if s.token == TOK_ONCE {
+			s.CollectNextLine()
+			s.next()
+			err = ParseOnces(s)
 		} else if s.token == TOK_TYPE {
 			s.CollectNextLine()
 			s.next()
@@ -523,7 +527,15 @@ func OutputEpilogue(mangledName string) error {
 			}
 		}
 	}
+
 	EmitExternals()
+	EmitSection("data")
+	for _, v := range VarDefs {
+		if v.IsOnce {
+			emit(v.Name+": dq 0", "", "", "")
+		}
+	}
+	EmitSection("bss")
 	return nil
 }
 

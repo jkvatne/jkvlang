@@ -87,6 +87,7 @@ const (
 	TOK_PACKAGE
 	TOK_AS
 	TOK_PACKED
+	TOK_ONCE
 	TOK_SIZE
 )
 
@@ -167,6 +168,7 @@ var TokenNames = [...]string{
 	TOK_PACKAGE:     "PACKAGE",
 	TOK_AS:          "AS",
 	TOK_PACKED:      "PACKED",
+	TOK_ONCE:        "ONCE",
 	TOK_SIZE:        "SIZE",
 }
 
@@ -505,6 +507,8 @@ func (s *State) next() {
 				s.token = TOK_AS
 			case "const":
 				s.token = TOK_CONST
+			case "once":
+				s.token = TOK_ONCE
 			case "return":
 				s.token = TOK_RETURN
 			case "type":

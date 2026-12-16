@@ -17,6 +17,7 @@ type VarDef struct {
 	IsInputType bool // The variable is a formal parameter with the "in" specifier, meaning the function takes ownership.
 	BlockLevel  int
 	IsGlobal    bool
+	IsOnce      bool
 	Offset      int
 	IsIndirect  bool
 	Destroyed   bool
@@ -70,12 +71,22 @@ func AddLocalPar(s *State, name string, typ *TypeDef) *VarDef {
 	return v
 }
 
+func AddGlobalOnce(s *State, id string, typ *TypeDef) (*VarDef, error) {
+	v := VarDefs[id]
+	if v != nil {
+		return nil, fmt.Errorf("constant '%s' is re-declared", id)
+	}
+	v = &VarDef{Name: id, Typ: typ, IsGlobal: true, IsOnce: true}
+	VarDefs[id] = v
+	return v, nil
+}
+
 func AddGlobalConst(s *State, id string, typ *TypeDef) (*VarDef, error) {
 	v := VarDefs[id]
 	if v != nil {
 		return nil, fmt.Errorf("constant '%s' is re-declared", id)
 	}
-	v = &VarDef{Name: id, Typ: typ, IsGlobal: true, BlockLevel: 0}
+	v = &VarDef{Name: id, Typ: typ, IsGlobal: true}
 	v.MangledName = s.Mangle(id)
 	VarDefs[id] = v
 	return v, nil
@@ -155,7 +166,7 @@ func FreeBlockVars(s *State, level int, comment string) (err error) {
 	n := 0
 	EmitComment("FreeBlockVars: " + comment)
 	for _, v := range VarDefs {
-		if v.BlockLevel >= level {
+		if v.BlockLevel >= level && !v.IsGlobal {
 			code.SetUndef()
 			err = DeleteLocalVar(v.Name, "DeleteLocalVar name="+v.Name+" level="+strconv.Itoa(level)+" blocklevel="+strconv.Itoa(v.BlockLevel))
 			n++
