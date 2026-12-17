@@ -1,23 +1,12 @@
-once (
-    wglGetProcAddress Ptr
-)
+const vertex_shader_text String = "vertex_shader_text"
+const fragment_shader_text String = "fragment_shader_text"
 
-/*
-func wcheck(text String) {
-    e = call(GetLastError)
-    if e!=0 {
-        print("%s got lasterror=%d", text, e)
-        exit(3)
-    }
-}*/
+func load_shaders(vertex_shader_text String, fragment_shader_text String) I32 {
+    print("------ Load vertex shader -----------")
+    print("%s %s", vertex_shader_text, fragment_shader_text)
+    return 0
+}
 
 func main() {
-    print("Start")
-    opengl32 = load_library("opengl32.dll")
-        //wcheck("load opengl32")
-    wglGetProcAddress = get_proc_address(opengl32, "wglGetProcAddress")
-        //wcheck("load wglGetProcAddress")
-    wglChoosePixelFormatARB = call(wglGetProcAddress, cptr("wglChoosePixelFormatARB"))
-        //wcheck("load wglChoosePixelFormatARB")
-    print("Done")
+    program = load_shaders(vertex_shader_text, fragment_shader_text)
 }

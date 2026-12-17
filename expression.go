@@ -302,7 +302,10 @@ func ParseFormalArgList(s *State) ([]*VarDef, error) {
 			return parList, err
 		}
 		// Add argument with its implied type, storing it as a local variable
-		v := AddLocalPar(s, id, typ)
+		v, err := AddLocalPar(s, id, typ)
+		if err != nil {
+			return nil, err
+		}
 		parList = append(parList, v)
 		if s.token == TOK_RPAR {
 			break

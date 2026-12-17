@@ -63,12 +63,16 @@ func (v *VarDef) Size() int {
 
 // AddLocalPar is called from ParseFormalArgList
 // The name "par" should be used only for formal parameters
-func AddLocalPar(s *State, name string, typ *TypeDef) *VarDef {
+func AddLocalPar(s *State, name string, typ *TypeDef) (*VarDef, error) {
+	_, ok := VarDefs[name]
+	if ok {
+		return nil, fmt.Errorf("parameter  '%s' re-uses global variable name", name)
+	}
 	v := &VarDef{Name: name, Typ: typ, IsArg: true}
 	s.ParCount++
 	v.Offset = 8 + s.ParCount*8
 	VarDefs[name] = v
-	return v
+	return v, nil
 }
 
 func AddGlobalOnce(s *State, id string, typ *TypeDef) (*VarDef, error) {

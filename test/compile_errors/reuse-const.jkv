@@ -1,0 +1,12 @@
+const vertex_shader_text String = "vertex_shader_text"
+const fragment_shader_text String = "fragment_shader_text"
+
+func load_shaders(vertex_shader_text String, fragment_shader_text String) I32 {
+    print("------ Load vertex shader -----------")
+    print("%s %s", vertex_shader_text, fragment_shader_text)
+    return 0
+}
+
+func main() {
+    program = load_shaders(vertex_shader_text, fragment_shader_text)
+}

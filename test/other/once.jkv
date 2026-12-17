@@ -1,0 +1,14 @@
+once (
+    wglGetProcAddress Ptr
+    gpClear Ptr
+)
+
+func main() {
+    print("Start")
+    opengl32 = load_library("opengl32.dll")
+    wglGetProcAddress = get_proc_address(opengl32, "wglGetProcAddress")
+    wglChoosePixelFormatARB = call(wglGetProcAddress, cptr("wglChoosePixelFormatARB"))
+	gpClear = get_proc_address(opengl32, "glClear")
+    call(gpClear, U64(0x4100))
+    print("Done")
+}
